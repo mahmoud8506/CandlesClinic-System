@@ -71,13 +71,26 @@ export default function Login() {
           </button>
         </div>
 
-        {store.mode === "demo" ? <p className="login-demo">
-          للتجربة: <b className="mono" dir="ltr">admin</b> / <b className="mono" dir="ltr">Candles@2026</b>
-          <br />
-          سكرتيرة: <span className="mono" dir="ltr">secretary</span> · طبيب: <span className="mono" dir="ltr">doctor</span> — بنفس كلمة المرور.
-          <br />
-          <span className="tiny">ملاحظة التجربة دي بتتشال قبل التشغيل الحقيقي.</span>
-        </p> : null}
+        {store.mode === "demo" ? (
+          <div className="login-demo">
+            <div className="demo-title">بيانات الدخول للتجربة</div>
+            <div className="demo-line">
+              <span>المستخدم</span> <code dir="ltr">admin</code>
+              <span className="demo-sep">·</span>
+              <span>كلمة المرور</span> <code dir="ltr">Candles@2026</code>
+            </div>
+            <div className="demo-alt">
+              سكرتيرة <code dir="ltr">secretary</code> · طبيب <code dir="ltr">doctor</code> — بنفس كلمة المرور
+            </div>
+            <button type="button" className="btn demo-fill" onClick={() => {
+              setUsername("admin");
+              setPassword("Candles@2026");
+              setError(null);
+              setShow(true);
+            }}>دخول تجريبي — يملأ البيانات</button>
+            <div className="tiny" style={{ marginTop: 8 }}>الحرف الكبير C والعلامة @ مطلوبين. الملاحظة دي بتتشال قبل التشغيل الحقيقي.</div>
+          </div>
+        ) : null}
       </form>
     </div>
   );
