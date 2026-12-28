@@ -3,6 +3,7 @@ import { useStore } from "../store";
 import { toArabicDate, toArabicTime, todayIso } from "../../../core/src";
 import { Confirm } from "../components/Modal";
 import { AppointmentDialog } from "../components/AdminDialogs";
+import { Fab } from "../components/Fab";
 
 export default function AdminAppointments() {
   const store = useStore();
@@ -34,7 +35,7 @@ export default function AdminAppointments() {
             <path d="M4 6h16M7 12h10M10 18h4" />
           </svg>
         </button>
-        <button className="btn gold" onClick={() => setAdding(true)}>+ موعد جديد</button>
+
         
       </div>
       <div className="content">
@@ -90,6 +91,7 @@ export default function AdminAppointments() {
         </div>
       </div>
 
+      <Fab label="موعد جديد" onClick={() => setAdding(true)} />
       <AppointmentDialog open={adding} appointment={null} onClose={() => setAdding(false)} />
       <AppointmentDialog open={!!editing} appointment={editing ? all.find((x) => x.id === editing.id) ?? null : null} onClose={() => setEditing(null)} />
 

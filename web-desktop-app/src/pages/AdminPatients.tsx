@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useStore } from "../store";
 import { Confirm, Field, Modal } from "../components/Modal";
+import { Fab } from "../components/Fab";
 import { toArabicDate, toArabicTime } from "../../../core/src";
 
 export default function AdminPatients() {
@@ -25,7 +26,7 @@ export default function AdminPatients() {
         <div><h1>المرضى</h1>
           <div className="sub">{patients.length} مريضة مسجّلة · {store.seed.appointments.filter((a) => a.patientId).length} حجز مرتبط بحساب</div></div>
         <div className="grow" />
-        <button className="btn gold" onClick={() => { setForm({ fullNameAr: "", phone: "", age: "" }); setAdding(true); }}>+ إضافة مريضة</button>
+
       </div>
       <div className="content">
         <div className="card">
@@ -140,6 +141,8 @@ export default function AdminPatients() {
           <input value={pwd} onChange={(e) => setPwd(e.target.value)} placeholder="كلمة المرور" />
         </Field>
       </Modal>
+
+      <Fab label="إضافة مريضة" onClick={() => { setForm({ fullNameAr: "", phone: "", age: "" }); setAdding(true); }} />
 
     </>
   );

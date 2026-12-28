@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useStore } from "../store";
 import { Confirm, Field, Modal } from "../components/Modal";
+import { Fab } from "../components/Fab";
 import { toArabicDate } from "../../../core/src";
 
 export default function AdminOffers() {
@@ -22,10 +23,9 @@ export default function AdminOffers() {
         <div><h1>العروض والباقات</h1>
           <div className="sub">{offers.length} عروض · {offers.reduce((s, o) => s + o.sessionsCount, 0)} جلسة</div></div>
         <div className="grow" />
-        <button className="btn gold" onClick={() => { setForm(empty); setAdding(true); }}>+ إضافة باقة</button>
       </div>
       <div className="content">
-        {offers.length === 0 ? <div className="card"><b style={{ fontSize: 13 }}>لا توجد باقات بعد</b><div className="tiny" style={{ marginTop: 6 }}>ابدأ بإضافة باقة من زر «+ إضافة باقة» فوق.</div></div> : null}
+        {offers.length === 0 ? <div className="card"><b style={{ fontSize: 13 }}>لا توجد باقات بعد</b><div className="tiny" style={{ marginTop: 6 }}>ابدأ بزر الإضافة تحت.</div></div> : null}
         <div className="grid g3">
           {offers.map((o) => {
             const was = o.originalPriceEgp ?? o.priceEgp;
@@ -106,6 +106,8 @@ export default function AdminOffers() {
         footer={<button className="btn gold" onClick={() => setBlocked(null)}>تمام</button>}>
         <div className="confirm-body">{blocked}</div>
       </Modal>
+      <Fab label="إضافة باقة" onClick={() => setAdding(true)} />
+
     </>
   );
 }

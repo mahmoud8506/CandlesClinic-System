@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useStore } from "../store";
 import { Confirm, Field, Modal } from "../components/Modal";
 import { DepartmentDialog } from "../components/AdminDialogs";
+import { Fab } from "../components/Fab";
 
 export default function AdminDepartments() {
   const store = useStore();
@@ -29,7 +30,7 @@ export default function AdminDepartments() {
         <div><h1>الأقسام والخدمات</h1>
           <div className="sub">{departments.length} أقسام · {store.seed.services.length} خدمة</div></div>
         <div className="grow" />
-        <button className="btn gold" onClick={() => { setForm({ nameAr: "", descriptionAr: "" }); setAdding(true); }}>+ إضافة قسم</button>
+
       </div>
       <div className="content">
         <div className="card">
@@ -66,6 +67,7 @@ export default function AdminDepartments() {
         <Field label="وصف قصير"><textarea rows={3} value={form.descriptionAr} onChange={(e) => setForm({ ...form, descriptionAr: e.target.value })} placeholder="سطر واحد يوصف القسم" /></Field>
       </Modal>
 
+      <Fab label="إضافة قسم" onClick={() => { setForm({ nameAr: "", descriptionAr: "" }); setAdding(true); }} />
       <DepartmentDialog department={editing} onClose={() => setEditing(null)} />
 
       <Confirm open={!!toDelete} title="حذف القسم" danger confirmLabel="احذف القسم"

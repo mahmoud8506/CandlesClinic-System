@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useStore } from "../store";
 import { AddServiceDialog, DeleteServiceDialog, EditServiceDialog } from "../components/AdminDialogs";
+import { Fab } from "../components/Fab";
 
 export default function AdminServices() {
   const store = useStore();
@@ -19,7 +20,6 @@ export default function AdminServices() {
         <div><h1>الخدمات والأسعار</h1>
           <div className="sub">{store.seed.services.length} خدمة · السعر والمدة من بيانات العيادة</div></div>
         <div className="grow" />
-        <button className="btn gold" onClick={() => setAdding(true)}>+ إضافة خدمة</button>
       </div>
       <div className="content">
         <div className="card">
@@ -50,6 +50,7 @@ export default function AdminServices() {
         </div>
       </div>
 
+      <Fab label="إضافة خدمة" onClick={() => setAdding(true)} />
       <AddServiceDialog open={adding} onClose={() => setAdding(false)} />
       <EditServiceDialog service={editTarget} onClose={() => setEditing(null)} />
       <DeleteServiceDialog service={toDelete} onClose={() => setToDelete(null)} />

@@ -52,6 +52,7 @@ h1, h2, h3, p { margin: 0; }
   display: grid; place-items: center; background: var(--accent); color: #fff; box-shadow: 0 12px 24px -8px rgba(126,43,58,.6);
   z-index: 30; }
 .fab:hover { background: var(--accent-deep); }
+.fab-stacked { bottom: 84px; }
 @media (max-width: 900px) { .fab { inset-inline-start: 14px; bottom: 14px; width: 52px; height: 52px; } }
 .page-logo { display: flex; align-items: center; gap: 10px; padding: 12px 26px 0; }
 .page-logo img { width: 54px; height: 54px; object-fit: contain; }
@@ -415,6 +416,7 @@ html { scroll-behavior: smooth; }
   display: grid; place-items: center; background: var(--accent); color: #fff; box-shadow: 0 12px 24px -8px rgba(126,43,58,.6);
   z-index: 30; }
 .fab:hover { background: var(--accent-deep); }
+.fab-stacked { bottom: 84px; }
 @media (max-width: 900px) { .fab { inset-inline-start: 14px; bottom: 14px; width: 52px; height: 52px; } }
 .page-logo { display: flex; align-items: center; gap: 10px; padding: 12px 26px 0; }
 .page-logo img { width: 54px; height: 54px; object-fit: contain; }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useStore } from "../store";
 import { Confirm, Field, Modal } from "../components/Modal";
+import { Fab } from "../components/Fab";
 import { WEEKDAYS_AR } from "../../../core/src";
 import type { Role } from "../../../core/src";
 
@@ -42,8 +43,7 @@ export default function AdminDoctors() {
         <div><h1>الأطباء والموظفون</h1>
           <div className="sub">{store.seed.doctors.length} أطباء · {store.seed.staff.length} حسابات موظفين</div></div>
         <div className="grow" />
-        <button className="btn" onClick={() => { setSform(emptyStaff); setAddStaff(true); }}>+ موظف</button>
-        <button className="btn gold" onClick={() => { setDform(emptyDoctor); setAddDoctor(true); }}>+ طبيب</button>
+
       </div>
       <div className="content">
         <div className="card">
@@ -273,6 +273,9 @@ export default function AdminDoctors() {
         footer={<button className="btn gold" onClick={() => setBlocked(null)}>تمام</button>}>
         <div className="confirm-body">{blocked}</div>
       </Modal>
+      <Fab label="إضافة طبيب" onClick={() => { setDform(emptyDoctor); setAddDoctor(true); }} stacked />
+      <Fab label="إضافة موظف" onClick={() => { setSform(emptyStaff); setAddStaff(true); }} />
+
     </>
   );
 }
