@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useStore } from "../store";
-import { toArabicDate } from "../../../core/src";
+import { toArabicDate, toArabicTime } from "../../../core/src";
 
 export default function MyAppointments() {
   const store = useStore();
@@ -16,7 +16,7 @@ export default function MyAppointments() {
             <div className="between">
               <div>
                 <b style={{ fontSize: 13 }}>{store.serviceName(a.serviceId)}</b>
-                <div className="tiny" style={{ marginTop: 4 }}>{toArabicDate(a.appointmentDate)} · {a.slotTime} · {store.doctorName(a.doctorId)}</div>
+                <div className="tiny" style={{ marginTop: 4 }}>{toArabicDate(a.appointmentDate)} · {toArabicTime(a.slotTime)} · {store.doctorName(a.doctorId)}</div>
               </div>
               <span className={`badge ${a.status === "CANCELLED" ? "grey" : a.status === "CONFIRMED" ? "green" : a.status === "COMPLETED" ? "grey" : "amber"}`}>{store.statusLabel(a.status)}</span>
             </div>

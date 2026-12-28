@@ -55,6 +55,7 @@ const THEME_KEY = "candles.theme";
 // a restart with no server and no Turso credentials. When Turso is configured the
 // same seed syncs across devices; until then this is the source of truth per device.
 const SEED_KEY = "candles.seed.v1";
+const ACTOR_KEY = "candles.actor.v1";
 
 function loadSeedLocal(): Seed {
   try {
@@ -69,7 +70,14 @@ function loadSeedLocal(): Seed {
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [seed, setSeed] = useState<Seed>(loadSeedLocal);
-  const [actor, setActor] = useState<Actor | null>(null);
+  const [actor, setActor] = useState<Actor | null>(() => {
+    try {
+      const raw = localStorage.getItem(ACTOR_KEY);
+      if (!raw) return null;
+      const saved = JSON.parse(raw) as { role?: Role };
+      return saved.role && ACTORS[saved.role] ? ACTORS[saved.role] : null;
+    } catch { return null; }
+  });
   const [theme, setThemeState] = useState<string>(() => localStorage.getItem(THEME_KEY) ?? "base");
   const [toast, setToast] = useState<string | null>(null);
 
@@ -90,8 +98,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     notify(`تم تطبيق الثيم: ${rules.themes.find((t) => t.id === id)?.nameAr ?? id}`);
   }, [notify]);
 
-  const login = useCallback((role: Role) => setActor(ACTORS[role]), []);
-  const logout = useCallback(() => setActor(null), []);
+  const login = useCallback((role: Role) => {
+    setActor(ACTORS[role]);
+    try { localStorage.setItem(ACTOR_KEY, JSON.stringify({ role })); } catch {}
+  }, []);
+  const logout = useCallback(() => {
+    setActor(null);
+    try { localStorage.removeItem(ACTOR_KEY); } catch {}
+  }, []);
 
   const canDo = useCallback((capability: string) => (actor ? can(actor, capability) : false), [actor]);
 
