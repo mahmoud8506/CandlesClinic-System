@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useStore } from "../store";
 import { toArabicDate, toArabicTime, todayIso, WEEKDAYS_AR } from "../../../core/src";
 import { Confirm, Modal } from "../components/Modal";
+import { nextWorkingDays, workingDaySet } from "../lib/schedule";
 
 type Tab = "upcoming" | "past" | "cancelled";
 
@@ -30,11 +31,10 @@ export default function MyAppointments() {
   ];
 
   const movingAppt = mine.find((a) => a.id === moving);
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(`${today}T00:00:00`);
-    d.setDate(d.getDate() + i);
-    return d.toISOString().slice(0, 10);
-  });
+  const days = nextWorkingDays(
+    workingDaySet(movingAppt ? (store.doctorSchedule(movingAppt.doctorId)?.workingDays as unknown as string) : ""),
+    today, 6,
+  );
   const activeDay = moveDate || movingAppt?.appointmentDate || days[0];
   const slots = movingAppt ? store.slotsFor(movingAppt.doctorId, activeDay) : [];
 

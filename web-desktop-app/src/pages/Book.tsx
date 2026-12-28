@@ -1,15 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useStore } from "../store";
 import { toArabicDate, toArabicTime, WEEKDAYS_AR } from "../../../core/src";
-
-function nextDays(from: string, count: number): string[] {
-  const [y, m, d] = from.split("-").map(Number);
-  return Array.from({ length: count }, (_, i) => {
-    const date = new Date(Date.UTC(y, m - 1, d + i));
-    return date.toISOString().slice(0, 10);
-  });
-}
+import { nextWorkingDays, workingDaySet } from "../lib/schedule";
 
 export default function Book() {
   const store = useStore();
@@ -21,10 +14,43 @@ export default function Book() {
   const [deptId, setDeptId] = useState(params.get("dept") ?? serviceParamDept ?? departments[0]?.id ?? "");
   const services = store.seed.services.filter((s) => s.departmentId === deptId && s.isActive);
   const [serviceId, setServiceId] = useState(serviceParam ?? services[0]?.id ?? "");
-  const doctors = store.seed.doctors.filter((d) => d.departmentId === deptId && d.isActive);
+  // Only the doctors who actually give the chosen service: the service and the doctor
+  // lists must never disagree.
+  const offering = store.seed.doctorServices.filter((x) => x.serviceId === serviceId).map((x) => x.doctorId);
+  const deptDoctors = store.seed.doctors.filter((d) => d.departmentId === deptId && d.isActive);
+  const doctors = offering.length ? deptDoctors.filter((d) => offering.includes(d.id)) : deptDoctors;
   const [doctorId, setDoctorId] = useState(params.get("doctor") ?? doctors[0]?.id ?? "");
-  const days = useMemo(() => nextDays(store.rules.demoDay, 7), [store.rules.demoDay]);
-  const [date, setDate] = useState(store.rules.demoDay);
+  // The day list is the chosen doctor's own working days, and the first of them is preselected.
+  const workingDays = workingDaySet(store.doctorSchedule(doctorId)?.workingDays as unknown as string);
+  const days = useMemo(
+    () => nextWorkingDays(workingDays, store.rules.demoDay, 8),
+    [store.rules.demoDay, doctorId, store.seed.doctorSchedules],
+  );
+  const [date, setDate] = useState(days[0] ?? store.rules.demoDay);
+
+  // A link that carries a service or a doctor (from the service page, the doctor file or
+  // a package) wins over whatever this screen was showing before.
+  const paramKey = params.toString();
+  useEffect(() => {
+    const svc = params.get("service");
+    if (svc && store.seed.services.some((x) => x.id === svc)) {
+      const svcDept = store.seed.services.find((x) => x.id === svc)?.departmentId;
+      if (svcDept) setDeptId(svcDept);
+      setServiceId(svc);
+      setSlot("");
+      setDate(store.rules.demoDay);
+    }
+    const doc = params.get("doctor");
+    if (doc && store.seed.doctors.some((x) => x.id === doc)) setDoctorId(doc);
+  }, [paramKey]);
+
+  // A doctor or service change can invalidate the chosen day, or the doctor herself.
+  useEffect(() => {
+    if (doctors.length && !doctors.some((d) => d.id === doctorId)) setDoctorId(doctors[0].id);
+  }, [doctors, doctorId]);
+  useEffect(() => {
+    if (days.length && !days.includes(date)) { setDate(days[0]); setSlot(""); }
+  }, [days, date]);
   const slots = store.slotsFor(doctorId, date);
   const [slot, setSlot] = useState(params.get("slot") ?? "");
   const [name, setName] = useState("مريم أحمد");
@@ -41,6 +67,7 @@ export default function Book() {
     setServiceId(firstService?.id ?? "");
     setDoctorId(firstDoctor?.id ?? "");
     setSlot("");
+    setDate(store.rules.demoDay);
   }
 
   function confirm() {
@@ -68,7 +95,7 @@ export default function Book() {
           </div>
           <div className="grid g3" style={{ marginTop: 12 }}>
             {services.map((s) => (
-              <button key={s.id} className="card" style={{ textAlign: "right", borderColor: s.id === serviceId ? "var(--accent)" : "var(--line)" }} onClick={() => { setServiceId(s.id); setSlot(""); }}>
+              <button key={s.id} className="card" style={{ textAlign: "right", borderColor: s.id === serviceId ? "var(--accent)" : "var(--line)" }} onClick={() => { setServiceId(s.id); setSlot(""); setDate(store.rules.demoDay); }}>
                 <b style={{ fontSize: 12.5 }}>{s.nameAr}</b>
                 <div className="tiny" style={{ marginTop: 6 }}>{s.durationMinutes} دقيقة · {s.priceEgp} ج.م</div>
               </button>
@@ -80,7 +107,7 @@ export default function Book() {
           <b style={{ fontSize: 13 }}>اختاري الطبيبة</b>
           <div className="grid g2" style={{ marginTop: 10 }}>
             {doctors.map((d) => (
-              <button key={d.id} className="card flat" style={{ textAlign: "right", borderColor: d.id === doctorId ? "var(--accent)" : "var(--line)" }} onClick={() => { setDoctorId(d.id); setSlot(""); }}>
+              <button key={d.id} className="card flat" style={{ textAlign: "right", borderColor: d.id === doctorId ? "var(--accent)" : "var(--line)" }} onClick={() => { setDoctorId(d.id); setSlot(""); setDate(store.rules.demoDay); }}>
                 <b style={{ fontSize: 12.5 }}>{d.fullNameAr}</b>
                 <div className="tiny" style={{ marginTop: 4 }}>{d.titleAr}</div>
               </button>
