@@ -35,8 +35,8 @@ const NAV: Record<Role, { to: string; label: string; icon: string }[]> = {
     { to: "/", label: "الرئيسية", icon: "home" },
     { to: "/appointments", label: "مواعيدي", icon: "check" },
     { to: "/packages", label: "باقاتي", icon: "gift" },
-    { to: "/account", label: "الملف الطبي", icon: "user" },
     { to: "/doctors", label: "الأطباء", icon: "stethoscope" },
+    { to: "/account", label: "الملف الطبي", icon: "user" },
     { to: "/support", label: "الدعم والمساعدة", icon: "list" },
   ],
   DOCTOR: [{ to: "/doctor", label: "بوابة اليوم", icon: "stethoscope" }],
@@ -152,7 +152,7 @@ export function App() {
         </Routes>
       </main>
       <nav className="tabbar" aria-label="التنقل">
-        {nav.slice(0, 4).map((item) => (
+        {(store.actor.role === "PATIENT" ? nav.slice(0, 5) : nav.slice(0, 4)).map((item) => (
           <NavLink key={item.to} to={item.to} end={item.to === "/admin"} className={({ isActive }) => (isActive ? "active" : "")}>
             <span className="tab-ico"><NavIcon name={item.icon} /></span>
             {item.label}

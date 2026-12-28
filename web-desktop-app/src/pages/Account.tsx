@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useStore } from "../store";
 
 /** إعدادات الحساب والملفات العائلية — the approved sheet. */
@@ -85,6 +85,7 @@ export default function Account() {
           <div className="tiny" style={{ marginTop: 6 }}>الإشعارات داخل التطبيق فقط؛ لا تُرسل رسائل واتساب تلقائياً من هذا الجهاز.</div>
         </div>
 
+        <Link className="btn sm" style={{ display: "block", textAlign: "center" }} to="/support">الدعم والمساعدة</Link>
         <button className="btn pink" style={{ width: "100%" }} onClick={() => { store.logout(); nav("/"); }}>تسجيل الخروج</button>
       </div>
     </>
