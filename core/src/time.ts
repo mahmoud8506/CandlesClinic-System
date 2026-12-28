@@ -1,9 +1,16 @@
-/** Arabic 12-hour label for a 24h "HH:MM" string: "13:30" -> "01:30 م". */
+const AR_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+
+/** Latin digits to Arabic-Indic: "2026" -> "٢٠٢٦". */
+export function toArabicDigits(value: string | number): string {
+  return String(value).replace(/[0-9]/g, (d) => AR_DIGITS[Number(d)]);
+}
+
+/** Arabic 12-hour label for a 24h "HH:MM" string: "13:30" -> "٠١:٣٠ م". */
 export function toArabicTime(hhmm: string): string {
   const [h, m] = hhmm.split(":").map(Number);
   const suffix = h < 12 ? "ص" : "م";
   const hour12 = h % 12 === 0 ? 12 : h % 12;
-  return `${String(hour12).padStart(2, "0")}:${String(m).padStart(2, "0")} ${suffix}`;
+  return `${toArabicDigits(String(hour12).padStart(2, "0"))}:${toArabicDigits(String(m).padStart(2, "0"))} ${suffix}`;
 }
 
 export function toMinutes(hhmm: string): number {

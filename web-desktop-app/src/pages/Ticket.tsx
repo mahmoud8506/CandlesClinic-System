@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
 import QRCode from "qrcode";
 import { useStore } from "../store";
-import { toArabicDate } from "../../../core/src";
+import { toArabicDate, toArabicTime } from "../../../core/src";
 
 export default function Ticket() {
   const { code } = useParams();
@@ -36,7 +36,7 @@ export default function Ticket() {
             ["الطبيبة", store.doctorName(appointment.doctorId)],
             ["الخدمة", store.serviceName(appointment.serviceId)],
             ["التاريخ", toArabicDate(appointment.appointmentDate)],
-            ["الوقت", appointment.slotTime],
+            ["الوقت", toArabicTime(appointment.slotTime)],
             ["المبلغ (يُدفع في العيادة)", `${store.price(appointment.serviceId)} ج.م`],
           ].map(([k, v]) => (
             <div className="between" key={k} style={{ padding: "9px 0", borderBottom: "1px solid var(--line)" }}>

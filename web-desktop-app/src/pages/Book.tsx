@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useStore } from "../store";
-import { toArabicDate, WEEKDAYS_AR } from "../../../core/src";
+import { toArabicDate, toArabicTime, WEEKDAYS_AR } from "../../../core/src";
 
 function nextDays(from: string, count: number): string[] {
   const [y, m, d] = from.split("-").map(Number);
@@ -105,7 +105,7 @@ export default function Book() {
                 className={`chip${s.slotTime === slot ? " on" : ""}${s.available ? "" : " taken"}`}
                 onClick={() => setSlot(s.slotTime)}
               >
-                {s.slotTime}
+                {toArabicTime(s.slotTime)}
               </button>
             ))}
           </div>
@@ -122,7 +122,7 @@ export default function Book() {
         <div className="card between">
           <div>
             <div className="tiny">الموعد المختار</div>
-            <b style={{ fontSize: 13 }}>{slot ? `${toArabicDate(date)} · ${slot}` : "لم يتم اختيار وقت"}</b>
+            <b style={{ fontSize: 13 }}>{slot ? `${toArabicDate(date)} · ${toArabicTime(slot)}` : "لم يتم اختيار وقت"}</b>
             <div className="tiny">{chosenService?.nameAr} · {chosenDoctor?.fullNameAr}</div>
           </div>
           <div className="row">

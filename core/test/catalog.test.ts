@@ -41,6 +41,6 @@ test("the clinic is cosmetic only — no OB/GYN anywhere in the seed", () => {
 
 test("Arabic dates and times render the demo day correctly", () => {
   assert.equal(toArabicDate("2026-12-29"), "الثلاثاء 29 ديسمبر 2026");
-  assert.equal(toArabicTime("13:30"), "01:30 م");
-  assert.equal(toArabicTime("09:00"), "09:00 ص");
+  assert.equal(toArabicTime("13:30"), "٠١:٣٠ م");
+  assert.equal(toArabicTime("09:00"), "٠٩:٠٠ ص");
 });

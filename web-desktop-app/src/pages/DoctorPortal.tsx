@@ -1,5 +1,5 @@
 import { useStore } from "../store";
-import { toArabicDate, WEEKDAYS_AR } from "../../../core/src";
+import { toArabicDate, toArabicTime, WEEKDAYS_AR } from "../../../core/src";
 
 export default function DoctorPortal() {
   const store = useStore();
@@ -33,7 +33,7 @@ export default function DoctorPortal() {
               <tbody>
                 {day.map((a) => (
                   <tr key={a.id}>
-                    <td><b className="mono">{a.slotTime}</b></td>
+                    <td><b className="mono">{toArabicTime(a.slotTime)}</b></td>
                     <td>{a.patientNameAr}</td>
                     <td>{store.serviceName(a.serviceId)}</td>
                     <td><span className={`badge ${a.status === "IN_PROGRESS" ? "sky" : a.status === "WAITING" ? "amber" : a.status === "COMPLETED" ? "grey" : "green"}`}>{store.statusLabel(a.status)}</span></td>

@@ -1,5 +1,5 @@
 import { useStore } from "../store";
-import { toArabicDate } from "../../../core/src";
+import { toArabicDate, toArabicTime } from "../../../core/src";
 
 export default function Queue() {
   const store = useStore();
@@ -30,7 +30,7 @@ export default function Queue() {
             <tbody>
               {day.map((a) => (
                 <tr key={a.id}>
-                  <td><b className="mono">{a.slotTime}</b><div className="tiny mono">#{a.bookingCode.replace("CC-", "")}</div></td>
+                  <td><b className="mono">{toArabicTime(a.slotTime)}</b><div className="tiny mono">#{a.bookingCode.replace("CC-", "")}</div></td>
                   <td>{a.patientNameAr}</td>
                   <td>
                     <b style={{ fontSize: 12 }}>{store.serviceName(a.serviceId)}</b>
