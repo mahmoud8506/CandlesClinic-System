@@ -21,6 +21,8 @@ import AdminReports from "./pages/AdminReports";
 import AdminSettings from "./pages/AdminSettings";
 import AdminPatients from "./pages/AdminPatients";
 import Landing from "./pages/Landing";
+import MoreMenu from "./pages/MoreMenu";
+import { NAV } from "./nav";
 import Doctors from "./pages/Doctors";
 import DoctorProfilePage from "./pages/DoctorProfile";
 import ServiceDetails from "./pages/ServiceDetails";
@@ -30,28 +32,6 @@ import MyPackages from "./pages/MyPackages";
 import Account from "./pages/Account";
 import Support from "./pages/Support";
 
-const NAV: Record<Role, { to: string; label: string; icon: string }[]> = {
-  PATIENT: [
-    { to: "/", label: "الرئيسية", icon: "home" },
-    { to: "/appointments", label: "مواعيدي", icon: "check" },
-    { to: "/packages", label: "باقاتي", icon: "gift" },
-    { to: "/doctors", label: "الأطباء", icon: "stethoscope" },
-    { to: "/account", label: "الملف الطبي", icon: "user" },
-    { to: "/support", label: "الدعم والمساعدة", icon: "list" },
-  ],
-  DOCTOR: [{ to: "/doctor", label: "بوابة اليوم", icon: "stethoscope" }],
-  SECRETARY: [{ to: "/queue", label: "طابور اليوم", icon: "list" }],
-  ADMIN: [
-    { to: "/admin", label: "لوحة الإدارة", icon: "grid" },
-    { to: "/admin/departments", label: "الأقسام والخدمات", icon: "folder" },
-    { to: "/admin/doctors", label: "الأطباء والموظفون", icon: "stethoscope" },
-    { to: "/admin/offers", label: "العروض والباقات", icon: "gift" },
-    { to: "/admin/appointments", label: "المواعيد", icon: "calendar" },
-    { to: "/admin/patients", label: "المرضى", icon: "user" },
-    { to: "/admin/reports", label: "التقارير", icon: "chart" },
-    { to: "/admin/settings", label: "الإعدادات", icon: "gear" },
-  ],
-};
 
 
 const ROLE_LABEL: Record<Role, string> = {
@@ -103,6 +83,12 @@ export function App() {
             {item.label}
           </NavLink>
         ))}
+        {store.actor.role !== "PATIENT" && nav.length > 4 ? (
+          <NavLink to="/more" className={({ isActive }) => `nav-item${isActive ? " active" : ""}`}>
+            <NavIcon name="more" />
+            المزيد
+          </NavLink>
+        ) : null}
         <div className="side-foot">
           <div className="t">الدور الحالي</div>
           <div className="v">{ROLE_LABEL[store.actor.role]} · {store.actor.displayNameAr}</div>
@@ -148,6 +134,7 @@ export function App() {
           <Route path="/admin/patients" element={adminOnly(<AdminPatients />)} />
           <Route path="/admin/reports" element={adminOnly(<AdminReports />)} />
           <Route path="/admin/settings" element={adminOnly(<AdminSettings />)} />
+          <Route path="/more" element={<MoreMenu />} />
           <Route path="*" element={<Navigate to={nav[0].to} />} />
         </Routes>
       </main>
@@ -158,6 +145,12 @@ export function App() {
             {item.label}
           </NavLink>
         ))}
+        {store.actor.role !== "PATIENT" && nav.length > 4 ? (
+          <NavLink to="/more" className={({ isActive }) => (isActive ? "active" : "")}>
+            <span className="tab-ico"><NavIcon name="more" /></span>
+            المزيد
+          </NavLink>
+        ) : null}
       </nav>
       {store.toast ? <div className="toast"><span aria-hidden>✓</span> {store.toast}</div> : null}
     </div>
