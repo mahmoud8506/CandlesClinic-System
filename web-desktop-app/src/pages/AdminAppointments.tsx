@@ -1,0 +1,71 @@
+import { useState } from "react";
+import { useStore } from "../store";
+import { toArabicDate, toArabicTime } from "../../../core/src";
+
+export default function AdminAppointments() {
+  const store = useStore();
+  const [branch, setBranch] = useState<string>("all");
+  const [status, setStatus] = useState<string>("all");
+  const all = store.seed.appointments;
+  const list = all
+    .filter((a) => branch === "all" || a.branchId === branch)
+    .filter((a) => status === "all" || a.status === status)
+    .sort((a, b) => a.appointmentDate.localeCompare(b.appointmentDate) || a.slotTime.localeCompare(b.slotTime));
+  const statuses = Array.from(new Set(all.map((a) => a.status)));
+  const revenue = list.filter((a) => a.status === "COMPLETED").reduce((s, a) => s + store.price(a.serviceId), 0);
+
+  return (
+    <>
+      <div className="topbar">
+        <div><h1>المواعيد</h1>
+          <div className="sub">{all.length} موعد في النظام · {toArabicDate(store.rules.demoDay)} هو يوم العرض</div></div>
+        <div className="grow" /><span className="badge gold">مدير النظام</span>
+      </div>
+      <div className="content">
+        <div className="card soft between">
+          <div className="row" style={{ gap: 8 }}>
+            <span className="tiny">الفرع</span>
+            <button className={`chip${branch === "all" ? " on" : ""}`} onClick={() => setBranch("all")}>كل الفروع</button>
+            {store.seed.branches.map((b) => (
+              <button key={b.id} className={`chip${branch === b.id ? " on" : ""}`} onClick={() => setBranch(b.id)}>{b.nameAr}</button>
+            ))}
+          </div>
+          <div className="row" style={{ gap: 8 }}>
+            <span className="tiny">الحالة</span>
+            <button className={`chip${status === "all" ? " on" : ""}`} onClick={() => setStatus("all")}>الكل</button>
+            {statuses.map((s) => (
+              <button key={s} className={`chip${status === s ? " on" : ""}`} onClick={() => setStatus(s)}>{store.statusLabel(s)}</button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid g3">
+          <div className="kpi"><div className="t">عدد المواعيد المعروضة</div><div className="v">{list.length}</div></div>
+          <div className="kpi"><div className="t">مكتملة</div><div className="v">{list.filter((a) => a.status === "COMPLETED").length}</div></div>
+          <div className="kpi"><div className="t">إيراد المكتمل</div><div className="v">{revenue.toLocaleString("en-US")} <small>ج.م</small></div></div>
+        </div>
+
+        <div className="card">
+          <table>
+            <thead><tr><th>الكود</th><th>التاريخ</th><th>الوقت</th><th>المريضة</th><th>الطبيب</th><th>الخدمة</th><th>الفرع</th><th>السعر</th><th>الحالة</th></tr></thead>
+            <tbody>
+              {list.map((a) => (
+                <tr key={a.id}>
+                  <td className="mono">{a.bookingCode}</td>
+                  <td className="mono">{toArabicDate(a.appointmentDate)}</td>
+                  <td className="mono">{toArabicTime(a.slotTime)}</td>
+                  <td><b>{a.patientNameAr}</b></td>
+                  <td>{store.doctorName(a.doctorId)}</td>
+                  <td>{store.serviceName(a.serviceId)}</td>
+                  <td>{store.seed.branches.find((b) => b.id === a.branchId)?.nameAr}</td>
+                  <td className="mono">{store.price(a.serviceId)} ج.م</td>
+                  <td><span className={`badge ${a.status === "COMPLETED" ? "green" : a.status === "CANCELLED" ? "grey" : "sky"}`}>{store.statusLabel(a.status)}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </>
+  );
+}

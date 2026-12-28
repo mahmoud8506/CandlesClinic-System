@@ -12,6 +12,11 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AdminDepartments from "./pages/AdminDepartments";
 import AdminServices from "./pages/AdminServices";
 import AdminThemes from "./pages/AdminThemes";
+import AdminDoctors from "./pages/AdminDoctors";
+import AdminOffers from "./pages/AdminOffers";
+import AdminAppointments from "./pages/AdminAppointments";
+import AdminReports from "./pages/AdminReports";
+import AdminSettings from "./pages/AdminSettings";
 
 const NAV: Record<Role, { to: string; label: string; icon: string }[]> = {
   PATIENT: [
@@ -24,8 +29,11 @@ const NAV: Record<Role, { to: string; label: string; icon: string }[]> = {
   ADMIN: [
     { to: "/admin", label: "لوحة الإدارة", icon: "▦" },
     { to: "/admin/departments", label: "الأقسام والخدمات", icon: "🗂" },
-    { to: "/admin/services", label: "الخدمات والأسعار", icon: "💲" },
-    { to: "/admin/themes", label: "الثيمات", icon: "🎨" },
+    { to: "/admin/doctors", label: "الأطباء والموظفون", icon: "🩺" },
+    { to: "/admin/offers", label: "العروض والباقات", icon: "🎁" },
+    { to: "/admin/appointments", label: "المواعيد", icon: "🗓" },
+    { to: "/admin/reports", label: "التقارير", icon: "📊" },
+    { to: "/admin/settings", label: "الإعدادات", icon: "⚙" },
   ],
 };
 
@@ -86,6 +94,11 @@ export function App() {
           <Route path="/admin/departments" element={<AdminDepartments />} />
           <Route path="/admin/services" element={<AdminServices />} />
           <Route path="/admin/themes" element={<AdminThemes />} />
+          <Route path="/admin/doctors" element={<AdminDoctors />} />
+          <Route path="/admin/offers" element={<AdminOffers />} />
+          <Route path="/admin/appointments" element={<AdminAppointments />} />
+          <Route path="/admin/reports" element={<AdminReports />} />
+          <Route path="/admin/settings" element={<AdminSettings />} />
           <Route path="*" element={<Navigate to={nav[0].to} />} />
         </Routes>
       </main>

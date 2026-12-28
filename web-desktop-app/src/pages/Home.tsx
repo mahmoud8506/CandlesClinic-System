@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useStore } from "../store";
-import { toArabicDate } from "../../../core/src";
+import { toArabicDate, toArabicTime } from "../../../core/src";
 
 export default function Home() {
   const store = useStore();
@@ -36,7 +36,7 @@ export default function Home() {
             <div>
               <div className="tiny">موعدك القادم</div>
               <b style={{ fontSize: 14 }}>{toArabicDate(next.appointmentDate)} · {store.serviceName(next.serviceId)}</b>
-              <div className="tiny">{store.doctorName(next.doctorId)} · {next.slotTime}</div>
+              <div className="tiny">{store.doctorName(next.doctorId)} · {toArabicTime(next.slotTime)}</div>
             </div>
             <Link className="btn" to="/appointments">كل مواعيدي</Link>
           </div>
@@ -52,7 +52,7 @@ export default function Home() {
               const services = store.seed.services.filter((s) => s.departmentId === d.id && s.isActive);
               return (
                 <div className="dept-card" key={d.id}>
-                  <div className="band">✦</div>
+                  <div className="band"><span>{d.nameAr}</span></div>
                   <div className="body">
                     <b style={{ fontSize: 13 }}>{d.nameAr}</b>
                     <div className="tiny" style={{ marginTop: 4 }}>{d.descriptionAr}</div>
@@ -78,7 +78,7 @@ export default function Home() {
                     <b style={{ fontSize: 18, color: "var(--accent-deep)" }}>{o.priceEgp.toLocaleString("en-US")} ج.م</b>
                     <span className="tiny" style={{ textDecoration: "line-through" }}>{was.toLocaleString("en-US")} ج.م</span>
                   </div>
-                  <div className="tiny" style={{ marginTop: 6 }}>{o.sessions} جلسات</div>
+                  <div className="tiny" style={{ marginTop: 6 }}>{o.sessionsCount} جلسات</div>
                 </div>
               );
             })}

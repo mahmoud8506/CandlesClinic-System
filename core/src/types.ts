@@ -15,6 +15,10 @@ export interface Branch {
   id: string;
   nameAr: string;
   addressAr: string;
+  phone?: string;
+  mapsUrl?: string;
+  workingHoursAr?: string;
+  isActive?: boolean;
 }
 
 export interface Department {
@@ -40,6 +44,10 @@ export interface Doctor {
   id: string;
   fullNameAr: string;
   titleAr: string;
+  bioAr?: string;
+  experienceYears?: number;
+  rating?: number;
+  photoUrl?: string;
   departmentId: string;
   branchId: string;
   isActive: boolean;
@@ -81,9 +89,43 @@ export interface Appointment {
 export interface Offer {
   id: string;
   titleAr: string;
+  descriptionAr?: string;
   priceEgp: number;
   originalPriceEgp?: number;
-  sessions: number;
+  sessionsCount: number;
+  validUntil?: string;
+  imageUrl?: string;
+  isActive: boolean;
+}
+
+export interface Patient {
+  id: string;
+  fullNameAr: string;
+  phone: string;
+  age?: number;
+  preferredBranchId?: string;
+}
+
+export interface StaffMember {
+  id: string;
+  fullNameAr: string;
+  role: Role;
+  phone: string;
+  username: string;
+  doctorId: string | null;
+  branchId: string | null;
+  isActive: boolean;
+}
+
+export interface PurchasedPackage {
+  id: string;
+  patientId: string;
+  offerId: string;
+  sessionsTotal: number;
+  sessionsUsed: number;
+  purchasedAt: string;
+  expiresAt: string;
+  status: string;
 }
 
 export interface Seed {
@@ -94,6 +136,14 @@ export interface Seed {
   doctorSchedules: DoctorSchedule[];
   appointments: Appointment[];
   offers: Offer[];
+  patients: Patient[];
+  familyMembers?: unknown[];
+  staff: StaffMember[];
+  purchasedPackages: PurchasedPackage[];
+  reviews?: unknown[];
+  articles?: unknown[];
+  whatsappTemplates?: unknown[];
+  doctorServices?: { doctorId: string; serviceId: string }[];
   [key: string]: unknown;
 }
 
