@@ -10,3 +10,5 @@ export * from "./slots";
 export * from "./pricing";
 export * from "./permissions";
 export * from "./views";
+
+export { sha256Hex } from "./crypto";

@@ -638,7 +638,7 @@
       "role": "ADMIN",
       "phone": "01000000009",
       "username": "admin",
-      "passwordHash": "223a7337f895633a6112b730af001376f80a4e56fee46379e3c652d768b6c1e7",
+      "passwordHash": "7b4a6208590d4d67b74d8c271360b1c9044877c6d5e2907b8c610db6907d76b5",
       "doctorId": null,
       "branchId": "br-mansoura",
       "isActive": true
@@ -649,7 +649,7 @@
       "role": "SECRETARY",
       "phone": "01000000008",
       "username": "secretary",
-      "passwordHash": "c725017ddcc18d97c2617ff21ea3f079c32a284f4dfe37a5b48a86dd399144ed",
+      "passwordHash": "7b4a6208590d4d67b74d8c271360b1c9044877c6d5e2907b8c610db6907d76b5",
       "doctorId": null,
       "branchId": "br-mansoura",
       "isActive": true
@@ -660,7 +660,7 @@
       "role": "DOCTOR",
       "phone": "01000000002",
       "username": "doctor",
-      "passwordHash": "286addd4c368c368c93dc6446bf765758b89fd393c827748aab912644043b0f2",
+      "passwordHash": "7b4a6208590d4d67b74d8c271360b1c9044877c6d5e2907b8c610db6907d76b5",
       "doctorId": "doc-omar",
       "branchId": "br-mansoura",
       "isActive": true

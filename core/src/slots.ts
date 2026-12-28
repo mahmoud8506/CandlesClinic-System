@@ -17,7 +17,10 @@ export function buildSlots(
   bookedTimes: string[] = [],
 ): Slot[] {
   if (!schedule.isActive) return [];
-  if (!schedule.workingDays.includes(weekdayOf(dateIso))) return [];
+  const days = Array.isArray(schedule.workingDays)
+    ? schedule.workingDays
+    : String(schedule.workingDays).split(",").map((d) => Number(d.trim()));
+  if (!days.includes(weekdayOf(dateIso))) return [];
 
   const step = schedule.slotDurationMinutes;
   const start = toMinutes(schedule.startTime);

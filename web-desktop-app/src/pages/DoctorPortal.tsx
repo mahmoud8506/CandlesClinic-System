@@ -54,9 +54,12 @@ export default function DoctorPortal() {
             <b style={{ fontSize: 13 }}>جدول المواعيد</b>
             <div className="label" style={{ marginTop: 10 }}>أيام العمل</div>
             <div className="row wrap">
-              {WEEKDAYS_AR.map((d, i) => (
-                <span key={d} className={`chip${schedule?.workingDays.includes(i) ? " on" : ""}`} style={{ padding: "6px 9px", fontSize: 11 }}>{d}</span>
-              ))}
+              {WEEKDAYS_AR.map((d, i) => {
+                const days = schedule
+                  ? (Array.isArray(schedule.workingDays) ? schedule.workingDays : String(schedule.workingDays).split(",").map(Number))
+                  : [];
+                return <span key={d} className={`chip${days.includes(i) ? " on" : ""}`} style={{ padding: "6px 9px", fontSize: 11 }}>{d}</span>;
+              })}
             </div>
             <div className="between" style={{ marginTop: 12 }}><span className="tiny">من</span><b style={{ fontSize: 12.5 }}>{schedule?.startTime}</b></div>
             <div className="between" style={{ marginTop: 6 }}><span className="tiny">إلى</span><b style={{ fontSize: 12.5 }}>{schedule?.endTime}</b></div>

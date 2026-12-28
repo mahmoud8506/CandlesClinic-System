@@ -277,3 +277,51 @@ html { scroll-behavior: smooth; }
   .dgrid { grid-template-columns: 1fr; }
   .websec, .webnav, .lfoot { padding-inline: 18px; }
 }
+
+/* ---------------- Dialogs and forms ---------------- */
+.modal-overlay { position: fixed; inset: 0; background: rgba(35,25,12,.42); display: grid; place-items: center;
+  z-index: 100; padding: 20px; backdrop-filter: blur(2px); }
+.modal { width: 520px; max-width: 100%; max-height: 88vh; overflow: auto; background: #fff; border-radius: 22px;
+  border: 1px solid rgba(197,160,89,.22); box-shadow: 0 30px 70px -30px rgba(0,0,0,.5); }
+.modal.wide { width: 720px; }
+.modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  padding: 18px 20px 10px; border-bottom: 1px solid rgba(197,160,89,.14); }
+.modal-head h3 { margin: 0; font-size: 16px; }
+.modal-x { border: none; background: #F6F1E7; color: #8A8175; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; }
+.modal-body { padding: 16px 20px; display: grid; gap: 12px; }
+.modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 18px; }
+.confirm-body { font-size: 13px; line-height: 1.8; color: #4A443B; }
+.confirm-body b { color: #2C2C2C; }
+.btn.danger { background: linear-gradient(135deg,#E4807A,#C9483F); color: #fff; border: none; }
+.btn.danger-outline { background: #FFF7F6; color: #B3453C; border: 1px solid #EBC7C3; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fld { display: grid; gap: 5px; }
+.fld-label { font-size: 11px; color: #8A8175; font-weight: 600; }
+.fld input, .fld select, .fld textarea { border: 1px solid #E7DFD1; border-radius: 12px; padding: 9px 11px;
+  font-size: 13px; font-family: inherit; background: #FFFDF9; color: #2C2C2C; width: 100%; }
+.fld input:focus, .fld select:focus, .fld textarea:focus { outline: 2px solid rgba(197,160,89,.35); border-color: #C5A059; }
+.row-actions { display: flex; gap: 6px; justify-content: flex-start; }
+.daychip { border: 1px solid rgba(197,160,89,.25); background: #fff; border-radius: 10px; padding: 6px 10px;
+  font-size: 11px; cursor: pointer; font-family: inherit; }
+.daychip.on { background: linear-gradient(135deg,#D9BC7A,#C5A059); color: #fff; border-color: transparent; }
+
+/* The clinic logo: one file at public/logo.png, used on the login card, the
+   sidebar and the landing header. Sized to read as the brand, not an icon. */
+.brand-logo { width: 104px; height: 104px; object-fit: contain; display: block; margin: 0 auto 10px; }
+.side .brand-mark img, .brand-mark img { width: 30px; height: 30px; object-fit: contain; }
+.wnav-brand .candle img { width: 26px; height: 26px; object-fit: contain; }
+.login-card .login-brand h1 { font-size: 22px; }
+.login-card .login-brand p { margin-top: 4px; }
+
+/* Staff sign-in */
+.login-form { display: grid; gap: 12px; margin-top: 6px; }
+.pwd { position: relative; display: flex; align-items: center; }
+.pwd input { padding-inline-end: 62px; }
+.pwd-toggle { position: absolute; inset-inline-end: 8px; border: none; background: #F6F1E7; color: #8A8175;
+  border-radius: 9px; padding: 4px 8px; font-size: 10.5px; cursor: pointer; font-family: inherit; }
+.login-submit { width: 100%; margin-top: 4px; padding: 12px; font-size: 14px; }
+.login-error { background: #FFF4F3; border: 1px solid #EFC9C4; color: #B3453C; border-radius: 12px;
+  padding: 9px 12px; font-size: 12.5px; }
+.login-demo { margin: 14px 0 0; font-size: 11px; line-height: 1.9; color: #9A9184; text-align: center;
+  border-top: 1px dashed rgba(197,160,89,.25); padding-top: 12px; }
+.login-demo b { color: #6E675C; }

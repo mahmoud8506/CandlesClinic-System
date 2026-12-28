@@ -1,5 +1,7 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useStore } from "../store";
+import { Field, Modal } from "../components/Modal";
 
 const CAPABILITY_AR: Record<string, string> = {
   "appointments.viewAll": "كل المواعيد",
@@ -22,6 +24,23 @@ const ROLE_AR: Record<string, string> = { ADMIN: "مدير النظام", SECRET
 
 export default function AdminSettings() {
   const store = useStore();
+  const navigate = useNavigate();
+  const [cleanOpen, setCleanOpen] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [backedUp, setBackedUp] = useState(false);
+
+  const downloadBackup = () => {
+    const data = store.exportBackup();
+    const blob = new Blob([data], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `candles-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setBackedUp(true);
+    store.notify("تم تنزيل النسخة الاحتياطية");
+  };
   const roles = Object.keys(store.rules.permissions) as (keyof typeof store.rules.permissions)[];
 
   return (
@@ -91,8 +110,46 @@ export default function AdminSettings() {
             </tbody>
           </table>
         </div>
+        <div className="card" style={{ borderColor: "#EFC9C4", background: "#FFFCFB" }}>
+          <div className="between">
+            <div>
+              <b style={{ fontSize: 13 }}>بدء قاعدة بيانات جديدة</b>
+              <div className="tiny" style={{ marginTop: 4 }}>
+                بيمسح بيانات العرض كلها ويسيب حسابك انت بس — للأقسام والخدمات اللي هتدخلها بنفسك.
+              </div>
+            </div>
+            <button className="btn danger-outline" onClick={() => { setTyped(""); setBackedUp(false); setCleanOpen(true); }}>بدء قاعدة بيانات جديدة</button>
+          </div>
+        </div>
+
         <p className="note">الصلاحيات دي هي اللي بتحدد الشاشات اللي كل دور بيشوفها — الشاشة اللي مش مسموحة مش بتظهر أصلاً، مش بتطلع برسالة رفض.</p>
       </div>
+
+      <Modal open={cleanOpen} title="بدء قاعدة بيانات جديدة" sub="خطوة نهائية — مش بترجع بالتراجع" onClose={() => setCleanOpen(false)}
+        footer={<><button className="btn" onClick={() => setCleanOpen(false)}>إلغاء</button>
+          <button className="btn danger" disabled={!backedUp || typed.trim() !== "حذف البيانات"} onClick={() => {
+            store.startCleanDatabase();
+            setCleanOpen(false);
+            navigate("/admin/departments");
+          }}>امسح البيانات وابدأ</button></>}>
+        <div className="confirm-body">
+          <p style={{ margin: 0 }}>هيتم مسح:</p>
+          <ul style={{ margin: "6px 0 0", paddingInlineStart: 18 }}>
+            <li>{store.seed.appointments.length} موعد</li>
+            <li>{store.seed.patients.length} مريضة</li>
+            <li>{store.seed.doctors.length} طبيب · {store.seed.staff.length - 1} حساب موظف</li>
+            <li>{store.seed.departments.length} قسم · {store.seed.services.length} خدمة</li>
+            <li>{store.seed.offers.length} باقة · {store.seed.purchasedPackages.length} باقة متباعة</li>
+          </ul>
+          <p style={{ margin: "10px 0 0" }}>اللي هيفضل: <b>حسابك انت</b> بس، وقاعدة فاضية تبدأ منها.</p>
+        </div>
+        <button className="btn" onClick={downloadBackup} disabled={backedUp}>
+          {backedUp ? "✓ تم تنزيل النسخة الاحتياطية" : "١. نزّل نسخة احتياطية أولاً"}
+        </button>
+        <Field label='٢. اكتب "حذف البيانات" للتأكيد'>
+          <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="حذف البيانات" />
+        </Field>
+      </Modal>
     </>
   );
 }

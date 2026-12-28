@@ -31,6 +31,25 @@ export default function AdminDashboard() {
           <div className="kpi"><div className="t">الأطباء</div><div className="v">{store.seed.doctors.length}</div></div>
         </div>
 
+        {store.audit.length ? (
+          <div className="card">
+            <b style={{ fontSize: 13 }}>آخر التغييرات</b>
+            <table style={{ marginTop: 8 }}>
+              <thead><tr><th>الوقت</th><th>الإجراء</th><th>على إيه</th><th>بواسطة</th></tr></thead>
+              <tbody>
+                {store.audit.slice(0, 6).map((a) => (
+                  <tr key={a.id}>
+                    <td className="tiny mono">{new Date(a.at).toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}</td>
+                    <td><span className={`badge ${a.action === "ADD" ? "green" : a.action === "DELETE" ? "grey" : "sky"}`}>{a.action === "ADD" ? "إضافة" : a.action === "DELETE" ? "حذف" : a.action === "ARCHIVE" ? "أرشفة" : a.action === "CANCEL" ? "إلغاء" : "تعديل"}</span></td>
+                    <td>{a.entity}: <b>{a.entityName}</b></td>
+                    <td className="tiny">{a.actor}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
+
         <div className="grid g2">
           <div className="card">
             <b style={{ fontSize: 13 }}>أفضل الخدمات</b>

@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { useStore } from "../store";
 import { toArabicDate, toArabicTime, todayIso } from "../../../core/src";
+import { Confirm } from "../components/Modal";
 
 export default function AdminAppointments() {
   const store = useStore();
   const [branch, setBranch] = useState<string>("all");
+  const [cancelFor, setCancelFor] = useState<{ id: string; label: string } | null>(null);
+  const [deleteFor, setDeleteFor] = useState<{ id: string; label: string } | null>(null);
   const [status, setStatus] = useState<string>("all");
   const all = store.seed.appointments;
   const todayCount = all.filter((a) => a.appointmentDate === store.rules.demoDay).length;
@@ -48,7 +51,7 @@ export default function AdminAppointments() {
 
         <div className="card">
           <table>
-            <thead><tr><th>الكود</th><th>التاريخ</th><th>الوقت</th><th>المريضة</th><th>الطبيب</th><th>الخدمة</th><th>الفرع</th><th>السعر</th><th>الحالة</th></tr></thead>
+            <thead><tr><th>الكود</th><th>التاريخ</th><th>الوقت</th><th>المريضة</th><th>الطبيب</th><th>الخدمة</th><th>الفرع</th><th>السعر</th><th>الحالة</th><th>إجراءات</th></tr></thead>
             <tbody>
               {list.map((a) => (
                 <tr key={a.id}>
@@ -61,12 +64,28 @@ export default function AdminAppointments() {
                   <td>{store.seed.branches.find((b) => b.id === a.branchId)?.nameAr}</td>
                   <td className="mono">{store.price(a.serviceId)} ج.م</td>
                   <td><span className={`badge ${a.status === "COMPLETED" ? "green" : a.status === "CANCELLED" ? "grey" : "sky"}`}>{store.statusLabel(a.status)}</span></td>
+                  <td>
+                    <div className="row-actions">
+                      <button className="btn sm" disabled={a.status === "CANCELLED"} onClick={() => setCancelFor({ id: a.id, label: `${a.bookingCode} — ${a.patientNameAr}` })}>إلغاء</button>
+                      <button className="btn sm danger-outline" onClick={() => setDeleteFor({ id: a.id, label: `${a.bookingCode} — ${a.patientNameAr}` })}>حذف</button>
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </div>
+
+      <Confirm open={!!cancelFor} title="إلغاء الموعد" confirmLabel="ألغِ الموعد"
+        message={cancelFor ? <>هيتلغى الموعد <b>{cancelFor.label}</b>. الموعد هيفضل في السجل بحالة «ملغي» والوقت هيفضل محسوب عليه.</> : null}
+        onConfirm={() => { if (cancelFor) store.setStatus(cancelFor.id, "CANCELLED"); }}
+        onClose={() => setCancelFor(null)} />
+
+      <Confirm open={!!deleteFor} title="حذف الموعد" danger confirmLabel="احذف الموعد"
+        message={deleteFor ? <>هيتحذف الموعد <b>{deleteFor.label}</b> نهائياً من الجدول، والوقت هيفضى للحجز. الإجراء بيتسجل في سجل التغييرات.</> : null}
+        onConfirm={() => { if (deleteFor) store.deleteAppointment(deleteFor.id); }}
+        onClose={() => setDeleteFor(null)} />
     </>
   );
 }

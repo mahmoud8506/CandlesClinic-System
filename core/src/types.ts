@@ -58,7 +58,8 @@ export interface DoctorSchedule {
   doctorId: string;
   branchId: string;
   /** 0 = Sunday … 6 = Saturday */
-  workingDays: number[];
+  /** Weekday numbers, either as a list or as the seed's "0,2,4,6" string. */
+  workingDays: number[] | string;
   startTime: string;
   endTime: string;
   breakStart?: string;
@@ -112,6 +113,7 @@ export interface StaffMember {
   role: Role;
   phone: string;
   username: string;
+  passwordHash?: string;
   doctorId: string | null;
   branchId: string | null;
   isActive: boolean;
@@ -143,7 +145,7 @@ export interface Seed {
   reviews?: unknown[];
   articles?: unknown[];
   whatsappTemplates?: unknown[];
-  doctorServices?: { doctorId: string; serviceId: string }[];
+  doctorServices: { doctorId: string; serviceId: string }[];
   [key: string]: unknown;
 }
 

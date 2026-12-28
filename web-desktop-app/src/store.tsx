@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import rulesJson from "../../shared/rules.json";
 import seedJson from "../../shared/seed.json";
 import {
-  configure, can, servicePrice, toArabicTime, buildSlots, STATUS_LABEL_AR,
+  configure, can, servicePrice, toArabicTime, buildSlots, STATUS_LABEL_AR, sha256Hex,
   type Appointment, type AppointmentStatus, type ClinicRules, type Seed, type Role,
 } from "../../core/src";
 import { applyTheme } from "./theme";
@@ -13,19 +13,17 @@ configure({ rules });
 
 export interface Actor { id: string; role: Role; doctorId?: string; branchId?: string; displayNameAr: string }
 
-export const ACTORS: Record<Role, Actor> = {
-  PATIENT: { id: "pat-demo", role: "PATIENT", displayNameAr: "مريم أحمد" },
-  SECRETARY: { id: "stf-sec", role: "SECRETARY", branchId: "br-mansoura", displayNameAr: "سكرتيرة فرع المنصورة" },
-  DOCTOR: { id: "stf-doc", role: "DOCTOR", doctorId: "doc-omar", displayNameAr: "د. رانيا أحمد" },
-  ADMIN: { id: "stf-admin", role: "ADMIN", displayNameAr: "مدير النظام" },
-};
+/** The patient side has no accounts in this scope: booking starts as the demo patient. */
+export const PATIENT_ACTOR: Actor = { id: "pat-demo", role: "PATIENT", displayNameAr: "مريم أحمد" };
 
 interface Store {
   rules: ClinicRules;
   seed: Seed;
   actor: Actor | null;
   theme: string;
-  login: (role: Role) => void;
+  signIn: (username: string, password: string) => { ok: boolean; error?: string };
+  signInAsPatient: () => void;
+  setStaffPassword: (staffId: string, password: string) => void;
   logout: () => void;
   setTheme: (id: string) => void;
   can: (capability: string) => boolean;
@@ -46,6 +44,34 @@ interface Store {
   notify: (message: string) => void;
   cloud: { connected: boolean; label: string };
   resetLocalData: () => void;
+  // Admin writes. Every one of them lands in the device store immediately.
+  addDepartment: (input: { nameAr: string; descriptionAr: string }) => string;
+  deleteDepartment: (id: string) => { ok: boolean; reason?: string };
+  addService: (input: { departmentId: string; nameAr: string; priceEgp: number; durationMinutes: number }) => string;
+  updateService: (id: string, patch: { priceEgp?: number; nameAr?: string; durationMinutes?: number }) => void;
+  deleteService: (id: string) => { ok: boolean; reason?: string };
+  addDoctor: (input: { fullNameAr: string; titleAr: string; departmentId: string; branchId: string; experienceYears: number }) => string;
+  deleteDoctor: (id: string) => { ok: boolean; reason?: string };
+  addOffer: (input: { titleAr: string; priceEgp: number; originalPriceEgp: number; sessionsCount: number; validUntil: string }) => string;
+  deleteOffer: (id: string) => { ok: boolean; reason?: string };
+  updateOffer: (id: string, patch: Partial<Seed["offers"][number]>) => void;
+  addPatient: (input: { fullNameAr: string; phone: string }) => string;
+  deletePatient: (id: string) => { ok: boolean; reason?: string };
+  deleteAppointment: (id: string) => void;
+  audit: AuditEntry[];
+  updateDepartment: (id: string, patch: { nameAr?: string; descriptionAr?: string }) => void;
+  updateDoctor: (id: string, patch: Partial<Seed["doctors"][number]>) => void;
+  addStaff: (input: { fullNameAr: string; role: Role; phone: string; branchId: string; username: string; password: string; doctorId?: string | null }) => string;
+  updateStaff: (id: string, patch: Partial<Seed["staff"][number]>) => void;
+  deleteStaff: (id: string) => { ok: boolean; reason?: string };
+  updatePatient: (id: string, patch: { fullNameAr?: string; phone?: string; age?: number }) => void;
+  upsertSchedule: (doctorId: string, patch: { workingDays?: string; startTime?: string; endTime?: string; breakStart?: string; breakEnd?: string; slotDurationMinutes?: number; isActive?: boolean }) => void;
+  doctorServicesFor: (doctorId: string) => string[];
+  setDoctorServices: (doctorId: string, serviceIds: string[]) => void;
+  /** "demo" until the clinic starts its own database; the demo note hangs off this. */
+  mode: "demo" | "live";
+  exportBackup: () => string;
+  startCleanDatabase: () => void;
 }
 
 const StoreContext = createContext<Store | null>(null);
@@ -55,6 +81,22 @@ const THEME_KEY = "candles.theme";
 // a restart with no server and no Turso credentials. When Turso is configured the
 // same seed syncs across devices; until then this is the source of truth per device.
 const SEED_KEY = "candles.seed.v1";
+const AUDIT_KEY = "candles.audit.v1";
+const MODE_KEY = "candles.mode.v1";
+
+export interface AuditEntry {
+  id: string;
+  at: string;            // ISO timestamp
+  actor: string;         // who did it
+  action: "ADD" | "EDIT" | "DELETE" | "ARCHIVE" | "CANCEL" | "STATUS";
+  entity: string;        // القسم / الخدمة / الطبيب / الباقة / المريضة / الموعد
+  entityName: string;
+  note?: string;
+}
+
+function loadAudit(): AuditEntry[] {
+  try { return JSON.parse(localStorage.getItem(AUDIT_KEY) ?? "[]") as AuditEntry[]; } catch { return []; }
+}
 const ACTOR_KEY = "candles.actor.v1";
 
 function loadSeedLocal(): Seed {
@@ -74,12 +116,34 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       const raw = localStorage.getItem(ACTOR_KEY);
       if (!raw) return null;
-      const saved = JSON.parse(raw) as { role?: Role };
-      return saved.role && ACTORS[saved.role] ? ACTORS[saved.role] : null;
+      const saved = JSON.parse(raw) as { staffId?: string; patient?: boolean };
+      if (saved.patient) return PATIENT_ACTOR;
+      const staff = seedJson.staff.find((s) => s.id === saved.staffId);
+      if (!staff || !staff.isActive) return null;
+      return {
+        id: staff.id, role: staff.role as Role, doctorId: staff.doctorId ?? undefined,
+        branchId: staff.branchId ?? undefined, displayNameAr: staff.fullNameAr,
+      };
     } catch { return null; }
   });
   const [theme, setThemeState] = useState<string>(() => localStorage.getItem(THEME_KEY) ?? "base");
   const [toast, setToast] = useState<string | null>(null);
+  const [audit, setAudit] = useState<AuditEntry[]>(loadAudit);
+  const [mode, setMode] = useState<"demo" | "live">(() =>
+    (localStorage.getItem(MODE_KEY) as "demo" | "live" | null) ?? "demo");
+
+  useEffect(() => {
+    try { localStorage.setItem(AUDIT_KEY, JSON.stringify(audit.slice(0, 300))); } catch {}
+  }, [audit]);
+
+  const log = useCallback((entry: Omit<AuditEntry, "id" | "at" | "actor">) => {
+    setAudit((prev) => [{
+      ...entry,
+      id: `aud-${Date.now().toString(36)}${Math.floor(Math.random() * 900 + 100)}`,
+      at: new Date().toISOString(),
+      actor: actor?.displayNameAr ?? "مدير النظام",
+    }, ...prev]);
+  }, []);
 
   useEffect(() => { applyTheme(theme); }, [theme]);
 
@@ -90,7 +154,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const notify = useCallback((message: string) => {
     setToast(message);
     window.setTimeout(() => setToast(null), 2600);
-  }, []);
+  }, [actor]);
 
   const setTheme = useCallback((id: string) => {
     setThemeState(id);
@@ -98,10 +162,36 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     notify(`تم تطبيق الثيم: ${rules.themes.find((t) => t.id === id)?.nameAr ?? id}`);
   }, [notify]);
 
-  const login = useCallback((role: Role) => {
-    setActor(ACTORS[role]);
-    try { localStorage.setItem(ACTOR_KEY, JSON.stringify({ role })); } catch {}
+  const signIn = useCallback<Store["signIn"]>((username, password) => {
+    const user = seed.staff.find((s) => s.username.toLowerCase() === username.trim().toLowerCase());
+    if (!user) return { ok: false, error: "مفيش حساب بالاسم ده" };
+    if (!user.isActive) return { ok: false, error: "الحساب موقوف — كلّم مدير النظام" };
+    if (!user.passwordHash || sha256Hex(password) !== user.passwordHash) {
+      return { ok: false, error: "كلمة المرور غلط" };
+    }
+    const actor: Actor = {
+      id: user.id, role: user.role, doctorId: user.doctorId ?? undefined,
+      branchId: user.branchId ?? undefined, displayNameAr: user.fullNameAr,
+    };
+    setActor(actor);
+    try { localStorage.setItem(ACTOR_KEY, JSON.stringify({ staffId: user.id })); } catch {}
+    return { ok: true };
+  }, [seed]);
+
+  const signInAsPatient = useCallback(() => {
+    setActor(PATIENT_ACTOR);
+    try { localStorage.setItem(ACTOR_KEY, JSON.stringify({ patient: true })); } catch {}
   }, []);
+
+  const setStaffPassword = useCallback<Store["setStaffPassword"]>((staffId, password) => {
+    setSeed((prev) => ({
+      ...prev,
+      staff: prev.staff.map((s) => (s.id === staffId ? { ...s, passwordHash: sha256Hex(password) } : s)),
+    }));
+    const s = seed.staff.find((x) => x.id === staffId);
+    log({ action: "EDIT", entity: "موظف", entityName: s?.fullNameAr ?? staffId, note: "إعادة تعيين كلمة المرور" });
+    notify("تم تحديث كلمة المرور");
+  }, [seed, log, notify]);
   const logout = useCallback(() => {
     setActor(null);
     try { localStorage.removeItem(ACTOR_KEY); } catch {}
@@ -191,12 +281,300 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return buildSlots(schedule, date, booked);
   }, [seed]);
 
+
+  // ---- Admin writes -------------------------------------------------------
+  const nextId = (prefix: string) => `${prefix}-${Date.now().toString(36)}${Math.floor(Math.random() * 90 + 10)}`;
+
+  const addDepartment = useCallback<Store["addDepartment"]>((input) => {
+    const id = nextId("dep");
+    setSeed((prev) => ({
+      ...prev,
+      departments: [...prev.departments, {
+        id, nameAr: input.nameAr, descriptionAr: input.descriptionAr,
+        sortOrder: Math.max(0, ...prev.departments.map((d) => d.sortOrder)) + 1,
+        isActive: true,
+      } as Seed["departments"][number]],
+    }));
+    log({ action: "ADD", entity: "القسم", entityName: input.nameAr });
+    notify(`تمت إضافة القسم: ${input.nameAr}`);
+    return id;
+  }, [notify]);
+
+  const deleteDepartment = useCallback<Store["deleteDepartment"]>((id) => {
+    const dept = seed.departments.find((d) => d.id === id);
+    if (!dept) return { ok: false, reason: "القسم غير موجود" };
+    const services = seed.services.filter((s) => s.departmentId === id).length;
+    const doctors = seed.doctors.filter((d) => d.departmentId === id).length;
+    if (services || doctors) {
+      return { ok: false, reason: `مش هينفع نحذف قسم فيه ${services} خدمات و${doctors} أطباء — انقلهم أو احذفهم الأول` };
+    }
+    setSeed((prev) => ({ ...prev, departments: prev.departments.filter((d) => d.id !== id) }));
+    log({ action: "DELETE", entity: "القسم", entityName: dept.nameAr });
+    notify(`تم حذف القسم: ${dept.nameAr}`);
+    return { ok: true };
+  }, [seed, notify]);
+
+  const addService = useCallback<Store["addService"]>((input) => {
+    const id = nextId("srv");
+    setSeed((prev) => ({
+      ...prev,
+      services: [...prev.services, {
+        id, departmentId: input.departmentId, nameAr: input.nameAr, descriptionAr: "",
+        priceEgp: input.priceEgp, durationMinutes: input.durationMinutes,
+        prepInstructionsAr: "", isActive: true,
+      } as Seed["services"][number]],
+    }));
+    log({ action: "ADD", entity: "الخدمة", entityName: input.nameAr, note: `${input.priceEgp} ج.م` });
+    notify(`تمت إضافة الخدمة: ${input.nameAr}`);
+    return id;
+  }, [notify]);
+
+  const updateService = useCallback<Store["updateService"]>((id, patch) => {
+    setSeed((prev) => ({
+      ...prev,
+      services: prev.services.map((s) => (s.id === id ? { ...s, ...patch } : s)),
+    }));
+    notify("تم حفظ الخدمة");
+  }, [notify]);
+
+  const deleteService = useCallback<Store["deleteService"]>((id) => {
+    const used = seed.appointments.filter((a) => a.serviceId === id).length;
+    if (used) return { ok: false, reason: `الخدمة مستخدمة في ${used} مواعيد — مش هينفع نحذفها` };
+    const svc = seed.services.find((s) => s.id === id);
+    setSeed((prev) => ({ ...prev, services: prev.services.filter((s) => s.id !== id) }));
+    log({ action: "DELETE", entity: "الخدمة", entityName: svc?.nameAr ?? id });
+    notify(`تم حذف الخدمة: ${svc?.nameAr ?? ""}`);
+    return { ok: true };
+  }, [seed, notify]);
+
+  const addDoctor = useCallback<Store["addDoctor"]>((input) => {
+    const id = nextId("doc");
+    setSeed((prev) => ({
+      ...prev,
+      doctors: [...prev.doctors, {
+        id, fullNameAr: input.fullNameAr, titleAr: input.titleAr, bioAr: "",
+        experienceYears: input.experienceYears, rating: 0, photoUrl: "",
+        departmentId: input.departmentId, branchId: input.branchId, isActive: true,
+      } as Seed["doctors"][number]],
+    }));
+    log({ action: "ADD", entity: "الطبيب", entityName: input.fullNameAr });
+    notify(`تمت إضافة الطبيب: ${input.fullNameAr}`);
+    return id;
+  }, [notify]);
+
+  const deleteDoctor = useCallback<Store["deleteDoctor"]>((id) => {
+    const used = seed.appointments.filter((a) => a.doctorId === id).length;
+    if (used) return { ok: false, reason: `الطبيب عنده ${used} مواعيد — مش هينفع نحذفه` };
+    const doc = seed.doctors.find((d) => d.id === id);
+    setSeed((prev) => ({ ...prev, doctors: prev.doctors.filter((d) => d.id !== id) }));
+    log({ action: "DELETE", entity: "الطبيب", entityName: doc?.fullNameAr ?? id });
+    notify(`تم حذف الطبيب: ${doc?.fullNameAr ?? ""}`);
+    return { ok: true };
+  }, [seed, notify]);
+
+  const addOffer = useCallback<Store["addOffer"]>((input) => {
+    const id = nextId("off");
+    setSeed((prev) => ({
+      ...prev,
+      offers: [...prev.offers, {
+        id, titleAr: input.titleAr, descriptionAr: "", priceEgp: input.priceEgp,
+        originalPriceEgp: input.originalPriceEgp, sessionsCount: input.sessionsCount,
+        validUntil: input.validUntil, imageUrl: "", isActive: true,
+      } as Seed["offers"][number]],
+    }));
+    log({ action: "ADD", entity: "الباقة", entityName: input.titleAr });
+    notify(`تمت إضافة الباقة: ${input.titleAr}`);
+    return id;
+  }, [notify]);
+
+  const deleteOffer = useCallback<Store["deleteOffer"]>((id) => {
+    const used = seed.purchasedPackages.filter((p) => p.offerId === id).length;
+    if (used) return { ok: false, reason: `الباقة متباعة لـ${used} مريضة — مش هينفع نحذفها` };
+    const off = seed.offers.find((o) => o.id === id);
+    setSeed((prev) => ({ ...prev, offers: prev.offers.filter((o) => o.id !== id) }));
+    log({ action: "DELETE", entity: "الباقة", entityName: off?.titleAr ?? id });
+    notify(`تم حذف الباقة: ${off?.titleAr ?? ""}`);
+    return { ok: true };
+  }, [seed, notify]);
+
+  const updateOffer = useCallback<Store["updateOffer"]>((id, patch) => {
+    setSeed((prev) => ({ ...prev, offers: prev.offers.map((o) => (o.id === id ? { ...o, ...patch } : o)) }));
+    const o = seed.offers.find((x) => x.id === id);
+    log({ action: "EDIT", entity: "الباقة", entityName: o?.titleAr ?? id });
+    notify("تم حفظ الباقة");
+  }, [seed, log, notify]);
+
+  const addPatient = useCallback<Store["addPatient"]>((input) => {
+    const id = nextId("pat");
+    setSeed((prev) => ({
+      ...prev,
+      patients: [...prev.patients, {
+        id, fullNameAr: input.fullNameAr, phone: input.phone, age: undefined, preferredBranchId: undefined,
+      } as Seed["patients"][number]],
+    }));
+    log({ action: "ADD", entity: "مريضة", entityName: input.fullNameAr });
+    notify(`تمت إضافة المريضة: ${input.fullNameAr}`);
+    return id;
+  }, [notify]);
+
+  const deletePatient = useCallback<Store["deletePatient"]>((id) => {
+    const used = seed.appointments.filter((a) => a.patientId === id).length;
+    if (used) return { ok: false, reason: `عندها ${used} مواعيد — مش هينفع نحذفها` };
+    const pat = seed.patients.find((p) => p.id === id);
+    setSeed((prev) => ({ ...prev, patients: prev.patients.filter((p) => p.id !== id) }));
+    log({ action: "DELETE", entity: "مريضة", entityName: pat?.fullNameAr ?? id });
+    notify(`تم حذف المريضة: ${pat?.fullNameAr ?? ""}`);
+    return { ok: true };
+  }, [seed, notify]);
+
+  const deleteAppointment = useCallback<Store["deleteAppointment"]>((id) => {
+    setSeed((prev) => ({ ...prev, appointments: prev.appointments.filter((a) => a.id !== id) }));
+    log({ action: "DELETE", entity: "الموعد", entityName: id });
+    notify("تم حذف الموعد");
+  }, [notify]);
+
+
+  // ---- remaining admin writes --------------------------------------------
+  const updateDepartment = useCallback<Store["updateDepartment"]>((id, patch) => {
+    setSeed((prev) => ({ ...prev, departments: prev.departments.map((d) => (d.id === id ? { ...d, ...patch } : d)) }));
+    const d = seed.departments.find((x) => x.id === id);
+    log({ action: "EDIT", entity: "القسم", entityName: patch.nameAr ?? d?.nameAr ?? id });
+    notify("تم حفظ القسم");
+  }, [seed, log, notify]);
+
+  const updateDoctor = useCallback<Store["updateDoctor"]>((id, patch) => {
+    setSeed((prev) => ({ ...prev, doctors: prev.doctors.map((d) => (d.id === id ? { ...d, ...patch } : d)) }));
+    const d = seed.doctors.find((x) => x.id === id);
+    log({ action: "EDIT", entity: "الطبيب", entityName: d?.fullNameAr ?? id });
+    notify("تم حفظ بيانات الطبيب");
+  }, [seed, log, notify]);
+
+  const addStaff = useCallback<Store["addStaff"]>((input) => {
+    const id = nextId("stf");
+    setSeed((prev) => ({
+      ...prev,
+      staff: [...prev.staff, {
+        id, fullNameAr: input.fullNameAr, role: input.role, phone: input.phone,
+        username: input.username.trim(), passwordHash: sha256Hex(input.password),
+        doctorId: input.doctorId ?? null,
+        branchId: input.branchId, isActive: true,
+      } as Seed["staff"][number]],
+    }));
+    log({ action: "ADD", entity: "موظف", entityName: input.fullNameAr });
+    notify(`تمت إضافة ${input.fullNameAr}`);
+    return id;
+  }, [log, notify]);
+
+  const updateStaff = useCallback<Store["updateStaff"]>((id, patch) => {
+    setSeed((prev) => ({ ...prev, staff: prev.staff.map((s) => (s.id === id ? { ...s, ...patch } : s)) }));
+    const s = seed.staff.find((x) => x.id === id);
+    log({ action: "EDIT", entity: "موظف", entityName: s?.fullNameAr ?? id });
+    notify("تم حفظ بيانات الموظف");
+  }, [seed, log, notify]);
+
+  const deleteStaff = useCallback<Store["deleteStaff"]>((id) => {
+    const s = seed.staff.find((x) => x.id === id);
+    if (!s) return { ok: false, reason: "الموظف غير موجود" };
+    if (s.role === "ADMIN") {
+      setSeed((prev) => ({ ...prev, staff: prev.staff.map((x) => (x.id === id ? { ...x, isActive: false } : x)) }));
+      log({ action: "ARCHIVE", entity: "موظف", entityName: s.fullNameAr, note: "حساب مدير — تم تعطيله بدل حذفه" });
+      return { ok: true };
+    }
+    setSeed((prev) => ({ ...prev, staff: prev.staff.filter((x) => x.id !== id) }));
+    log({ action: "DELETE", entity: "موظف", entityName: s.fullNameAr });
+    return { ok: true };
+  }, [seed, log]);
+
+  const updatePatient = useCallback<Store["updatePatient"]>((id, patch) => {
+    setSeed((prev) => ({ ...prev, patients: prev.patients.map((p) => (p.id === id ? { ...p, ...patch } : p)) }));
+    const p = seed.patients.find((x) => x.id === id);
+    log({ action: "EDIT", entity: "مريضة", entityName: p?.fullNameAr ?? id });
+    notify("تم حفظ بيانات المريضة");
+  }, [seed, log, notify]);
+
+  const upsertSchedule = useCallback<Store["upsertSchedule"]>((doctorId, patch) => {
+    setSeed((prev) => {
+      const existing = prev.doctorSchedules.find((s) => s.doctorId === doctorId);
+      if (existing) {
+        return { ...prev, doctorSchedules: prev.doctorSchedules.map((s) => (s.doctorId === doctorId ? { ...s, ...patch } : s)) };
+      }
+      const doc = prev.doctors.find((d) => d.id === doctorId);
+      return {
+        ...prev,
+        doctorSchedules: [...prev.doctorSchedules, {
+          id: `sch-${doctorId}`, doctorId, branchId: doc?.branchId ?? "br-mansoura",
+          workingDays: patch.workingDays ?? "0,2,4,6", startTime: patch.startTime ?? "12:00",
+          endTime: patch.endTime ?? "20:00", breakStart: patch.breakStart ?? "16:00",
+          breakEnd: patch.breakEnd ?? "17:00", slotDurationMinutes: patch.slotDurationMinutes ?? 30,
+          isActive: patch.isActive ?? true,
+        } as Seed["doctorSchedules"][number]],
+      };
+    });
+    notify("تم حفظ جدول الطبيب");
+  }, [notify]);
+
+  const doctorServicesFor = useCallback<Store["doctorServicesFor"]>((doctorId) =>
+    seed.doctorServices.filter((x) => x.doctorId === doctorId).map((x) => x.serviceId), [seed]);
+
+  const setDoctorServices = useCallback<Store["setDoctorServices"]>((doctorId, serviceIds) => {
+    setSeed((prev) => ({
+      ...prev,
+      doctorServices: [
+        ...prev.doctorServices.filter((x) => x.doctorId !== doctorId),
+        ...serviceIds.map((serviceId) => ({ doctorId, serviceId })),
+      ],
+    }));
+    notify("تم حفظ خدمات الطبيب");
+  }, [notify]);
+
+
+  // ---- Demo vs the clinic's own database --------------------------------
+  const exportBackup = useCallback(() => JSON.stringify({
+    exportedAt: new Date().toISOString(),
+    schema: "candles-appointments",
+    version: 1,
+    seed,
+    audit,
+  }, null, 2), [seed, audit]);
+
+  const startCleanDatabase = useCallback(() => {
+    const manager = seed.staff.find((s) => s.role === "ADMIN" && s.isActive) ?? seed.staff[0];
+    const clean: Seed = {
+      ...seed,
+      departments: [],
+      services: [],
+      doctors: [],
+      doctorSchedules: [],
+      doctorServices: [],
+      appointments: [],
+      patients: [],
+      familyMembers: [],
+      offers: [],
+      purchasedPackages: [],
+      reviews: [],
+      articles: [],
+      whatsappTemplates: [],
+      staff: manager ? [{ ...manager, isActive: true }] : [],
+    } as Seed;
+    setSeed(clean);
+    setAudit([]);
+    setMode("live");
+    try {
+      localStorage.setItem(SEED_KEY, JSON.stringify(clean));
+      localStorage.setItem(MODE_KEY, "live");
+      localStorage.setItem(AUDIT_KEY, "[]");
+    } catch {}
+    notify("تم بدء قاعدة بيانات جديدة — الحساب الوحيد الموجود هو حسابك");
+  }, [seed, notify]);
+
   const value = useMemo<Store>(() => ({
     rules,
     seed,
     actor,
     theme,
-    login,
+    signIn,
+    signInAsPatient,
+    setStaffPassword,
     logout,
     setTheme,
     can: canDo,
@@ -216,14 +594,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     toast,
     notify,
     cloud: { connected: false, label: "السحابة غير متصلة — البيانات محفوظة على هذا الجهاز" },
+    addDepartment, deleteDepartment, addService, updateService, deleteService,
+    addDoctor, deleteDoctor, addOffer, deleteOffer, updateOffer, addPatient, deletePatient, deleteAppointment,
+    audit, updateDepartment, updateDoctor, addStaff, updateStaff, deleteStaff, updatePatient,
+    upsertSchedule, doctorServicesFor, setDoctorServices,
+    mode, exportBackup, startCleanDatabase,
     resetLocalData: () => {
       const fresh = structuredClone(seedJson as unknown as Seed);
       setSeed(fresh);
       try { localStorage.setItem(SEED_KEY, JSON.stringify(fresh)); } catch {}
       notify("تم استرجاع بيانات العرض");
     },
-  }), [seed, actor, theme, login, logout, setTheme, canDo, appointmentsFor, book, setStatus,
-       toggleDepartment, moveDepartment, renameDepartment, moveService, slotsFor, toast, notify]);
+  }), [seed, actor, theme, signIn, signInAsPatient, setStaffPassword, logout, setTheme, canDo, appointmentsFor, book, setStatus,
+       toggleDepartment, moveDepartment, renameDepartment, moveService, slotsFor, toast, notify,
+       addDepartment, deleteDepartment, addService, updateService, deleteService, addDoctor,
+       deleteDoctor, addOffer, deleteOffer, updateOffer, addPatient, deletePatient, deleteAppointment,
+       audit, updateDepartment, updateDoctor, addStaff, updateStaff, deleteStaff, updatePatient,
+       upsertSchedule, doctorServicesFor, setDoctorServices, mode, exportBackup, startCleanDatabase]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

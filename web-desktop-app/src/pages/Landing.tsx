@@ -39,7 +39,7 @@ export default function Landing() {
   })();
 
   const startBooking = (opts?: { doctorId?: string; slot?: string }) => {
-    store.login("PATIENT");
+    store.signInAsPatient();
     const q = new URLSearchParams();
     if (opts?.doctorId) q.set("doctor", opts.doctorId);
     if (opts?.slot) q.set("slot", opts.slot);
