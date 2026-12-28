@@ -3,6 +3,8 @@ import { useStore } from "../store";
 import { toArabicDate, toArabicTime } from "../../../core/src";
 
 const img = (name: string) => `${import.meta.env.BASE_URL}img/${name}`;
+// The clinic logo sits at the root of public/, so it needs its own path.
+const logoSrc = `${import.meta.env.BASE_URL}logo.png`;
 
 // Photo slots, taken from the approved mock-up set. A department without a photo
 // falls back to the tinted panel so the layout never shows a broken image.
@@ -53,7 +55,7 @@ export default function Landing() {
     <div className="landing">
       <div className="webnav">
         <div className="wnav-brand">
-          <div className="candle"><img src={img("logo.png")} alt="" /></div>
+          <div className="candle"><img src={logoSrc} alt="" /></div>
           <div>
             <b>عيادات كاندلز</b>
             <div className="tiny ltr">Candles Clinics</div>
