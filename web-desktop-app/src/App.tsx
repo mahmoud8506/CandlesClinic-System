@@ -91,7 +91,7 @@ export function App() {
     <div className="app">
       <aside className="side">
         <div className="brand">
-          <div className="brand-mark"><img src={`${import.meta.env.BASE_URL}logo.png`} alt="" /></div>
+          <div className="brand-mark"><img src={`${import.meta.env.BASE_URL}logo-mark.png`} alt="" /></div>
           <div>
             <b>{store.rules.clinic.nameAr}</b>
             <span>{store.rules.clinic.nameEn}</span>
@@ -121,7 +121,6 @@ export function App() {
         )}
         <div className="page-logo">
           <img src={`${import.meta.env.BASE_URL}logo.png`} alt="Candles Clinics" />
-          <span>Candles Clinics</span>
         </div>
         <Routes>
           <Route path="/" element={store.actor.role === "PATIENT" ? <Home /> : <Navigate to={nav[0].to} />} />
