@@ -62,46 +62,31 @@ export default function AdminAppointments() {
         </div>
 
         <div className="card">
-          <table>
-            <thead><tr><th>الكود</th><th>التاريخ</th><th>الوقت</th><th>المريضة</th><th>الطبيب</th><th>الخدمة</th><th>الفرع</th><th>السعر</th><th>الحالة</th><th>إجراءات</th></tr></thead>
-            <tbody>
-              {list.length === 0 ? <tr><td colSpan={10} className="empty-cell">لا توجد مواعيد بهذا الفلتر.</td></tr> : null}
-              {list.map((a) => (
-                <tr key={a.id}>
-                  <td className="mono">{a.bookingCode}</td>
-                  <td className="mono">{toArabicDate(a.appointmentDate)}</td>
-                  <td className="mono">{toArabicTime(a.slotTime)}</td>
-                  <td><b>{a.patientNameAr}</b></td>
-                  <td>{store.doctorName(a.doctorId)}</td>
-                  <td>{store.serviceName(a.serviceId)}</td>
-                  <td>{store.seed.branches.find((b) => b.id === a.branchId)?.nameAr}</td>
-                  <td className="mono">{store.price(a.serviceId)} ج.م</td>
-                  <td><span className={`badge ${a.status === "COMPLETED" ? "green" : a.status === "CANCELLED" ? "grey" : "sky"}`}>{store.statusLabel(a.status)}</span></td>
-                  <td>
-                    <div className="row-actions">
-                      <button className="icon-btn" onClick={() => setEditing({ id: a.id })} aria-label="تعديل الموعد" title="تعديل الموعد">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M4 20h4l10-10-4-4L4 16v4zM14 6l4 4" />
-                        </svg>
-                      </button>
-                      <button className="icon-btn" disabled={a.status === "CANCELLED"} onClick={() => setCancelFor({ id: a.id, label: `${a.bookingCode} — ${a.patientNameAr}` })}
-                        aria-label="إلغاء الموعد" title="إلغاء الموعد">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
-                          <circle cx="12" cy="12" r="8" /><path d="M9 9l6 6M15 9l-6 6" />
-                        </svg>
-                      </button>
-                      <button className="icon-btn danger" onClick={() => setDeleteFor({ id: a.id, label: `${a.bookingCode} — ${a.patientNameAr}` })}
-                        aria-label="حذف الموعد" title="حذف الموعد">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13M10 11v6M14 11v6" />
-                        </svg>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="svc-list">
+            {list.length === 0 ? <div className="empty-cell">لا توجد مواعيد بهذا الفلتر.</div> : null}
+            {list.map((a) => (
+              <div className="svc-row" key={a.id}>
+                <div className="svc-main">
+                  <div className="svc-name">{a.patientNameAr} · <span className="mono" dir="ltr">{a.bookingCode}</span></div>
+                  <div className="svc-meta">
+                    {toArabicDate(a.appointmentDate)} · {toArabicTime(a.slotTime)} · {store.doctorName(a.doctorId)} · {store.serviceName(a.serviceId)} · {store.price(a.serviceId)} ج.م · {store.seed.branches.find((b) => b.id === a.branchId)?.nameAr}
+                  </div>
+                </div>
+                <span className={`badge ${a.status === "COMPLETED" ? "green" : a.status === "CANCELLED" ? "grey" : "sky"}`}>{store.statusLabel(a.status)}</span>
+                <div className="row-actions">
+                  <button className="icon-btn" onClick={() => setEditing({ id: a.id })} aria-label="تعديل الموعد" title="تعديل الموعد">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16v4zM14 6l4 4" /></svg>
+                  </button>
+                  <button className="icon-btn" disabled={a.status === "CANCELLED"} onClick={() => setCancelFor({ id: a.id, label: `${a.bookingCode} — ${a.patientNameAr}` })} aria-label="إلغاء الموعد" title="إلغاء الموعد">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M9 9l6 6M15 9l-6 6" /></svg>
+                  </button>
+                  <button className="icon-btn danger" onClick={() => setDeleteFor({ id: a.id, label: `${a.bookingCode} — ${a.patientNameAr}` })} aria-label="حذف الموعد" title="حذف الموعد">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13M10 11v6M14 11v6" /></svg>
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 

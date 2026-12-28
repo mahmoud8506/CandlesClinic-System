@@ -48,58 +48,45 @@ export default function AdminDoctors() {
       <div className="content">
         <div className="card">
           <b style={{ fontSize: 13 }}>الأطباء</b>
-          <table style={{ marginTop: 8 }}>
-            <thead><tr><th>الطبيب</th><th>القسم</th><th>الفرع</th><th>الحجوزات</th><th>الحالة</th><th>إجراءات</th></tr></thead>
-            <tbody>
-              {store.seed.doctors.length === 0 ? <tr><td colSpan={6} className="empty-cell">لا يوجد أطباء بعد.</td></tr> : null}
-              {store.seed.doctors.map((d) => (
-                <tr key={d.id}>
-                  <td><b>{d.fullNameAr}</b><div className="tiny">{d.titleAr}</div></td>
-                  <td>{departments.find((x) => x.id === d.departmentId)?.nameAr}</td>
-                  <td>{branches.find((b) => b.id === d.branchId)?.nameAr}</td>
-                  <td className="mono">{appointmentsOf(d.id)}</td>
-                  <td><span className={`badge ${d.isActive ? "green" : "grey"}`}>{d.isActive ? "مفعّل" : "موقوف"}</span></td>
-                  <td>
-                    <div className="row-actions">
-                      <button className="btn sm" onClick={() => setEditDoctor(d.id)}>تعديل</button>
-                      <button className="btn sm" onClick={() => setScheduleFor(d.id)}>الجدول</button>
-                      <button className="btn sm" onClick={() => setServicesFor(d.id)}>الخدمات</button>
-                      <button className="btn sm" onClick={() => { store.updateDoctor(d.id, { isActive: !d.isActive }); }}>
-                        {d.isActive ? "إيقاف" : "تفعيل"}
-                      </button>
-                      <button className="btn sm danger-outline" onClick={() => setDelDoctor({ id: d.id, name: d.fullNameAr })}>حذف</button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="svc-list" style={{ marginTop: 8 }}>
+            {store.seed.doctors.length === 0 ? <div className="empty-cell">لا يوجد أطباء بعد.</div> : null}
+            {store.seed.doctors.map((d) => (
+              <div className="svc-row" key={d.id}>
+                <div className="svc-main">
+                  <div className="svc-name">{d.fullNameAr}</div>
+                  <div className="svc-meta">{d.titleAr} · {departments.find((x) => x.id === d.departmentId)?.nameAr} · {branches.find((b) => b.id === d.branchId)?.nameAr} · {appointmentsOf(d.id)} موعد</div>
+                </div>
+                <span className={`badge ${d.isActive ? "green" : "grey"}`}>{d.isActive ? "مفعّل" : "موقوف"}</span>
+                <div className="row-actions">
+                  <button className="btn sm" onClick={() => setEditDoctor(d.id)}>تعديل</button>
+                  <button className="btn sm" onClick={() => setScheduleFor(d.id)}>الجدول</button>
+                  <button className="btn sm" onClick={() => setServicesFor(d.id)}>الخدمات</button>
+                  <button className="btn sm" onClick={() => { store.updateDoctor(d.id, { isActive: !d.isActive }); }}>{d.isActive ? "إيقاف" : "تفعيل"}</button>
+                  <button className="btn sm danger-outline" onClick={() => setDelDoctor({ id: d.id, name: d.fullNameAr })}>حذف</button>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div className="card">
           <b style={{ fontSize: 13 }}>حسابات الموظفين</b>
-          <table style={{ marginTop: 8 }}>
-            <thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>الدور</th><th>الهاتف</th><th>الفرع</th><th>الحالة</th><th>إجراءات</th></tr></thead>
-            <tbody>
-              {store.seed.staff.map((s) => (
-                <tr key={s.id}>
-                  <td><b>{s.fullNameAr}</b></td>
-                  <td className="mono" dir="ltr">{s.username}</td>
-                  <td><span className={`badge ${s.role === "ADMIN" ? "gold" : "sky"}`}>{ROLE_AR[s.role] ?? s.role}</span></td>
-                  <td className="mono">{s.phone}</td>
-                  <td>{branches.find((b) => b.id === s.branchId)?.nameAr ?? "كل الفروع"}</td>
-                  <td><span className={`badge ${s.isActive ? "green" : "grey"}`}>{s.isActive ? "مفعّل" : "موقوف"}</span></td>
-                  <td>
-                    <div className="row-actions">
-                      <button className="btn sm" onClick={() => setEditStaff(s.id)}>تعديل</button>
-                      <button className="btn sm" onClick={() => { setResetFor(s.id); setNewPassword(""); }}>كلمة المرور</button>
-                      <button className="btn sm danger-outline" onClick={() => setDelStaff({ id: s.id, name: s.fullNameAr })}>حذف</button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="svc-list" style={{ marginTop: 8 }}>
+            {store.seed.staff.map((s) => (
+              <div className="svc-row" key={s.id}>
+                <div className="svc-main">
+                  <div className="svc-name">{s.fullNameAr} <span className={`badge ${s.role === "ADMIN" ? "gold" : "sky"}`}>{ROLE_AR[s.role] ?? s.role}</span></div>
+                  <div className="svc-meta" dir="auto">{s.username} · {s.phone} · {branches.find((b) => b.id === s.branchId)?.nameAr ?? "كل الفروع"}</div>
+                </div>
+                <span className={`badge ${s.isActive ? "green" : "grey"}`}>{s.isActive ? "مفعّل" : "موقوف"}</span>
+                <div className="row-actions">
+                  <button className="btn sm" onClick={() => setEditStaff(s.id)}>تعديل</button>
+                  <button className="btn sm" onClick={() => { setResetFor(s.id); setNewPassword(""); }}>كلمة المرور</button>
+                  <button className="btn sm danger-outline" onClick={() => setDelStaff({ id: s.id, name: s.fullNameAr })}>حذف</button>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
         <p className="note">الطبيب اللي عليه حجوزات لا يُحذف — بيتوقف عن الاستقبال بدل الحذف. حساب مدير النظام بيتعطّل ولا يُحذف أبداً.</p>
       </div>

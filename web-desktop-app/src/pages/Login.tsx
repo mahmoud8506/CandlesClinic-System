@@ -36,14 +36,14 @@ export default function Login() {
 
         <div className="login-form">
           <label className="fld">
-            <span className="fld-label">اسم المستخدم</span>
+            <span className="fld-label">البريد الإلكتروني أو رقم الموبايل</span>
             <input
               value={username}
               onChange={(e) => { setUsername(e.target.value); setError(null); }}
               dir="ltr"
               autoComplete="username"
               autoFocus
-              placeholder="admin أو رقم الموبايل"
+              placeholder="admin أو 01000000001"
             />
           </label>
 
@@ -71,12 +71,19 @@ export default function Login() {
             </div>
           </label>
 
+          <div className="between" style={{ marginTop: 2 }}>
+            <span className="tiny">الدخول مباشر بكلمة المرور — مفيش كود تحقق</span>
+          </div>
+
           {error ? <div className="login-error" role="alert">{error}</div> : null}
 
           <button className="btn gold login-submit" type="submit" disabled={busy || !username.trim() || !password}>
             دخول
           </button>
         </div>
+
+        <div className="login-or"><span>أو</span></div>
+        <Link className="btn login-guest" to="/book">الحجز كزائرة بدون حساب</Link>
 
         {store.mode === "demo" ? (
           <div className="login-demo">

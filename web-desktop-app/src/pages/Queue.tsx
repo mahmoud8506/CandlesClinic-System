@@ -25,28 +25,23 @@ export default function Queue() {
 
         <div className="card">
           <div className="between"><b style={{ fontSize: 13 }}>الطابور</b><span className="tiny">{counts.inProgress} في الكشف الآن</span></div>
-          <table style={{ marginTop: 8 }}>
-            <thead><tr><th>الوقت</th><th>المريضة</th><th>الخدمة والسعر</th><th>الطبيبة</th><th>الحالة</th><th>إجراء</th></tr></thead>
-            <tbody>
-              {day.map((a) => (
-                <tr key={a.id}>
-                  <td><b className="mono">{toArabicTime(a.slotTime)}</b><div className="tiny mono">#{a.bookingCode.replace("CC-", "")}</div></td>
-                  <td>{a.patientNameAr}</td>
-                  <td>
-                    <b style={{ fontSize: 12 }}>{store.serviceName(a.serviceId)}</b>
-                    <div style={{ marginTop: 3 }}><span className="badge gold">{store.price(a.serviceId)} ج.م</span></div>
-                  </td>
-                  <td>{store.doctorName(a.doctorId)}</td>
-                  <td><span className={`badge ${a.status === "IN_PROGRESS" ? "sky" : a.status === "WAITING" ? "amber" : a.status === "COMPLETED" ? "grey" : "green"}`}>{store.statusLabel(a.status)}</span></td>
-                  <td>
-                    {a.status === "CONFIRMED" ? <button className="btn sm" onClick={() => store.setStatus(a.id, "WAITING")}>تسجيل الوصول</button> : null}
-                    {a.status === "WAITING" ? <button className="btn sm gold" onClick={() => store.setStatus(a.id, "IN_PROGRESS")}>دخلت الكشف</button> : null}
-                    {a.status === "IN_PROGRESS" ? <button className="btn sm" onClick={() => store.setStatus(a.id, "COMPLETED")}>تحصيل وإنهاء</button> : null}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="svc-list" style={{ marginTop: 8 }}>
+            {day.length === 0 ? <div className="empty-cell">لا توجد مواعيد في هذا اليوم.</div> : null}
+            {day.map((a) => (
+              <div className="svc-row" key={a.id}>
+                <div className="svc-main">
+                  <div className="svc-name">{toArabicTime(a.slotTime)} · {a.patientNameAr}</div>
+                  <div className="svc-meta">{store.serviceName(a.serviceId)} · {store.price(a.serviceId)} ج.م · {store.doctorName(a.doctorId)} · #{a.bookingCode.replace("CC-", "")}</div>
+                </div>
+                <span className={`badge ${a.status === "IN_PROGRESS" ? "sky" : a.status === "WAITING" ? "amber" : a.status === "COMPLETED" ? "grey" : "green"}`}>{store.statusLabel(a.status)}</span>
+                <div className="row-actions">
+                  {a.status === "CONFIRMED" ? <button className="btn sm" onClick={() => store.setStatus(a.id, "WAITING")}>تسجيل الوصول</button> : null}
+                  {a.status === "WAITING" ? <button className="btn sm gold" onClick={() => store.setStatus(a.id, "IN_PROGRESS")}>دخلت الكشف</button> : null}
+                  {a.status === "IN_PROGRESS" ? <button className="btn sm" onClick={() => store.setStatus(a.id, "COMPLETED")}>تحصيل وإنهاء</button> : null}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </>

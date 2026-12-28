@@ -29,32 +29,26 @@ export default function AdminPatients() {
       </div>
       <div className="content">
         <div className="card">
-          <table>
-            <thead><tr><th>الاسم</th><th>الموبايل</th><th>السن</th><th>الحجوزات</th><th>آخر زيارة</th><th>إجراءات</th></tr></thead>
-            <tbody>
-              {patients.length === 0 ? <tr><td colSpan={6} className="empty-cell">مفيش مرضى مسجّلين بعد.</td></tr> : null}
-              {patients.map((p) => {
-                const rows = appointmentsOf(p.id).sort((a, b) => b.appointmentDate.localeCompare(a.appointmentDate));
-                return (
-                  <tr key={p.id}>
-                    <td><b>{p.fullNameAr}</b></td>
-                    <td className="mono" dir="ltr">{p.phone}</td>
-                    <td className="mono">{p.age ?? "—"}</td>
-                    <td className="mono">{rows.length}</td>
-                    <td className="tiny">{rows[0] ? toArabicDate(rows[0].appointmentDate) : "—"}</td>
-                    <td>
-                      <div className="row-actions">
-                        <button className="btn sm" onClick={() => setFileFor(p.id)}>ملف المريضة</button>
-                        <button className="btn sm" onClick={() => { setPwd(""); setPwdFor({ id: p.id, name: p.fullNameAr }); }}>حساب الدخول</button>
-                        <button className="btn sm" onClick={() => setEditing(p.id)}>تعديل</button>
-                        <button className="btn sm danger-outline" onClick={() => setToDelete({ id: p.id, name: p.fullNameAr })}>حذف</button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <div className="svc-list">
+            {patients.length === 0 ? <div className="empty-cell">لا يوجد مرضى مسجّلين بعد.</div> : null}
+            {patients.map((p) => {
+              const rows = appointmentsOf(p.id).sort((a, b) => b.appointmentDate.localeCompare(a.appointmentDate));
+              return (
+                <div className="svc-row" key={p.id}>
+                  <div className="svc-main">
+                    <div className="svc-name">{p.fullNameAr}</div>
+                    <div className="svc-meta" dir="auto">{p.phone} · {rows.length} موعد · آخر زيارة: {rows[0] ? toArabicDate(rows[0].appointmentDate) : "—"}</div>
+                  </div>
+                  <div className="row-actions">
+                    <button className="btn sm" onClick={() => setFileFor(p.id)}>ملف المريضة</button>
+                    <button className="btn sm" onClick={() => { setPwd(""); setPwdFor({ id: p.id, name: p.fullNameAr }); }}>حساب الدخول</button>
+                    <button className="btn sm" onClick={() => setEditing(p.id)}>تعديل</button>
+                    <button className="btn sm danger-outline" onClick={() => setToDelete({ id: p.id, name: p.fullNameAr })}>حذف</button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
         <p className="note">المريضة اللي عليها حجوزات مش بتتحذف — عشان تاريخها يفضل موجود.</p>
       </div>
