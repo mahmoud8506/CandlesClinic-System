@@ -48,14 +48,17 @@
           ]
         }
       ],
-      "artifactName": "CandlesClinic-Desktop-Setup.exe"
+      "artifactName": "CandlesClinic-Desktop-Setup.exe",
+      "icon": "build/icon.png"
     },
     "nsis": {
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "shortcutName": "Candles Appointment",
-      "artifactName": "CandlesClinic-Desktop-Setup.exe"
+      "artifactName": "CandlesClinic-Desktop-Setup.exe",
+      "installerIcon": "build/icon.png",
+      "uninstallerIcon": "build/icon.png"
     }
   },
   "desktopDevDependencies": {
