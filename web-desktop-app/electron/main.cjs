@@ -2,13 +2,28 @@
 // build — no business logic lives here.
 const { app, BrowserWindow, shell } = require("electron");
 const path = require("node:path");
+const fs = require("node:fs");
+
+// Remember the window size and position between launches.
+const stateFile = () => path.join(app.getPath("userData"), "window-state.json");
+function readState() {
+  try { return JSON.parse(fs.readFileSync(stateFile(), "utf8")); } catch { return {}; }
+}
+function saveState(win) {
+  if (win.isMinimized() || win.isFullScreen()) return;
+  const b = win.getBounds();
+  try { fs.writeFileSync(stateFile(), JSON.stringify(b)); } catch {}
+}
 
 const isDev = !app.isPackaged;
 
 function createWindow() {
+  const saved = readState();
   const win = new BrowserWindow({
-    width: 1440,
-    height: 900,
+    width: saved.width ?? 1440,
+    height: saved.height ?? 900,
+    x: saved.x,
+    y: saved.y,
     minWidth: 1024,
     minHeight: 700,
     backgroundColor: "#FAF7F2",
@@ -24,6 +39,7 @@ function createWindow() {
   });
 
   win.once("ready-to-show", () => win.show());
+  win.on("close", () => saveState(win));
   win.loadFile(path.join(__dirname, "..", "dist", "index.html"));
 
   // External links open in the default browser, never inside the app window.
