@@ -33,39 +33,28 @@ export default function AdminDepartments() {
       </div>
       <div className="content">
         <div className="card">
-          <table>
-            <thead><tr><th>القسم</th><th>الخدمات</th><th>الأطباء</th><th>الترتيب</th><th>الحالة</th><th>إجراءات</th></tr></thead>
-            <tbody>
-              {departments.length === 0 ? <tr><td colSpan={6} className="empty-cell">لا توجد أقسام بعد.</td></tr> : null}
-              {departments.map((d, i) => (
-                <tr key={d.id}>
-                  <td>
-                    <Link className="lnk" to={`/admin/departments/${d.id}`}><b>{d.nameAr}</b></Link>
-                    <div className="tiny">{d.descriptionAr}</div>
-                  </td>
-                  <td className="mono">{servicesOf(d.id)}</td>
-                  <td className="mono">{doctorsOf(d.id)}</td>
-                  <td>
-                    <div className="row-actions">
-                      <button className="btn sm" disabled={i === 0} onClick={() => store.moveDepartment(d.id, -1)}>▲</button>
-                      <button className="btn sm" disabled={i === departments.length - 1} onClick={() => store.moveDepartment(d.id, 1)}>▼</button>
-                    </div>
-                  </td>
-                  <td><span className={`badge ${d.isActive ? "green" : "grey"}`}>{d.isActive ? "مفعّل" : "متوقف"}</span></td>
-                  <td>
-                    <div className="row-actions">
-                      <Link className="btn sm" to={`/admin/departments/${d.id}`}>الخدمات</Link>
-                      <button className="btn sm" onClick={() => setEditing(d)}>تعديل</button>
-                      <button className="btn sm" onClick={() => { store.toggleDepartment(d.id); store.notify(d.isActive ? "تم تعطيل القسم" : "تم تفعيل القسم"); }}>
-                        {d.isActive ? "تعطيل" : "تفعيل"}
-                      </button>
-                      <button className="btn sm danger-outline" onClick={() => setToDelete({ id: d.id, nameAr: d.nameAr })}>حذف</button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="svc-list">
+            {departments.length === 0 ? <div className="empty-cell">لا توجد أقسام بعد.</div> : null}
+            {departments.map((d, i) => (
+              <div className="svc-row" key={d.id}>
+                <div className="svc-main">
+                  <Link className="svc-name lnk" to={`/admin/departments/${d.id}`}>{d.nameAr}</Link>
+                  <div className="svc-meta">{servicesOf(d.id)} خدمة · {doctorsOf(d.id)} أطباء{d.descriptionAr ? ` · ${d.descriptionAr}` : ""}</div>
+                </div>
+                <span className={`badge ${d.isActive ? "green" : "grey"}`}>{d.isActive ? "مفعّل" : "متوقف"}</span>
+                <div className="row-actions">
+                  <button className="btn sm" disabled={i === 0} onClick={() => store.moveDepartment(d.id, -1)} aria-label="أعلى">▲</button>
+                  <button className="btn sm" disabled={i === departments.length - 1} onClick={() => store.moveDepartment(d.id, 1)} aria-label="أسفل">▼</button>
+                  <Link className="btn sm" to={`/admin/departments/${d.id}`}>الخدمات</Link>
+                  <button className="btn sm" onClick={() => setEditing(d)}>تعديل</button>
+                  <button className="btn sm" onClick={() => { store.toggleDepartment(d.id); store.notify(d.isActive ? "تم تعطيل القسم" : "تم تفعيل القسم"); }}>
+                    {d.isActive ? "تعطيل" : "تفعيل"}
+                  </button>
+                  <button className="btn sm danger-outline" onClick={() => setToDelete({ id: d.id, nameAr: d.nameAr })}>حذف</button>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
