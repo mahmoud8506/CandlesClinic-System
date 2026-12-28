@@ -23,34 +23,27 @@ export default function AdminServices() {
       </div>
       <div className="content">
         <div className="card">
-          <table>
-            <thead><tr><th>الخدمة</th><th>القسم</th><th>السعر</th><th>المدة</th><th>الحجوزات</th><th>الحالة</th><th>إجراءات</th></tr></thead>
-            <tbody>
-              {store.seed.services.length === 0 ? <tr><td colSpan={7} className="empty-cell">لا توجد خدمات بعد.</td></tr> : null}
-              {store.seed.services.map((s) => (
-                <tr key={s.id}>
-                  <td><b>{s.nameAr}</b></td>
-                  <td>
-                    <div className="field" style={{ padding: "6px 8px", display: "inline-flex" }}>
-                      <select value={s.departmentId} onChange={(e) => { store.moveService(s.id, e.target.value); store.notify("تم نقل الخدمة للقسم الجديد"); }}>
-                        {departments.map((d) => <option key={d.id} value={d.id}>{d.nameAr}</option>)}
-                      </select>
-                    </div>
-                  </td>
-                  <td className="mono">{s.priceEgp} ج.م</td>
-                  <td className="mono">{s.durationMinutes} دقيقة</td>
-                  <td className="mono">{usedBy(s.id)}</td>
-                  <td><span className={`badge ${s.isActive ? "green" : "grey"}`}>{s.isActive ? "مفعّلة" : "متوقفة"}</span></td>
-                  <td>
-                    <div className="row-actions">
-                      <button className="btn sm" onClick={() => setEditing({ id: s.id })}>تعديل</button>
-                      <button className="btn sm danger-outline" onClick={() => setToDelete({ id: s.id, nameAr: s.nameAr })}>حذف</button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="svc-list">
+            {store.seed.services.length === 0 ? <div className="empty-cell">لا توجد خدمات بعد.</div> : null}
+            {store.seed.services.map((s) => (
+              <div className="svc-row" key={s.id}>
+                <div className="svc-main">
+                  <div className="svc-name">{s.nameAr}</div>
+                  <div className="svc-meta">{s.priceEgp} ج.م · {s.durationMinutes} دقيقة · {usedBy(s.id)} خدمة محجوزة</div>
+                  <div className="field" style={{ padding: "6px 8px", display: "inline-flex", marginTop: 6 }}>
+                    <select value={s.departmentId} onChange={(e) => { store.moveService(s.id, e.target.value); store.notify("تم نقل الخدمة للقسم الجديد"); }}>
+                      {departments.map((d) => <option key={d.id} value={d.id}>{d.nameAr}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <span className={`badge ${s.isActive ? "green" : "grey"}`}>{s.isActive ? "مفعّلة" : "متوقفة"}</span>
+                <div className="row-actions">
+                  <button className="btn sm" onClick={() => setEditing({ id: s.id })}>تعديل</button>
+                  <button className="btn sm danger-outline" onClick={() => setToDelete({ id: s.id, nameAr: s.nameAr })}>حذف</button>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
