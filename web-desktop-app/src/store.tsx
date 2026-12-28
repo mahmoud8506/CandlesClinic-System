@@ -44,19 +44,40 @@ interface Store {
   statusLabel: (status: AppointmentStatus) => string;
   toast: string | null;
   notify: (message: string) => void;
+  cloud: { connected: boolean; label: string };
+  resetLocalData: () => void;
 }
 
 const StoreContext = createContext<Store | null>(null);
 
 const THEME_KEY = "candles.theme";
+// Every change is written to this device so a booking or a status change survives
+// a restart with no server and no Turso credentials. When Turso is configured the
+// same seed syncs across devices; until then this is the source of truth per device.
+const SEED_KEY = "candles.seed.v1";
+
+function loadSeedLocal(): Seed {
+  try {
+    const raw = localStorage.getItem(SEED_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Seed;
+      if (parsed && Array.isArray(parsed.appointments) && parsed.appointments.length > 0) return parsed;
+    }
+  } catch {}
+  return structuredClone(seedJson as unknown as Seed);
+}
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [seed, setSeed] = useState<Seed>(() => structuredClone(seedJson as unknown as Seed));
+  const [seed, setSeed] = useState<Seed>(loadSeedLocal);
   const [actor, setActor] = useState<Actor | null>(null);
   const [theme, setThemeState] = useState<string>(() => localStorage.getItem(THEME_KEY) ?? "base");
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => { applyTheme(theme); }, [theme]);
+
+  useEffect(() => {
+    try { localStorage.setItem(SEED_KEY, JSON.stringify(seed)); } catch {}
+  }, [seed]);
 
   const notify = useCallback((message: string) => {
     setToast(message);
@@ -180,6 +201,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     statusLabel: (status) => STATUS_LABEL_AR[status] ?? status,
     toast,
     notify,
+    cloud: { connected: false, label: "السحابة غير متصلة — البيانات محفوظة على هذا الجهاز" },
+    resetLocalData: () => {
+      const fresh = structuredClone(seedJson as unknown as Seed);
+      setSeed(fresh);
+      try { localStorage.setItem(SEED_KEY, JSON.stringify(fresh)); } catch {}
+      notify("تم استرجاع بيانات العرض");
+    },
   }), [seed, actor, theme, login, logout, setTheme, canDo, appointmentsFor, book, setStatus,
        toggleDepartment, moveDepartment, renameDepartment, moveService, slotsFor, toast, notify]);
 

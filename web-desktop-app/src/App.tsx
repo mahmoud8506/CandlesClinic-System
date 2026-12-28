@@ -77,6 +77,7 @@ export function App() {
         <div className="side-foot">
           <div className="t">الدور الحالي</div>
           <div className="v">{ROLE_LABEL[store.actor.role]} · {store.actor.displayNameAr}</div>
+          <div className="tiny" style={{ marginTop: 6 }}>{store.cloud.label}</div>
           <button className="btn sm ghost" style={{ marginTop: 9, width: "100%" }} onClick={() => { store.logout(); navigate("/"); }}>
             تسجيل الخروج
           </button>
