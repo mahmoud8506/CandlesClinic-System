@@ -17,6 +17,8 @@ export default function Home() {
           <div className="sub">{toArabicDate(todayIso())} · فرع المنصورة والقاهرة الجديدة</div>
         </div>
         <div className="grow" />
+        {store.actor ? <span className="chip" style={{ padding: "8px 14px" }}>{store.actor.displayNameAr}</span> : null}
+        <Link className="btn" to="/appointments">مواعيدي</Link>
         <Link className="btn gold" to="/book">احجزي موعدك الآن</Link>
       </div>
       <div className="content">

@@ -58,12 +58,17 @@ export function App() {
     return (
       <Routes>
         <Route path="/staff" element={<Login />} />
+        {/* A visitor books without an account; the card and the ticket stay public. */}
+        <Route path="/book" element={<Book />} />
+        <Route path="/ticket/:code" element={<Ticket />} />
         <Route path="*" element={<Landing />} />
       </Routes>
     );
   }
 
   const nav = NAV[store.actor.role];
+  // A patient account never reaches a staff screen, even by typing the URL.
+  const staffOnly = (el: React.ReactNode) => (store.actor!.role === "PATIENT" ? <Navigate to="/appointments" replace /> : el);
 
   return (
     <div className="app">
@@ -96,19 +101,19 @@ export function App() {
           <Route path="/book" element={<Book />} />
           <Route path="/ticket/:code" element={<Ticket />} />
           <Route path="/appointments" element={<MyAppointments />} />
-          <Route path="/doctor" element={<DoctorPortal />} />
-          <Route path="/queue" element={<Queue />} />
-          <Route path="/admin" element={<AdminDashboard />} />
-          <Route path="/admin/departments" element={<AdminDepartments />} />
-          <Route path="/admin/departments/:id" element={<AdminDepartmentDetail />} />
-          <Route path="/admin/services" element={<AdminServices />} />
-          <Route path="/admin/themes" element={<AdminThemes />} />
-          <Route path="/admin/doctors" element={<AdminDoctors />} />
-          <Route path="/admin/offers" element={<AdminOffers />} />
-          <Route path="/admin/appointments" element={<AdminAppointments />} />
-          <Route path="/admin/patients" element={<AdminPatients />} />
-          <Route path="/admin/reports" element={<AdminReports />} />
-          <Route path="/admin/settings" element={<AdminSettings />} />
+          <Route path="/doctor" element={staffOnly(<DoctorPortal />)} />
+          <Route path="/queue" element={staffOnly(<Queue />)} />
+          <Route path="/admin" element={staffOnly(<AdminDashboard />)} />
+          <Route path="/admin/departments" element={staffOnly(<AdminDepartments />)} />
+          <Route path="/admin/departments/:id" element={staffOnly(<AdminDepartmentDetail />)} />
+          <Route path="/admin/services" element={staffOnly(<AdminServices />)} />
+          <Route path="/admin/themes" element={staffOnly(<AdminThemes />)} />
+          <Route path="/admin/doctors" element={staffOnly(<AdminDoctors />)} />
+          <Route path="/admin/offers" element={staffOnly(<AdminOffers />)} />
+          <Route path="/admin/appointments" element={staffOnly(<AdminAppointments />)} />
+          <Route path="/admin/patients" element={staffOnly(<AdminPatients />)} />
+          <Route path="/admin/reports" element={staffOnly(<AdminReports />)} />
+          <Route path="/admin/settings" element={staffOnly(<AdminSettings />)} />
           <Route path="*" element={<Navigate to={nav[0].to} />} />
         </Routes>
       </main>

@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useStore } from "../store";
 import { toArabicDate, toArabicTime } from "../../../core/src";
 
@@ -41,7 +41,6 @@ export default function Landing() {
   })();
 
   const startBooking = (opts?: { doctorId?: string; slot?: string }) => {
-    store.signInAsPatient();
     const q = new URLSearchParams();
     if (opts?.doctorId) q.set("doctor", opts.doctorId);
     if (opts?.slot) q.set("slot", opts.slot);
@@ -70,7 +69,18 @@ export default function Landing() {
           <a href="#contact">اتصل بنا</a>
         </div>
         <div className="row" style={{ gap: 9 }}>
-          <button className="chip" style={{ padding: "8px 14px" }} onClick={() => navigate("/staff")}>دخول الموظفين</button>
+          {store.actor && store.actor.role === "PATIENT" ? (
+            <>
+              <Link className="chip" style={{ padding: "8px 14px" }} to="/appointments">مواعيدي</Link>
+              <span className="chip" style={{ padding: "8px 14px" }}>{store.actor.displayNameAr}</span>
+              <button className="chip" style={{ padding: "8px 14px" }} onClick={() => { store.logout(); navigate("/"); }}>خروج</button>
+            </>
+          ) : (
+            <>
+              <button className="chip" style={{ padding: "8px 14px" }} onClick={() => navigate("/staff")}>دخول</button>
+              <button className="chip" style={{ padding: "8px 14px" }} onClick={() => navigate("/staff")}>دخول الموظفين</button>
+            </>
+          )}
           <button className="btn gold" style={{ padding: "10px 18px", fontSize: 12 }} onClick={() => startBooking()}>احجزي موعدك الآن</button>
         </div>
       </div>

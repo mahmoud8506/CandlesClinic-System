@@ -43,7 +43,7 @@ export default function Login() {
               dir="ltr"
               autoComplete="username"
               autoFocus
-              placeholder="admin"
+              placeholder="admin أو رقم الموبايل"
             />
           </label>
 
@@ -88,6 +88,9 @@ export default function Login() {
             </div>
             <div className="demo-alt">
               سكرتيرة <code dir="ltr">secretary</code> · طبيب <code dir="ltr">doctor</code> — بنفس كلمة المرور
+            </div>
+            <div className="demo-alt">
+              مريضة: رقم الموبايل <code dir="ltr">01000000001</code> بنفس كلمة المرور
             </div>
             <button type="button" className="btn demo-fill" onClick={() => {
               setUsername("admin");

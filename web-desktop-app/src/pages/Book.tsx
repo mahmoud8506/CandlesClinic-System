@@ -27,6 +27,7 @@ export default function Book() {
   const [slot, setSlot] = useState(params.get("slot") ?? "");
   const [name, setName] = useState("مريم أحمد");
   const [phone, setPhone] = useState("01000000001");
+  const [password, setPassword] = useState("");
 
   const chosenService = store.seed.services.find((s) => s.id === serviceId);
   const chosenDoctor = store.seed.doctors.find((d) => d.id === doctorId);
@@ -42,7 +43,10 @@ export default function Book() {
 
   function confirm() {
     if (!slot || !serviceId || !doctorId) return;
-    const appointment = store.book({ serviceId, doctorId, date, slotTime: slot, patientNameAr: name, patientPhone: phone });
+    const appointment = store.book({
+      serviceId, doctorId, date, slotTime: slot, patientNameAr: name, patientPhone: phone,
+      password: password.trim() || undefined,
+    });
     navigate(`/ticket/${appointment.bookingCode}`);
   }
 
@@ -117,6 +121,13 @@ export default function Book() {
             <div><div className="label">الاسم بالكامل</div><div className="field"><input value={name} onChange={(e) => setName(e.target.value)} /></div></div>
             <div><div className="label">رقم الموبايل</div><div className="field"><input value={phone} onChange={(e) => setPhone(e.target.value)} dir="ltr" /></div></div>
           </div>
+          {store.actor?.role === "PATIENT" ? null : (
+            <div style={{ marginTop: 10 }}>
+              <div className="label">كلمة مرور لحسابك (اختياري)</div>
+              <div className="field"><input value={password} onChange={(e) => setPassword(e.target.value)} placeholder="تختاريها وتسجلي بيها بعدين برقم الموبايل" /></div>
+              <div className="tiny">لو سيبتيها فاضية، السكرتيرة تقدر تحطها لك من شاشة المرضى.</div>
+            </div>
+          )}
         </div>
 
         <div className="card between">

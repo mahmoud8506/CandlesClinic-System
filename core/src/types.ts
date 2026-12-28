@@ -105,6 +105,8 @@ export interface Patient {
   phone: string;
   age?: number;
   preferredBranchId?: string;
+  /** Her own account: the mobile number is the username, this is the password hash. */
+  passwordHash?: string;
 }
 
 export interface StaffMember {

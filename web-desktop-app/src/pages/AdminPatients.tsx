@@ -5,6 +5,8 @@ import { toArabicDate, toArabicTime } from "../../../core/src";
 
 export default function AdminPatients() {
   const store = useStore();
+  const [pwdFor, setPwdFor] = useState<{ id: string; name: string } | null>(null);
+  const [pwd, setPwd] = useState("");
   const patients = store.seed.patients;
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
@@ -43,6 +45,7 @@ export default function AdminPatients() {
                     <td>
                       <div className="row-actions">
                         <button className="btn sm" onClick={() => setFileFor(p.id)}>ملف المريضة</button>
+                        <button className="btn sm" onClick={() => { setPwd(""); setPwdFor({ id: p.id, name: p.fullNameAr }); }}>حساب الدخول</button>
                         <button className="btn sm" onClick={() => setEditing(p.id)}>تعديل</button>
                         <button className="btn sm danger-outline" onClick={() => setToDelete({ id: p.id, name: p.fullNameAr })}>حذف</button>
                       </div>
@@ -124,6 +127,26 @@ export default function AdminPatients() {
         footer={<button className="btn gold" onClick={() => setBlocked(null)}>تمام</button>}>
         <div className="confirm-body">{blocked}</div>
       </Modal>
+
+      <Modal open={!!pwdFor} title="حساب دخول المريضة" sub="بتدخل برقم الموبايل وكلمة المرور دي"
+        onClose={() => setPwdFor(null)}
+        footer={<><button className="btn" onClick={() => setPwdFor(null)}>إلغاء</button>
+          <button className="btn gold" disabled={pwd.trim().length < 6} onClick={() => {
+            if (!pwdFor) return;
+            store.setPatientPassword(pwdFor.id, pwd.trim());
+            setPwdFor(null);
+          }}>حفظ كلمة المرور</button></>}>
+        <div className="confirm-body">
+          <b>{pwdFor?.name}</b>
+          <div className="tiny" style={{ marginTop: 6 }}>
+            اسم المستخدم هو رقم موبايلها — من غير حساب، زي أي حساب موظف.
+          </div>
+        </div>
+        <Field label="كلمة المرور الجديدة" hint="٦ حروف على الأقل">
+          <input value={pwd} onChange={(e) => setPwd(e.target.value)} placeholder="كلمة المرور" />
+        </Field>
+      </Modal>
+
     </>
   );
 }

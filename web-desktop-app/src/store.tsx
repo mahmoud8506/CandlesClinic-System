@@ -24,11 +24,12 @@ interface Store {
   signIn: (username: string, password: string) => { ok: boolean; error?: string };
   signInAsPatient: () => void;
   setStaffPassword: (staffId: string, password: string) => void;
+  setPatientPassword: (patientId: string, password: string) => void;
   logout: () => void;
   setTheme: (id: string) => void;
   can: (capability: string) => boolean;
   appointmentsFor: (opts?: { date?: string; doctorId?: string; branchId?: string }) => Appointment[];
-  book: (input: { serviceId: string; doctorId: string; date: string; slotTime: string; patientNameAr: string; patientPhone: string }) => Appointment;
+  book: (input: { serviceId: string; doctorId: string; date: string; slotTime: string; patientNameAr: string; patientPhone: string; password?: string }) => Appointment;
   setStatus: (id: string, status: AppointmentStatus) => void;
   toggleDepartment: (id: string) => void;
   moveDepartment: (id: string, dir: -1 | 1) => void;
@@ -114,7 +115,7 @@ const ACTOR_KEY = "candles.actor.v1";
  * copy it keeps checking a password against an older seed forever, which is how a
  * correct password gets refused after a deploy.
  */
-export const SEED_VERSION = 3;
+export const SEED_VERSION = 4;
 
 const BUNDLE = seedJson as unknown as Seed;
 
@@ -151,6 +152,7 @@ function bundleFingerprint(): string {
     services: BUNDLE.services.map((s) => [s.id, s.priceEgp, s.durationMinutes]),
     doctors: BUNDLE.doctors.map((d) => d.id),
     offers: BUNDLE.offers.map((o) => o.id),
+    patients: BUNDLE.patients.map((x) => [x.id, x.passwordHash ?? null]),
   }));
 }
 
@@ -217,6 +219,29 @@ function ensureAdmin(seed: Seed): Seed {
   return { ...seed, staff: unionById([{ ...admin, isActive: true }], seed.staff) };
 }
 
+/** A patient signs in with her mobile number; compare digits only. */
+function phoneKey(value: string): string {
+  return (value ?? "").replace(/\D/g, "").replace(/^0+/, "");
+}
+
+function patientAccount(seed: Seed, login: string) {
+  const key = phoneKey(login);
+  if (!key) return undefined;
+  return seed.patients.find((x) => x.passwordHash && phoneKey(x.phone) === key);
+}
+
+/** The seeded demo patient keeps the documented demo password on every device. */
+function ensureDemoPatient(seed: Seed): Seed {
+  const demo = BUNDLE.patients[0];
+  if (!demo?.passwordHash) return seed;
+  const stored = seed.patients.find((x) => x.id === demo.id);
+  if (!stored || stored.passwordHash) return seed;
+  return {
+    ...seed,
+    patients: seed.patients.map((x) => (x.id === demo.id ? { ...x, passwordHash: demo.passwordHash } : x)),
+  };
+}
+
 function loadSeedLocal(): Seed {
   let raw: string | null = null;
   try { raw = localStorage.getItem(SEED_KEY); } catch { return freshBundle(); }
@@ -240,10 +265,10 @@ function loadSeedLocal(): Seed {
     // A copy from a deploy that stored no version: there is no telling how old it is.
     // Demo data is replaced; a database the clinic started itself is kept, with the
     // bundled admin account put back if its own accounts have none.
-    return readMode() === "live" ? ensureAdmin(stored) : freshBundle();
+    return ensureDemoPatient(readMode() === "live" ? ensureAdmin(stored) : freshBundle());
   }
-  if (version < SEED_VERSION || fingerprint !== bundleFingerprint()) return reseedFromBundle(stored);
-  return stored;
+  if (version < SEED_VERSION || fingerprint !== bundleFingerprint()) return ensureDemoPatient(reseedFromBundle(stored));
+  return ensureDemoPatient(stored);
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -252,8 +277,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       const raw = localStorage.getItem(ACTOR_KEY);
       if (!raw) return null;
-      const saved = JSON.parse(raw) as { staffId?: string; patient?: boolean };
+      const saved = JSON.parse(raw) as { staffId?: string; patientId?: string; patient?: boolean };
       if (saved.patient) return PATIENT_ACTOR;
+      if (saved.patientId) {
+        const p = seed.patients.find((x) => x.id === saved.patientId);
+        if (!p) return null;
+        return { id: p.id, role: "PATIENT" as Role, displayNameAr: p.fullNameAr };
+      }
       const staff = seed.staff.find((s) => s.id === saved.staffId);
       if (!staff || !staff.isActive) return null;
       return {
@@ -308,9 +338,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [notify]);
 
   const signIn = useCallback<Store["signIn"]>((username, password) => {
-    const user = seed.staff.find((s) => s.username.toLowerCase() === username.trim().toLowerCase());
+    const login = username.trim();
+    const user = seed.staff.find((s) => s.username.toLowerCase() === login.toLowerCase());
     // Two different failures, said differently: the account itself, or the password.
-    if (!user) return { ok: false, error: "الحساب مش موجود — اتأكد من اسم المستخدم" };
+    if (!user) {
+      // Not a staff username: try a patient account, whose username is her mobile number.
+      const patient = patientAccount(seed, login);
+      if (!patient) return { ok: false, error: "الحساب مش موجود — اتأكد من اسم المستخدم أو رقم الموبايل" };
+      if (!patient.passwordHash || sha256Hex(password) !== patient.passwordHash) {
+        return { ok: false, error: "كلمة المرور غلط" };
+      }
+      const patientActor: Actor = { id: patient.id, role: "PATIENT", displayNameAr: patient.fullNameAr };
+      setActor(patientActor);
+      try { localStorage.setItem(ACTOR_KEY, JSON.stringify({ patientId: patient.id })); } catch {}
+      return { ok: true };
+    }
     if (!user.isActive) return { ok: false, error: "الحساب موقوف — كلّم مدير النظام" };
     if (!user.passwordHash || sha256Hex(password) !== user.passwordHash) {
       return { ok: false, error: "كلمة المرور غلط" };
@@ -338,6 +380,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     log({ action: "EDIT", entity: "موظف", entityName: s?.fullNameAr ?? staffId, note: "إعادة تعيين كلمة المرور" });
     notify("تم تحديث كلمة المرور");
   }, [seed, log, notify]);
+  const setPatientPassword = useCallback<Store["setPatientPassword"]>((patientId, password) => {
+    setSeed((prev) => ({
+      ...prev,
+      patients: prev.patients.map((p) => (p.id === patientId ? { ...p, passwordHash: sha256Hex(password) } : p)),
+    }));
+    const p = seed.patients.find((x) => x.id === patientId);
+    log({ action: "EDIT", entity: "مريضة", entityName: p?.fullNameAr ?? patientId, note: "كلمة مرور حساب المريضة" });
+    notify("تم تحديث كلمة مرور المريضة");
+  }, [seed, log, notify]);
+
   const logout = useCallback(() => {
     setActor(null);
     try { localStorage.removeItem(ACTOR_KEY); } catch {}
@@ -357,10 +409,26 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const book = useCallback<Store["book"]>((input) => {
     const service = seed.services.find((s) => s.id === input.serviceId)!;
+    // A booking makes (or finds) her patient record, so the same mobile number always
+    // maps to one account and her bookings follow her.
+    const key = phoneKey(input.patientPhone);
+    let patient = actor?.role === "PATIENT"
+      ? seed.patients.find((p) => p.id === actor.id)
+      : seed.patients.find((p) => key && phoneKey(p.phone) === key);
+    if (!patient && key) {
+      patient = {
+        id: `pat-${Date.now().toString(36)}`, fullNameAr: input.patientNameAr.trim(),
+        phone: input.patientPhone.trim(), ...(input.password ? { passwordHash: sha256Hex(input.password) } : {}),
+      };
+      setSeed((prev) => ({ ...prev, patients: [...prev.patients, patient!] }));
+    } else if (patient && input.password) {
+      const hash = sha256Hex(input.password);
+      setSeed((prev) => ({ ...prev, patients: prev.patients.map((p) => (p.id === patient!.id ? { ...p, passwordHash: hash } : p)) }));
+    }
     const appointment: Appointment = {
       id: `apt-${Date.now().toString(36)}`,
       bookingCode: `CC-${Math.floor(80000 + Math.random() * 19999)}`,
-      patientId: actor?.role === "PATIENT" ? actor.id : null,
+      patientId: patient?.id ?? (actor?.role === "PATIENT" ? actor.id : null),
       patientNameAr: input.patientNameAr,
       patientPhone: input.patientPhone,
       doctorId: input.doctorId,
@@ -801,7 +869,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     theme,
     signIn,
     signInAsPatient,
-    setStaffPassword,
+    setStaffPassword, setPatientPassword,
     logout,
     setTheme,
     can: canDo,
@@ -833,7 +901,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       writeSeed(fresh);
       notify("تم استرجاع بيانات العرض");
     },
-  }), [effectiveRules, settings, updateSettings, addBranch, updateBranch, deleteBranch, seed, actor, theme, signIn, signInAsPatient, setStaffPassword, logout, setTheme, canDo, appointmentsFor, book, setStatus,
+  }), [effectiveRules, settings, updateSettings, addBranch, updateBranch, deleteBranch, seed, actor, theme, signIn, signInAsPatient, setStaffPassword, setPatientPassword, logout, setTheme, canDo, appointmentsFor, book, setStatus,
        toggleDepartment, moveDepartment, renameDepartment, moveService, slotsFor, toast, notify,
        addDepartment, deleteDepartment, addService, updateService, deleteService, updateAppointment, bookByStaff, addDoctor,
        deleteDoctor, addOffer, deleteOffer, updateOffer, addPatient, deletePatient, deleteAppointment,
