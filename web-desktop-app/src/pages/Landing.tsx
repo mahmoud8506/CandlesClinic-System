@@ -1,41 +1,41 @@
 import { useNavigate } from "react-router-dom";
 import { useStore } from "../store";
-import { toArabicDate, toArabicTime, todayIso } from "../../../core/src";
+import { toArabicDate, toArabicTime } from "../../../core/src";
 
 const img = (name: string) => `${import.meta.env.BASE_URL}img/${name}`;
 
-// Photo slots per department and offer. Anything not listed falls back to the
-// designed tinted panel, so a missing photo never looks like a broken image.
+// Photo slots, taken from the approved mock-up set. A department without a photo
+// falls back to the tinted panel so the layout never shows a broken image.
 const DEPT_PHOTO: Record<string, string> = {
-  "dep-derma": "laser2.jpg",
-  "dep-nutrition": "food2.jpg",
+  "dep-derma": "dept-dermatology-laser.jpg",
+  "dep-nutrition": "dept-nutrition-plate.jpg",
 };
 const OFFER_PHOTO: Record<string, string> = {
-  "off-laser-6": "gold1.jpg",
-  "off-facial-4": "clinic1.jpg",
-  "off-nutrition-3": "food2.jpg",
+  "off-laser-6": "offer-laser-package.jpg",
+  "off-facial-4": "offer-facial-package.jpg",
+  "off-nutrition-3": "offer-nutrition-package.jpg",
 };
 
 export default function Landing() {
   const store = useStore();
   const navigate = useNavigate();
   const day = store.rules.demoDay;
+  const branch = store.seed.branches[0];
 
   const departments = [...store.seed.departments].filter((d) => d.isActive).sort((a, b) => a.sortOrder - b.sortOrder);
   const offers = store.seed.offers.filter((o) => o.isActive);
-  const doctors = store.seed.doctors.filter((d) => d.isActive);
 
-  // Nearest real availability: the earliest free slot across the doctors who
-  // work that day, taken from the same slot engine the booking screen uses.
+  // The card shows the earliest free slot across every doctor working that day,
+  // from the same engine the booking screen uses.
   const nearest = (() => {
     let best: { doctorId: string; slot: string } | null = null;
-    for (const d of doctors) {
+    for (const d of store.seed.doctors.filter((x) => x.isActive)) {
       const free = store.slotsFor(d.id, day).filter((s) => s.available).map((s) => s.slotTime).sort();
-      if (free.length > 0 && (!best || free[0] < best.slot)) best = { doctorId: d.id, slot: free[0] };
+      if (free.length && (!best || free[0] < best.slot)) best = { doctorId: d.id, slot: free[0] };
     }
     if (!best) return null;
     const free = store.slotsFor(best.doctorId, day).filter((s) => s.available).map((s) => s.slotTime).sort();
-    return { doctorId: best.doctorId, slot: best.slot, chips: free.slice(0, 4) };
+    return { ...best, chips: free.slice(0, 4) };
   })();
 
   const startBooking = (opts?: { doctorId?: string; slot?: string }) => {
@@ -46,166 +46,152 @@ export default function Landing() {
     navigate(`/book${q.toString() ? `?${q}` : ""}`);
   };
 
+  const deptOf = (doctorId: string) =>
+    store.seed.departments.find((d) => d.id === store.seed.doctors.find((x) => x.id === doctorId)?.departmentId)?.nameAr ?? "";
+
   return (
     <div className="landing">
-      <header className="lnav">
-        <div className="lnav-brand">
-          <div className="brand-mark">✦</div>
+      <div className="webnav">
+        <div className="wnav-brand">
+          <div className="candle">✦</div>
           <div>
-            <b>{store.rules.clinic.nameAr}</b>
-            <span>{store.rules.clinic.nameEn}</span>
+            <b>عيادات كاندلز</b>
+            <div className="tiny ltr">Candles Clinics</div>
           </div>
         </div>
-        <nav className="lnav-links">
-          <a className="on" href="#/">الرئيسية</a>
-          <a href="#/departments">الأقسام</a>
-          <a href="#/doctors">الأطباء</a>
-          <a href="#/offers">العروض والباقات</a>
-          <a href="#/blog">المدونة</a>
-          <a href="#/contact">اتصل بنا</a>
-        </nav>
-        <div className="lnav-actions">
-          <button className="btn gold" onClick={() => startBooking()}>احجزي موعدك الآن</button>
-          <button className="btn" onClick={() => navigate("/staff")}>دخول الموظفين</button>
+        <div className="links">
+          <a className="on" href="#top">الرئيسية</a>
+          <a href="#departments">الأقسام</a>
+          <a href="#nearest">الأطباء</a>
+          <a href="#offers">العروض والباقات</a>
+          <a href="#offers">المدونة</a>
+          <a href="#contact">اتصل بنا</a>
         </div>
-      </header>
+        <div className="row" style={{ gap: 9 }}>
+          <button className="chip" style={{ padding: "8px 14px" }} onClick={() => navigate("/staff")}>دخول الموظفين</button>
+          <button className="btn gold" style={{ padding: "10px 18px", fontSize: 12 }} onClick={() => startBooking()}>احجزي موعدك الآن</button>
+        </div>
+      </div>
 
-      <section className="hero-l">
-        <img className="hero-img" src={img("facial2.jpg")} alt="" />
-        <div className="hero-veil" />
-        <div className="hero-inner">
-          <div className="hero-copy">
-            <span className="hero-badge">عيادة الجلدية والتجميل · المنصورة والقاهرة الجديدة</span>
-            <h1>رعاية متكاملة لبشرتك<br />وجمالك وصحتك</h1>
-            <p>
-              احجزي موعدك في دقيقة واحدة، اختاري الطبيبة والوقت المناسب لك، واستلمي كارت الحجز بكود QR
-              على واتساب.
-            </p>
-            <div className="row" style={{ gap: 10, marginTop: 16 }}>
-              <button className="btn gold lg" onClick={() => startBooking()}>احجزي موعدك الآن</button>
-              <a className="btn lg ghost-light" href="#/contact">اتصلي بنا</a>
+      <div className="websec" id="top" style={{ padding: "18px 40px 8px" }}>
+        <div className="hero-l" id="nearest">
+          <img className="hero-img" src={img("hero-treatment.jpg")} alt="" />
+          <div className="hero-veil" />
+          <div className="hero-inner">
+            <div className="hero-copy">
+              <span className="hero-badge">عيادة الجلدية والتجميل · المنصورة والقاهرة الجديدة</span>
+              <h1>رعاية متكاملة لبشرتك<br />وجمالك وصحتك</h1>
+              <p>احجزي موعدك في دقيقة واحدة، اختاري الطبيبة والوقت المناسب لك، واستلمي كارت الحجز بكود QR على واتساب.</p>
+              <div className="row" style={{ gap: 10, marginTop: 14 }}>
+                <button className="btn gold" style={{ padding: "12px 24px", fontSize: 12.5 }} onClick={() => startBooking()}>احجزي موعدك الآن</button>
+                <a className="btn hero-ghost" href="#contact">اتصلي بنا</a>
+              </div>
             </div>
+
+            {nearest ? (
+              <div className="nearest">
+                <div className="between">
+                  <span className="tiny gold-text">أقرب موعد متاح</span>
+                  <span className="badge green" style={{ fontSize: 11 }}>متاح الآن</span>
+                </div>
+                <div className="nearest-when">{toArabicDate(day)} · {toArabicTime(nearest.slot)}</div>
+                <div className="tiny" style={{ marginTop: 2 }}>{store.doctorName(nearest.doctorId)} — {deptOf(nearest.doctorId)}</div>
+                <div className="row" style={{ gap: 6, marginTop: 9 }}>
+                  {nearest.chips.map((t) => (
+                    <button key={t} className={`chip${t === nearest.slot ? " on" : ""}`} style={{ padding: "5px 10px", fontSize: 11 }} onClick={() => startBooking({ doctorId: nearest.doctorId, slot: t })}>
+                      {toArabicTime(t)}
+                    </button>
+                  ))}
+                </div>
+                <button className="btn gold" style={{ marginTop: 10, padding: 9, fontSize: 11.5, width: "100%" }} onClick={() => startBooking({ doctorId: nearest.doctorId, slot: nearest.slot })}>
+                  تأكيد هذا الموعد
+                </button>
+              </div>
+            ) : null}
           </div>
-
-          {nearest ? (
-            <div className="nearest">
-              <div className="between">
-                <span className="tiny gold-text">أقرب موعد متاح</span>
-                <span className="badge green">متاح الآن</span>
-              </div>
-              <div className="nearest-when">{toArabicDate(day)} · {toArabicTime(nearest.slot)}</div>
-              <div className="tiny">{store.doctorName(nearest.doctorId)} — {store.seed.departments.find((d) => d.id === store.seed.doctors.find((x) => x.id === nearest.doctorId)?.departmentId)?.nameAr}</div>
-              <div className="row wrap" style={{ gap: 6, marginTop: 10 }}>
-                {nearest.chips.map((t) => (
-                  <button key={t} className={`chip${t === nearest.slot ? " on" : ""}`} onClick={() => startBooking({ doctorId: nearest.doctorId, slot: t })}>
-                    {toArabicTime(t)}
-                  </button>
-                ))}
-              </div>
-              <button className="btn gold" style={{ marginTop: 12, width: "100%" }} onClick={() => startBooking({ doctorId: nearest.doctorId, slot: nearest.slot })}>
-                تأكيد هذا الموعد
-              </button>
-            </div>
-          ) : null}
         </div>
-      </section>
+      </div>
 
-      <section className="lsec">
-        <div className="between" style={{ marginBottom: 12 }}>
-          <b style={{ fontSize: 17 }}>أقسام العيادة</b>
-          <a className="lnk" href="#/departments">عرض كل الأقسام ‹</a>
+      <div className="websec" id="departments" style={{ padding: "6px 40px 8px" }}>
+        <div className="between" style={{ marginBottom: 8 }}>
+          <b style={{ fontSize: 14 }}>أقسام العيادة</b>
+          <a className="tiny lnk" href="#departments">عرض كل الأقسام ‹</a>
         </div>
-        <div className="grid g3">
+        <div className="dgrid">
           {departments.map((d) => {
             const services = store.seed.services.filter((s) => s.departmentId === d.id && s.isActive);
             const photo = DEPT_PHOTO[d.id];
             return (
-              <article className="lcard" key={d.id}>
-                <div className={`lcard-photo${photo ? "" : " tinted"}`}>
+              <div className="dcard flat" key={d.id}>
+                <div className={`dept-photo${photo ? "" : " tinted"}`}>
                   {photo ? <img src={img(photo)} alt="" /> : <span className="glyph">{d.nameAr.replace(/^ال/, "").charAt(0)}</span>}
-                  <button className="bookmark" aria-label="حفظ">☆</button>
+                  <div className="dept-tile">✦</div>
                 </div>
-                <div className="lcard-body">
-                  <b>{d.nameAr}</b>
-                  <p>{d.descriptionAr}</p>
-                  <div className="between">
-                    <button className="btn sm gold-outline" onClick={() => startBooking()}>احجزي في هذا القسم</button>
-                    <span className="tiny">{services.length} خدمات · من {Math.min(...services.map((s) => s.priceEgp))} ج.م</span>
-                  </div>
+                <div className="dept-body">
+                  <b style={{ fontSize: 12.5 }}>{d.nameAr}</b>
+                  <div className="tiny" style={{ marginTop: 3, lineHeight: 1.55 }}>{d.descriptionAr}</div>
+                  <button className="dept-cta" onClick={() => startBooking()}>احجزي في هذا القسم ‹</button>
                 </div>
-              </article>
+              </div>
             );
           })}
-          <article className="lcard" key="offers-teaser">
-            <div className="lcard-photo">
-              <img src={img("gold1.jpg")} alt="" />
-              <button className="bookmark" aria-label="حفظ">☆</button>
+          <div className="dcard flat">
+            <div className="dept-photo">
+              <img src={img("offer-laser-package.jpg")} alt="" />
+              <div className="dept-tile">✦</div>
             </div>
-            <div className="lcard-body">
+            <div className="dept-body">
               <b>العروض والباقات</b>
-              <p>باقات ليزر وتنظيف بشرة بأسعار مجمّعة، مع متابعة بين الجلسات.</p>
-              <div className="between">
-                <a className="btn sm gold-outline" href="#/offers">شوفي الباقات</a>
-                <span className="tiny">{offers.length} باقات</span>
-              </div>
+              <div className="tiny" style={{ marginTop: 3, lineHeight: 1.6 }}>باقات ليزر وتنظيف بشرة بأسعار مخفضة</div>
+              <a className="dept-cta" href="#offers">شوفي الباقات ‹</a>
             </div>
-          </article>
+          </div>
         </div>
-      </section>
+      </div>
 
-      <section className="lsec">
-        <div className="between" style={{ marginBottom: 12 }}>
-          <b style={{ fontSize: 17 }}>العروض والباقات</b>
-          <a className="lnk" href="#/offers">عرض كل العروض ‹</a>
+      <div className="websec" id="offers" style={{ padding: "4px 40px 12px" }}>
+        <div className="between" style={{ marginBottom: 8 }}>
+          <b style={{ fontSize: 14 }}>العروض والباقات</b>
+          <a className="tiny lnk" href="#offers">عرض كل العروض ‹</a>
         </div>
-        <div className="grid g3">
+        <div className="dgrid">
           {offers.map((o) => {
             const was = o.originalPriceEgp ?? o.priceEgp;
             const off = Math.round(((was - o.priceEgp) * 100) / was);
             const photo = OFFER_PHOTO[o.id];
             return (
-              <article className="lcard offer" key={o.id}>
-                <div className={`lcard-photo sq${photo ? "" : " tinted"}`}>
+              <div className="dcard" key={o.id} style={{ padding: 10, display: "flex", gap: 11, alignItems: "center" }}>
+                <div className={`offer-photo${photo ? "" : " tinted"}`}>
                   {photo ? <img src={img(photo)} alt="" /> : <span className="glyph">{o.titleAr.charAt(0)}</span>}
+                  <div className="offer-shade" />
                 </div>
-                <div className="lcard-body">
-                  <div className="between"><b>{o.titleAr}</b><span className="badge gold">خصم {off}%</span></div>
-                  <div className="row" style={{ gap: 8, marginTop: 6 }}>
-                    <b className="price">{o.priceEgp.toLocaleString("en-US")} ج.م</b>
-                    <span className="tiny strike">{was.toLocaleString("en-US")} ج.م</span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div className="between" style={{ lineHeight: 1.2 }}>
+                    <b style={{ fontSize: 12 }}>{o.titleAr}</b>
+                    <span className="badge gold" style={{ fontSize: 10 }}>خصم {off}%</span>
                   </div>
-                  <button className="btn sm gold-outline" style={{ marginTop: 10, width: "100%" }} onClick={() => startBooking()}>احجزي الباقة</button>
+                  <div className="row" style={{ gap: 7, marginTop: 4, lineHeight: 1.2 }}>
+                    <b style={{ fontSize: 13, color: "#A8853F" }}>{o.priceEgp.toLocaleString("en-US")} ج.م</b>
+                    <span className="tiny" style={{ textDecoration: "line-through" }}>{was.toLocaleString("en-US")} ج.م</span>
+                  </div>
+                  <button className="btn outline" style={{ marginTop: 6, padding: "5px 6px", fontSize: 10.5, width: "100%", lineHeight: 1.2 }} onClick={() => startBooking()}>احجزي الباقة</button>
                 </div>
-              </article>
+              </div>
             );
           })}
         </div>
-      </section>
+      </div>
 
-      <footer className="lfoot">
-        <div className="between" style={{ alignItems: "flex-start", gap: 24, flexWrap: "wrap" }}>
-          <div>
-            <div className="lnav-brand" style={{ marginBottom: 8 }}>
-              <div className="brand-mark">✦</div>
-              <div><b>{store.rules.clinic.nameAr}</b><span>{store.rules.clinic.nameEn}</span></div>
-            </div>
-            <div className="tiny">{store.seed.branches[0]?.addressAr}</div>
-            <div className="tiny">{store.seed.branches[0]?.workingHoursAr}</div>
-          </div>
-          <div>
-            <div className="tiny">الهاتف</div>
-            <b className="mono" dir="ltr">{store.seed.branches[0]?.phone}</b>
-            <div className="row" style={{ gap: 8, marginTop: 10 }}>
-              <a className="chip" href="#/contact">واتساب</a>
-              <a className="chip" href={store.seed.branches[0]?.mapsUrl ?? "#/contact"} target="_blank" rel="noreferrer">خريطة الفرع</a>
-            </div>
-          </div>
-          <div style={{ textAlign: "left" }}>
-            <div className="tiny">© 2026 {store.rules.clinic.nameAr} — جميع الحقوق محفوظة</div>
-            <div className="tiny" style={{ marginTop: 6 }}>{toArabicDate(todayIso())}</div>
+      <div className="lfoot" id="contact">
+        <div className="between">
+          <div className="tiny">عيادات كاندلز · {branch?.addressAr} · <span className="mono" dir="ltr">{branch?.phone}</span></div>
+          <div className="row" style={{ gap: 8 }}>
+            <a className="chip" style={{ padding: "5px 11px", fontSize: 10 }} href={`https://wa.me/${(branch?.phone ?? "").replace(/[^0-9]/g, "")}`} target="_blank" rel="noreferrer">واتساب</a>
+            <a className="chip" style={{ padding: "5px 11px", fontSize: 10 }} href={branch?.mapsUrl ?? "#contact"} target="_blank" rel="noreferrer">خريطة الفرع</a>
+            <span className="tiny">جميع الحقوق محفوظة 2026</span>
           </div>
         </div>
-      </footer>
+      </div>
     </div>
   );
 }
