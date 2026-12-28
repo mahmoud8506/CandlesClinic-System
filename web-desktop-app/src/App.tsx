@@ -17,6 +17,7 @@ import AdminOffers from "./pages/AdminOffers";
 import AdminAppointments from "./pages/AdminAppointments";
 import AdminReports from "./pages/AdminReports";
 import AdminSettings from "./pages/AdminSettings";
+import Landing from "./pages/Landing";
 
 const NAV: Record<Role, { to: string; label: string; icon: string }[]> = {
   PATIENT: [
@@ -49,9 +50,12 @@ export function App() {
   const navigate = useNavigate();
 
   if (!store.actor) {
+    // The public landing page is what a visitor sees first; the role screen for
+    // staff lives behind «دخول الموظفين».
     return (
       <Routes>
-        <Route path="*" element={<Login />} />
+        <Route path="/staff" element={<Login />} />
+        <Route path="*" element={<Landing />} />
       </Routes>
     );
   }

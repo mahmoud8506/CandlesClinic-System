@@ -20,11 +20,11 @@ export default function Book() {
   const services = store.seed.services.filter((s) => s.departmentId === deptId && s.isActive);
   const [serviceId, setServiceId] = useState(services[0]?.id ?? "");
   const doctors = store.seed.doctors.filter((d) => d.departmentId === deptId && d.isActive);
-  const [doctorId, setDoctorId] = useState(doctors[0]?.id ?? "");
+  const [doctorId, setDoctorId] = useState(params.get("doctor") ?? doctors[0]?.id ?? "");
   const days = useMemo(() => nextDays(store.rules.demoDay, 7), [store.rules.demoDay]);
   const [date, setDate] = useState(store.rules.demoDay);
   const slots = store.slotsFor(doctorId, date);
-  const [slot, setSlot] = useState("");
+  const [slot, setSlot] = useState(params.get("slot") ?? "");
   const [name, setName] = useState("مريم أحمد");
   const [phone, setPhone] = useState("01000000001");
 
