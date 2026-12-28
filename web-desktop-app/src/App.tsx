@@ -96,6 +96,11 @@ export function App() {
         </div>
       </aside>
       <main className="main">
+        {/* The clinic logo sits on top of every screen, per the agreed look. */}
+        <div className="page-logo">
+          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="Candles Clinics" />
+          <span>Candles Clinics</span>
+        </div>
         <Routes>
           <Route path="/" element={store.actor.role === "PATIENT" ? <Home /> : <Navigate to={nav[0].to} />} />
           <Route path="/book" element={<Book />} />
@@ -117,7 +122,7 @@ export function App() {
           <Route path="*" element={<Navigate to={nav[0].to} />} />
         </Routes>
       </main>
-      {store.toast ? <div className="toast">{store.toast}</div> : null}
+      {store.toast ? <div className="toast"><span aria-hidden>✓</span> {store.toast}</div> : null}
     </div>
   );
 }

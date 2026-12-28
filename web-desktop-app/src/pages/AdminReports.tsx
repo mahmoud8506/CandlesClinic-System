@@ -25,7 +25,7 @@ export default function AdminReports() {
       <div className="topbar">
         <div><h1>التقارير</h1>
           <div className="sub">أرقام محسوبة من المواعيد المكتملة — مش مُدخلة بليد</div></div>
-        <div className="grow" /><span className="badge gold">مدير النظام</span>
+        <div className="grow" />
       </div>
       <div className="content">
         <div className="grid g4">

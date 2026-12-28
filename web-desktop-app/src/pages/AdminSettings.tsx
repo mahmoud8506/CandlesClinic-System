@@ -59,7 +59,7 @@ export default function AdminSettings() {
     <>
       <div className="topbar">
         <div><h1>الإعدادات</h1><div className="sub">بيانات العيادة والفروع والصلاحيات</div></div>
-        <div className="grow" /><span className="badge gold">مدير النظام</span>
+        <div className="grow" />
       </div>
       <div className="content">
         <div className="grid g2">
@@ -100,7 +100,7 @@ export default function AdminSettings() {
           </div>
           <div className="svc-list">
             {store.seed.branches.length === 0 ? (
-              <div className="empty-cell">مفيش فروع — ابدأ بـ«+ إضافة فرع» فوق.</div>
+              <div className="empty-cell">لا توجد فروع بعد.</div>
             ) : null}
             {store.seed.branches.map((b) => (
               <div className="svc-row" key={b.id}>
@@ -157,11 +157,11 @@ export default function AdminSettings() {
       <BranchDialog open={branchOpen} branch={editingBranch} onClose={() => setBranchOpen(false)} />
 
       <Confirm open={!!deletingBranch} title="حذف الفرع" danger confirmLabel="احذف الفرع"
-        message={deletingBranch ? <>هتحذف فرع <b>{deletingBranch.nameAr}</b>. لو عليه أطباء أو حسابات أو مواعيد الحذف هيتوقف.</> : null}
+        message={deletingBranch ? <>سيتم حذف فرع <b>{deletingBranch.nameAr}</b>. لو عليه أطباء أو حسابات أو مواعيد الحذف سيتوقف.</> : null}
         onConfirm={() => {
           if (!deletingBranch) return;
           const res = store.deleteBranch(deletingBranch.id);
-          if (!res.ok) setBlocked(res.reason ?? "مش هينفع الحذف");
+          if (!res.ok) setBlocked(res.reason ?? "لا يمكن الحذف");
         }}
         onClose={() => setDeletingBranch(null)} />
 

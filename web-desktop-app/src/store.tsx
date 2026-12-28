@@ -353,7 +353,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       try { localStorage.setItem(ACTOR_KEY, JSON.stringify({ patientId: patient.id })); } catch {}
       return { ok: true };
     }
-    if (!user.isActive) return { ok: false, error: "الحساب موقوف — كلّم مدير النظام" };
+    if (!user.isActive) return { ok: false, error: "الحساب موقوف — تواصل مع مدير النظام" };
     if (!user.passwordHash || sha256Hex(password) !== user.passwordHash) {
       return { ok: false, error: "كلمة المرور غلط" };
     }
@@ -520,7 +520,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const services = seed.services.filter((s) => s.departmentId === id).length;
     const doctors = seed.doctors.filter((d) => d.departmentId === id).length;
     if (services || doctors) {
-      return { ok: false, reason: `مش هينفع نحذف قسم فيه ${services} خدمات و${doctors} أطباء — انقلهم أو احذفهم الأول` };
+      return { ok: false, reason: `لا يمكن حذف قسم فيه ${services} خدمات و${doctors} أطباء — انقلهم أو احذفهم الأول` };
     }
     setSeed((prev) => ({ ...prev, departments: prev.departments.filter((d) => d.id !== id) }));
     log({ action: "DELETE", entity: "القسم", entityName: dept.nameAr });
@@ -553,7 +553,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const deleteService = useCallback<Store["deleteService"]>((id) => {
     const used = seed.appointments.filter((a) => a.serviceId === id).length;
-    if (used) return { ok: false, reason: `الخدمة مستخدمة في ${used} مواعيد — مش هينفع نحذفها` };
+    if (used) return { ok: false, reason: `الخدمة مستخدمة في ${used} مواعيد — لا يمكن حذفها` };
     const svc = seed.services.find((s) => s.id === id);
     setSeed((prev) => ({ ...prev, services: prev.services.filter((s) => s.id !== id) }));
     log({ action: "DELETE", entity: "الخدمة", entityName: svc?.nameAr ?? id });
@@ -578,7 +578,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const deleteDoctor = useCallback<Store["deleteDoctor"]>((id) => {
     const used = seed.appointments.filter((a) => a.doctorId === id).length;
-    if (used) return { ok: false, reason: `الطبيب عنده ${used} مواعيد — مش هينفع نحذفه` };
+    if (used) return { ok: false, reason: `الطبيب عنده ${used} مواعيد — لا يمكن حذفه` };
     const doc = seed.doctors.find((d) => d.id === id);
     setSeed((prev) => ({ ...prev, doctors: prev.doctors.filter((d) => d.id !== id) }));
     log({ action: "DELETE", entity: "الطبيب", entityName: doc?.fullNameAr ?? id });
@@ -603,7 +603,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const deleteOffer = useCallback<Store["deleteOffer"]>((id) => {
     const used = seed.purchasedPackages.filter((p) => p.offerId === id).length;
-    if (used) return { ok: false, reason: `الباقة متباعة لـ${used} مريضة — مش هينفع نحذفها` };
+    if (used) return { ok: false, reason: `الباقة متباعة لـ${used} مريضة — لا يمكن حذفها` };
     const off = seed.offers.find((o) => o.id === id);
     setSeed((prev) => ({ ...prev, offers: prev.offers.filter((o) => o.id !== id) }));
     log({ action: "DELETE", entity: "الباقة", entityName: off?.titleAr ?? id });
@@ -633,7 +633,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const deletePatient = useCallback<Store["deletePatient"]>((id) => {
     const used = seed.appointments.filter((a) => a.patientId === id).length;
-    if (used) return { ok: false, reason: `عندها ${used} مواعيد — مش هينفع نحذفها` };
+    if (used) return { ok: false, reason: `عندها ${used} مواعيد — لا يمكن حذفها` };
     const pat = seed.patients.find((p) => p.id === id);
     setSeed((prev) => ({ ...prev, patients: prev.patients.filter((p) => p.id !== id) }));
     log({ action: "DELETE", entity: "مريضة", entityName: pat?.fullNameAr ?? id });

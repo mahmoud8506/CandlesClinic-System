@@ -48,7 +48,6 @@ export default function Queue() {
             </tbody>
           </table>
         </div>
-        <p className="note">السكرتيرة بتشوف سعر الزيارة والتحصيل بس — مفيش تقارير ولا حسابات ولا أرباح في شاشتها.</p>
       </div>
     </>
   );

@@ -25,7 +25,7 @@ export default function AdminOffers() {
         <button className="btn gold" onClick={() => { setForm(empty); setAdding(true); }}>+ إضافة باقة</button>
       </div>
       <div className="content">
-        {offers.length === 0 ? <div className="card"><b style={{ fontSize: 13 }}>مفيش باقات بعد</b><div className="tiny" style={{ marginTop: 6 }}>ابدأ بإضافة باقة من زر «+ إضافة باقة» فوق.</div></div> : null}
+        {offers.length === 0 ? <div className="card"><b style={{ fontSize: 13 }}>لا توجد باقات بعد</b><div className="tiny" style={{ marginTop: 6 }}>ابدأ بإضافة باقة من زر «+ إضافة باقة» فوق.</div></div> : null}
         <div className="grid g3">
           {offers.map((o) => {
             const was = o.originalPriceEgp ?? o.priceEgp;
@@ -92,13 +92,13 @@ export default function AdminOffers() {
 
       <Confirm open={!!toDelete} title="حذف الباقة" danger confirmLabel="احذف الباقة"
         message={toDelete ? (
-          <>هتحذف باقة <b>{toDelete.name}</b>. متباعة لـ<b>{soldTo(toDelete.id)}</b> مريضة.
-            {soldTo(toDelete.id) > 0 ? " الحذف هيتوقف عشان الجلسات متضيعش." : " مفيش حد اشتراها، فالحذف نهائي."}</>
+          <>سيتم حذف باقة <b>{toDelete.name}</b>. متباعة لـ<b>{soldTo(toDelete.id)}</b> مريضة.
+            {soldTo(toDelete.id) > 0 ? " الحذف سيتوقف عشان الجلسات متضيعش." : " لم يشترها أحد، فالحذف نهائي."}</>
         ) : null}
         onConfirm={() => {
           if (!toDelete) return;
           const r = store.deleteOffer(toDelete.id);
-          if (!r.ok) setBlocked(r.reason ?? "مش هينفع الحذف");
+          if (!r.ok) setBlocked(r.reason ?? "لا يمكن الحذف");
         }}
         onClose={() => setToDelete(null)} />
 

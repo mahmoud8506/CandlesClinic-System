@@ -36,7 +36,7 @@ export default function AdminDepartments() {
           <table>
             <thead><tr><th>القسم</th><th>الخدمات</th><th>الأطباء</th><th>الترتيب</th><th>الحالة</th><th>إجراءات</th></tr></thead>
             <tbody>
-              {departments.length === 0 ? <tr><td colSpan={6} className="empty-cell">مفيش أقسام بعد — ابدأ بـ«+ إضافة قسم» فوق.</td></tr> : null}
+              {departments.length === 0 ? <tr><td colSpan={6} className="empty-cell">لا توجد أقسام بعد.</td></tr> : null}
               {departments.map((d, i) => (
                 <tr key={d.id}>
                   <td>
@@ -67,7 +67,6 @@ export default function AdminDepartments() {
             </tbody>
           </table>
         </div>
-        <p className="note">افتح القسم نفسه تشوف خدماته بأسعارها ومددها وتضيف خدمة جواه — والقسم اللي فيه خدمات أو أطباء مش بيتحذف، بيتمنع بسبب واضح.</p>
       </div>
 
       <Modal open={adding} title="إضافة قسم" sub="الاسم زي ما هيظهر للمرضى في الموقع"
@@ -82,15 +81,15 @@ export default function AdminDepartments() {
 
       <Confirm open={!!toDelete} title="حذف القسم" danger confirmLabel="احذف القسم"
         message={toDelete ? (
-          <>هتحذف قسم <b>{toDelete.nameAr}</b>. فيه <b>{servicesOf(toDelete.id)}</b> خدمات و<b>{doctorsOf(toDelete.id)}</b> أطباء.
+          <>سيتم حذف قسم <b>{toDelete.nameAr}</b>. فيه <b>{servicesOf(toDelete.id)}</b> خدمات و<b>{doctorsOf(toDelete.id)}</b> أطباء.
             {servicesOf(toDelete.id) + doctorsOf(toDelete.id) > 0
-              ? " الحذف هيتوقف لأن فيه حاجات معلّقة عليه — لازم تنقلهم أو تحذفهم الأول."
-              : " مفيش حاجة معلّقة عليه، فالحذف هيتم نهائي."}</>
+              ? " الحذف سيتوقف لأن فيه حاجات معلّقة عليه — لازم تنقلهم أو تحذفهم الأول."
+              : " لا توجد عناصر مرتبطة به، فالحذف هيتم نهائي."}</>
         ) : null}
         onConfirm={() => {
           if (!toDelete) return;
           const res = store.deleteDepartment(toDelete.id);
-          if (!res.ok) setBlocked(res.reason ?? "مش هينفع الحذف");
+          if (!res.ok) setBlocked(res.reason ?? "لا يمكن الحذف");
         }}
         onClose={() => setToDelete(null)} />
 

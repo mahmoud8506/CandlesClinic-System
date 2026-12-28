@@ -113,13 +113,13 @@ export default function AdminPatients() {
 
       <Confirm open={!!toDelete} title="حذف المريضة" danger confirmLabel="احذف المريضة"
         message={toDelete ? (
-          <>هتحذف <b>{toDelete.name}</b>. عندها <b>{appointmentsOf(toDelete.id).length}</b> حجز.
-            {appointmentsOf(toDelete.id).length > 0 ? " الحذف هيتوقف — تاريخها لازم يفضل." : " مفيش حجوزات، فالحذف نهائي."}</>
+          <>سيتم حذف <b>{toDelete.name}</b>. عندها <b>{appointmentsOf(toDelete.id).length}</b> حجز.
+            {appointmentsOf(toDelete.id).length > 0 ? " الحذف سيتوقف — تاريخها لازم يفضل." : " لا توجد حجوزات، فالحذف نهائي."}</>
         ) : null}
         onConfirm={() => {
           if (!toDelete) return;
           const r = store.deletePatient(toDelete.id);
-          if (!r.ok) setBlocked(r.reason ?? "مش هينفع الحذف");
+          if (!r.ok) setBlocked(r.reason ?? "لا يمكن الحذف");
         }}
         onClose={() => setToDelete(null)} />
 

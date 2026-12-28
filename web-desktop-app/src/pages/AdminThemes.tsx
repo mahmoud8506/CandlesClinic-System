@@ -9,7 +9,7 @@ export default function AdminThemes() {
     <>
       <div className="topbar"><div><h1>الثيمات</h1>
         <div className="sub">الثيم الحالي: {themes.find((t) => t.id === store.theme)?.nameAr} · {themes.length} ثيم</div></div>
-        <div className="grow" /><span className="badge gold">مدير النظام فقط</span></div>
+        <div className="grow" /></div>
       <div className="content">
         <div className="grid g4">
           {themes.map((t) => (

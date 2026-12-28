@@ -21,7 +21,7 @@ export default function AdminDashboard() {
     <>
       <div className="topbar">
         <div><h1>لوحة الإدارة المتكاملة</h1><div className="sub">{toArabicDate(todayIso())} · بيانات {toArabicDate(store.rules.demoDay)} · كل الفروع</div></div>
-        <div className="grow" /><span className="badge gold">مدير النظام</span>
+        <div className="grow" />
       </div>
       <div className="content">
         <div className="grid g4">

@@ -17,7 +17,7 @@ export default function Login() {
     const result = store.signIn(username, password);
     setBusy(false);
     if (!result.ok) {
-      setError(result.error ?? "مش هينفع الدخول");
+      setError(result.error ?? "تعذر الدخول");
       return;
     }
     setError(null);

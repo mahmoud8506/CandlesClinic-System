@@ -28,7 +28,7 @@ export default function AdminAppointments() {
           <div className="sub">{toArabicDate(todayIso())} · {todayCount} موعداً في بيانات {toArabicDate(store.rules.demoDay)} · {all.length} في النظام كله</div></div>
         <div className="grow" />
         <button className="btn gold" onClick={() => setAdding(true)}>+ موعد جديد</button>
-        <span className="badge gold">مدير النظام</span>
+        
       </div>
       <div className="content">
         <div className="card soft between">
@@ -58,7 +58,7 @@ export default function AdminAppointments() {
           <table>
             <thead><tr><th>الكود</th><th>التاريخ</th><th>الوقت</th><th>المريضة</th><th>الطبيب</th><th>الخدمة</th><th>الفرع</th><th>السعر</th><th>الحالة</th><th>إجراءات</th></tr></thead>
             <tbody>
-              {list.length === 0 ? <tr><td colSpan={10} className="empty-cell">مفيش مواعيد بالفلتر الحالي.</td></tr> : null}
+              {list.length === 0 ? <tr><td colSpan={10} className="empty-cell">لا توجد مواعيد بهذا الفلتر.</td></tr> : null}
               {list.map((a) => (
                 <tr key={a.id}>
                   <td className="mono">{a.bookingCode}</td>
@@ -88,12 +88,12 @@ export default function AdminAppointments() {
       <AppointmentDialog open={!!editing} appointment={editing ? all.find((x) => x.id === editing.id) ?? null : null} onClose={() => setEditing(null)} />
 
       <Confirm open={!!cancelFor} title="إلغاء الموعد" confirmLabel="ألغِ الموعد"
-        message={cancelFor ? <>هيتلغى الموعد <b>{cancelFor.label}</b>. الموعد هيفضل في السجل بحالة «ملغي» والوقت هيفضل محسوب عليه.</> : null}
+        message={cancelFor ? <>سيتم إلغاء الموعد <b>{cancelFor.label}</b>. الموعد هيفضل في السجل بحالة «ملغي» والوقت هيفضل محسوب عليه.</> : null}
         onConfirm={() => { if (cancelFor) store.setStatus(cancelFor.id, "CANCELLED"); }}
         onClose={() => setCancelFor(null)} />
 
       <Confirm open={!!deleteFor} title="حذف الموعد" danger confirmLabel="احذف الموعد"
-        message={deleteFor ? <>هيتحذف الموعد <b>{deleteFor.label}</b> نهائياً من الجدول، والوقت هيفضى للحجز. الإجراء بيتسجل في سجل التغييرات.</> : null}
+        message={deleteFor ? <>سيتم حذف الموعد <b>{deleteFor.label}</b> نهائياً من الجدول، والوقت هيفضى للحجز. الإجراء بيتسجل في سجل التغييرات.</> : null}
         onConfirm={() => { if (deleteFor) store.deleteAppointment(deleteFor.id); }}
         onClose={() => setDeleteFor(null)} />
     </>

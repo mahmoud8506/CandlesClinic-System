@@ -74,7 +74,7 @@ export default function AdminDepartmentDetail() {
           </div>
           {services.length === 0 ? (
             <div className="empty-cell">
-              مفيش خدمات في القسم ده بعد — ابدأ بـ«+ إضافة خدمة» فوق، والسعر والمدة بيظهروا للمريضة في الحجز.
+              لا توجد خدمات في هذا القسم بعد.
             </div>
           ) : (
             <div className="svc-list">
@@ -102,7 +102,7 @@ export default function AdminDepartmentDetail() {
             <Link className="btn sm" to="/admin/doctors">الأطباء والموظفون ‹</Link>
           </div>
           {doctors.length === 0 ? (
-            <div className="empty-cell">مفيش أطباء في القسم ده — أضف طبيب من صفحة «الأطباء والموظفون» واختار القسم ده.</div>
+            <div className="empty-cell">لا يوجد أطباء في هذا القسم — أضف طبيب من صفحة «الأطباء والموظفون» واختار القسم ده.</div>
           ) : (
             <div className="svc-list">
               {doctors.map((d) => (
@@ -119,9 +119,6 @@ export default function AdminDepartmentDetail() {
           )}
         </div>
 
-        <p className="note">
-          الخدمة اللي عليها حجوزات مش بتتحذف. عايز تشوف كل الخدمات في كل الأقسام؟ <Link className="lnk" to="/admin/services">الخدمات والأسعار</Link>.
-        </p>
       </div>
 
       <AddServiceDialog open={adding} departmentId={department.id} onClose={() => setAdding(false)} />

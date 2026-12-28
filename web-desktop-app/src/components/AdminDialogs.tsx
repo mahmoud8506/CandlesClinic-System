@@ -97,13 +97,13 @@ export function DeleteServiceDialog({ service, onClose }: { service: { id: strin
     <>
       <Confirm open={!!service} title="حذف الخدمة" danger confirmLabel="احذف الخدمة"
         message={service ? (
-          <>هتحذف <b>{service.nameAr}</b>. عليها <b>{usedBy}</b> حجز.
-            {usedBy > 0 ? " الحذف هيتوقف لأن الحجوزات دي هتفضل معلّقة." : " مفيش حجوزات عليها، فالحذف نهائي."}</>
+          <>سيتم حذف <b>{service.nameAr}</b>. عليها <b>{usedBy}</b> حجز.
+            {usedBy > 0 ? " الحذف سيتوقف لأن الحجوزات دي هتفضل معلّقة." : " لا توجد حجوزات عليها، فالحذف نهائي."}</>
         ) : null}
         onConfirm={() => {
           if (!service) return;
           const res = store.deleteService(service.id);
-          if (!res.ok) setBlocked(res.reason ?? "مش هينفع الحذف");
+          if (!res.ok) setBlocked(res.reason ?? "لا يمكن الحذف");
         }}
         onClose={onClose} />
       <Modal open={!!blocked} title="الحذف اتوقف" onClose={() => setBlocked(null)}
@@ -216,6 +216,17 @@ export function AppointmentDialog({ open, appointment, onClose }: {
   const doctors = store.seed.doctors.filter((d) => store.seed.doctorServices.some((ds) => ds.doctorId === d.id && ds.serviceId === form.serviceId));
   const doctorsList = doctors.length ? doctors : store.seed.doctors;
   const slots = form.doctorId && form.date ? store.slotsFor(form.doctorId, form.date) : [];
+  // A doctor who does not work that day leaves the slot list empty: say so instead of
+  // leaving a disabled save button with no explanation, and offer the next day she works.
+  const nextOpenDay = (() => {
+    if (!form.doctorId || slots.some((s) => s.available)) return null;
+    const [y, m, d] = form.date.split("-").map(Number);
+    for (let i = 1; i <= 14; i += 1) {
+      const date = new Date(Date.UTC(y, m - 1, d + i)).toISOString().slice(0, 10);
+      if (store.slotsFor(form.doctorId, date).some((s) => s.available)) return date;
+    }
+    return null;
+  })();
   const slotOptions = slots.map((s) => s.slotTime);
   if (form.slotTime && !slotOptions.includes(form.slotTime)) slotOptions.unshift(form.slotTime);
   const price = form.serviceId ? store.price(form.serviceId) : 0;
@@ -274,6 +285,17 @@ export function AppointmentDialog({ open, appointment, onClose }: {
           </select>
         </Field>
       </div>
+      {form.doctorId && slots.length === 0 ? (
+        <div className="tiny" style={{ marginTop: 6 }}>
+          الطبيبة لا تعمل في هذا اليوم.
+          {nextOpenDay ? (
+            <button type="button" className="btn sm" style={{ marginInlineStart: 8 }}
+              onClick={() => setForm({ ...form, date: nextOpenDay, slotTime: "" })}>
+              أقرب يوم فيه مواعيد: {nextOpenDay}
+            </button>
+          ) : <span> ولا توجد مواعيد متاحة في الأسبوعين القادمين.</span>}
+        </div>
+      ) : null}
       {appointment ? (
         <Field label="الحالة">
           <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>

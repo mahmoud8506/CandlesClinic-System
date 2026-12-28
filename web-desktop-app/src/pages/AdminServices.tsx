@@ -26,7 +26,7 @@ export default function AdminServices() {
           <table>
             <thead><tr><th>الخدمة</th><th>القسم</th><th>السعر</th><th>المدة</th><th>الحجوزات</th><th>الحالة</th><th>إجراءات</th></tr></thead>
             <tbody>
-              {store.seed.services.length === 0 ? <tr><td colSpan={7} className="empty-cell">مفيش خدمات بعد — أضف خدمة بسعرها ومدةها.</td></tr> : null}
+              {store.seed.services.length === 0 ? <tr><td colSpan={7} className="empty-cell">لا توجد خدمات بعد.</td></tr> : null}
               {store.seed.services.map((s) => (
                 <tr key={s.id}>
                   <td><b>{s.nameAr}</b></td>
@@ -52,10 +52,6 @@ export default function AdminServices() {
             </tbody>
           </table>
         </div>
-        <p className="note">
-          السعر بيتعدل من هنا وبيظهر فوراً على الموقع وشاشة السكرتيرة — الخدمة اللي عليها حجوزات مش بتتحذف.
-          {" "}الخدمات دي نفسها موجودة جوه كل قسم في <Link className="lnk" to="/admin/departments">الأقسام والخدمات</Link>.
-        </p>
       </div>
 
       <AddServiceDialog open={adding} onClose={() => setAdding(false)} />

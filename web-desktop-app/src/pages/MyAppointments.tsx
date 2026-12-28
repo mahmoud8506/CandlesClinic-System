@@ -7,7 +7,7 @@ export default function MyAppointments() {
   const mine = store.appointmentsFor();
   return (
     <>
-      <div className="topbar"><div><h1>مواعيدي وحجوزاتي</h1><div className="sub">{mine.length} حجز</div></div>
+      <div className="topbar"><div><h1>مواعيدي</h1><div className="sub">{mine.length} حجز</div></div>
         <div className="grow" /><Link className="btn gold" to="/book">حجز جديد</Link></div>
       <div className="content">
         <div className="card soft">
@@ -20,7 +20,7 @@ export default function MyAppointments() {
             <span className="badge gold">مريضة</span>
           </div>
         </div>
-        {mine.length === 0 ? <div className="card">لا توجد حجوزات بعد — ابدأي من «حجز جديد».</div> : null}
+        {mine.length === 0 ? <div className="card">لا توجد حجوزات بعد.</div> : null}
         {mine.map((a) => (
           <div className="card" key={a.id}>
             <div className="between">

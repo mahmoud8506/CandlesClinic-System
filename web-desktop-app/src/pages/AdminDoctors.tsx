@@ -51,7 +51,7 @@ export default function AdminDoctors() {
           <table style={{ marginTop: 8 }}>
             <thead><tr><th>الطبيب</th><th>القسم</th><th>الفرع</th><th>الحجوزات</th><th>الحالة</th><th>إجراءات</th></tr></thead>
             <tbody>
-              {store.seed.doctors.length === 0 ? <tr><td colSpan={6} className="empty-cell">مفيش أطباء بعد — أضف طبيب وحدّد جدوله وخدماته.</td></tr> : null}
+              {store.seed.doctors.length === 0 ? <tr><td colSpan={6} className="empty-cell">لا يوجد أطباء بعد.</td></tr> : null}
               {store.seed.doctors.map((d) => (
                 <tr key={d.id}>
                   <td><b>{d.fullNameAr}</b><div className="tiny">{d.titleAr}</div></td>
@@ -101,7 +101,7 @@ export default function AdminDoctors() {
             </tbody>
           </table>
         </div>
-        <p className="note">الطبيب اللي عليه حجوزات مش بيتحذف — بيتوقف عن الاستقبال بدل الحذف. حساب مدير النظام بيتعطّل ومش بيتحذف أبداً.</p>
+        <p className="note">الطبيب اللي عليه حجوزات لا يُحذف — بيتوقف عن الاستقبال بدل الحذف. حساب مدير النظام بيتعطّل ولا يُحذف أبداً.</p>
       </div>
 
       {/* add doctor */}
@@ -262,22 +262,22 @@ export default function AdminDoctors() {
 
       <Confirm open={!!delDoctor} title="حذف الطبيب" danger confirmLabel="احذف الطبيب"
         message={delDoctor ? (
-          <>هتحذف <b>{delDoctor.name}</b>. عنده <b>{appointmentsOf(delDoctor.id)}</b> حجز.
-            {appointmentsOf(delDoctor.id) > 0 ? " الحذف هيتوقف — أوقفه عن الاستقبال بدل الحذف." : " مفيش حجوزات، فالحذف نهائي."}</>
+          <>سيتم حذف <b>{delDoctor.name}</b>. عنده <b>{appointmentsOf(delDoctor.id)}</b> حجز.
+            {appointmentsOf(delDoctor.id) > 0 ? " الحذف سيتوقف — أوقفه عن الاستقبال بدل الحذف." : " لا توجد حجوزات، فالحذف نهائي."}</>
         ) : null}
         onConfirm={() => {
           if (!delDoctor) return;
           const r = store.deleteDoctor(delDoctor.id);
-          if (!r.ok) setBlocked(r.reason ?? "مش هينفع الحذف");
+          if (!r.ok) setBlocked(r.reason ?? "لا يمكن الحذف");
         }}
         onClose={() => setDelDoctor(null)} />
 
       <Confirm open={!!delStaff} title="حذف الموظف" danger confirmLabel="احذف الحساب"
-        message={delStaff ? <>هتحذف حساب <b>{delStaff.name}</b> نهائياً. حساب مدير النظام بيتعطّل ومش بيتحذف.</> : null}
+        message={delStaff ? <>سيتم حذف حساب <b>{delStaff.name}</b> نهائياً. حساب مدير النظام بيتعطّل ولا يُحذف.</> : null}
         onConfirm={() => {
           if (!delStaff) return;
           const r = store.deleteStaff(delStaff.id);
-          if (!r.ok) setBlocked(r.reason ?? "مش هينفع الحذف");
+          if (!r.ok) setBlocked(r.reason ?? "لا يمكن الحذف");
         }}
         onClose={() => setDelStaff(null)} />
 
