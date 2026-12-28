@@ -7,6 +7,7 @@ export default function AdminAppointments() {
   const [branch, setBranch] = useState<string>("all");
   const [status, setStatus] = useState<string>("all");
   const all = store.seed.appointments;
+  const todayCount = all.filter((a) => a.appointmentDate === store.rules.demoDay).length;
   const list = all
     .filter((a) => branch === "all" || a.branchId === branch)
     .filter((a) => status === "all" || a.status === status)
@@ -18,7 +19,7 @@ export default function AdminAppointments() {
     <>
       <div className="topbar">
         <div><h1>المواعيد</h1>
-          <div className="sub">{all.length} موعد في النظام · {toArabicDate(store.rules.demoDay)} هو يوم العرض</div></div>
+          <div className="sub">{todayCount} موعداً في {toArabicDate(store.rules.demoDay)} · {all.length} في النظام كله</div></div>
         <div className="grow" /><span className="badge gold">مدير النظام</span>
       </div>
       <div className="content">

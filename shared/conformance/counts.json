@@ -1,0 +1,35 @@
+{
+  "demoDay": "2026-12-29",
+  "appointmentsTotal": 19,
+  "demoDayAppointments": 18,
+  "byBranch": {
+    "br-mansoura": 12,
+    "br-newcairo": 6
+  },
+  "byDoctor": {
+    "doc-omar": 9,
+    "doc-karim": 3,
+    "doc-mona": 6
+  },
+  "byStatusDemoDay": {
+    "CONFIRMED": 7,
+    "COMPLETED": 5,
+    "WAITING": 4,
+    "IN_PROGRESS": 2,
+    "CANCELLED": 0,
+    "NO_SHOW": 0
+  },
+  "byStatusAll": {
+    "CONFIRMED": 8,
+    "COMPLETED": 5,
+    "WAITING": 4,
+    "IN_PROGRESS": 2,
+    "CANCELLED": 0,
+    "NO_SHOW": 0
+  },
+  "docOmarSlots": {
+    "total": 14,
+    "free": 5,
+    "booked": 9
+  }
+}
