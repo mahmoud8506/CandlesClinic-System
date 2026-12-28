@@ -133,6 +133,14 @@ export function App() {
           <Route path="*" element={<Navigate to={nav[0].to} />} />
         </Routes>
       </main>
+      <nav className="tabbar" aria-label="التنقل">
+        {nav.slice(0, 4).map((item) => (
+          <NavLink key={item.to} to={item.to} end={item.to === "/admin"} className={({ isActive }) => (isActive ? "active" : "")}>
+            <span className="tab-ico"><NavIcon name={item.icon} /></span>
+            {item.label}
+          </NavLink>
+        ))}
+      </nav>
       {store.toast ? <div className="toast"><span aria-hidden>✓</span> {store.toast}</div> : null}
     </div>
   );
