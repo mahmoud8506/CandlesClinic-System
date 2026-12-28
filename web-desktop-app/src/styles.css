@@ -53,7 +53,8 @@ h1, h2, h3, p { margin: 0; }
   z-index: 30; }
 .fab:hover { background: var(--accent-deep); }
 .fab-stacked { bottom: 84px; }
-@media (max-width: 900px) { .fab { inset-inline-start: 14px; bottom: 14px; width: 52px; height: 52px; } }
+@media (max-width: 900px) { .fab { inset-inline-start: 14px; bottom: 14px; width: 52px; height: 52px; }
+  .fab-stacked { bottom: 76px; } }
 .page-logo { display: flex; align-items: center; gap: 10px; padding: 12px 26px 0; }
 .page-logo img { width: 54px; height: 54px; object-fit: contain; }
 .page-logo span { font-size: 13px; font-weight: 800; letter-spacing: .3px; color: var(--accent); direction: ltr; }
@@ -417,7 +418,8 @@ html { scroll-behavior: smooth; }
   z-index: 30; }
 .fab:hover { background: var(--accent-deep); }
 .fab-stacked { bottom: 84px; }
-@media (max-width: 900px) { .fab { inset-inline-start: 14px; bottom: 14px; width: 52px; height: 52px; } }
+@media (max-width: 900px) { .fab { inset-inline-start: 14px; bottom: 14px; width: 52px; height: 52px; }
+  .fab-stacked { bottom: 76px; } }
 .page-logo { display: flex; align-items: center; gap: 10px; padding: 12px 26px 0; }
 .page-logo img { width: 54px; height: 54px; object-fit: contain; }
 .page-logo span { font-size: 13px; font-weight: 800; letter-spacing: .3px; color: var(--accent); direction: ltr; }
