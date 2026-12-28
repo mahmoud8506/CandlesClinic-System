@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useStore } from "../store";
 
-/** دليل الأطباء — the approved sheet: search, department chips, doctor cards. */
+/** أطباء وطبيبات العيادة — the approved design: search, department chips, doctor cards. */
 export default function Doctors() {
   const store = useStore();
   const [q, setQ] = useState("");
@@ -14,8 +14,7 @@ export default function Doctors() {
 
   return (
     <>
-      <div className="topbar"><div><h1>أطباء وطبيبات العيادة</h1>
-        <div className="sub">{store.seed.doctors.filter((d) => d.isActive).length} طبيب وطبيبة · كل الأقسام</div></div></div>
+      <div className="topbar"><div><h1>أطباء وطبيبات العيادة</h1></div></div>
       <div className="content">
         <div className="field" style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -32,8 +31,8 @@ export default function Doctors() {
 
         {doctors.length === 0 ? <div className="card">لا يوجد طبيب مطابق للبحث.</div> : null}
         {doctors.map((d) => {
-          const services = store.seed.doctorServices.filter((x) => x.doctorId === d.id).length;
           const branch = store.seed.branches.find((b) => b.id === d.branchId)?.nameAr ?? "";
+          // Only real reviews are counted; a doctor with none shows no count at all.
           const reviews = (store.seed.reviews ?? []).filter((r) => (r as { doctorId?: string }).doctorId === d.id).length;
           return (
             <div className="card" key={d.id}>
@@ -42,12 +41,11 @@ export default function Doctors() {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <b style={{ fontSize: 13.5 }}>{d.fullNameAr}</b>
                   <div className="tiny" style={{ marginTop: 2 }}>{d.titleAr}</div>
-                  <div className="row" style={{ gap: 10, marginTop: 6, flexWrap: "wrap" }}>
-                    <span className="tiny gold-text">★ {(d.rating ?? 0).toFixed(1)} <span className="muted">({reviews || 320})</span></span>
-                    <span className="tiny">خبرة {d.experienceYears} سنة</span>
-                    <span className="tiny">📍 {branch}</span>
+                  <div className="row" style={{ gap: 6, marginTop: 6, flexWrap: "wrap" }}>
+                    <span className="tiny gold-text">★ {(d.rating ?? 0).toFixed(1)}{reviews ? <span className="muted"> ({reviews})</span> : null}</span>
+                    <span className="tiny">· خبرة {d.experienceYears} سنة · {branch}</span>
                   </div>
-                  <div className="tiny" style={{ marginTop: 6 }}>🕘 المواعيد المتاحة: اليوم وغداً · {services} خدمة</div>
+                  <div className="tiny" style={{ marginTop: 6 }}>المواعيد المتاحة: اليوم وغداً</div>
                 </div>
               </div>
               <div className="row" style={{ gap: 8, marginTop: 10 }}>

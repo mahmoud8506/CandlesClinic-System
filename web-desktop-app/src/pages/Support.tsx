@@ -37,14 +37,14 @@ export default function Support() {
 
         <div className="card">
           <div className="card-head"><h2>موقع العيادة</h2></div>
-          <b style={{ fontSize: 13 }}>{branch?.nameAr ?? "الفرع الرئيسي"} - المنصورة</b>
+          <b style={{ fontSize: 13 }}>{branch?.nameAr ?? "الفرع الرئيسي"}</b>
           <div className="tiny" style={{ marginTop: 4 }}>{branch?.addressAr}</div>
           <div className="map-box" aria-hidden><span>📍</span></div>
           <a className="btn sm" style={{ display: "block", textAlign: "center", marginTop: 8 }} href={mapUrl} target="_blank" rel="noreferrer">فتح في خرائط جوجل (Google Maps)</a>
         </div>
 
         <a className="btn green" style={{ width: "100%" }} href={`https://wa.me/${(store.seed.settings as { whatsapp?: string } | undefined)?.whatsapp ?? ""}`} target="_blank" rel="noreferrer">تحدثي معنا مباشرة عبر واتساب</a>
-        <div className="tiny" style={{ textAlign: "center", marginTop: 8 }}>أو اتصلي بنا على رقم الاستقبال الموضح في صفحة العيادة</div>
+        <div className="tiny" style={{ textAlign: "center", marginTop: 8 }}>أو اتصلي بنا: <span dir="ltr">{branch?.phone ?? ""}</span></div>
       </div>
     </>
   );

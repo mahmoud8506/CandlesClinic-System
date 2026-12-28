@@ -29,9 +29,9 @@ export default function Login() {
       <form className="card login-card" onSubmit={submit}>
         <div className="login-brand">
           {/* One file: drop the clinic's real logo at web-desktop-app/public/logo.png. */}
-          <img className="brand-logo" src={`${import.meta.env.BASE_URL}logo.png`} alt="Candles Clinics" />
+          <img className="brand-logo" src={`${import.meta.env.BASE_URL}logo-mark.png`} alt="" />
           <h1>{store.rules.clinic.productName}</h1>
-          <p>{store.rules.clinic.nameAr} · حجز المواعيد</p>
+          <p>حجز المواعيد</p>
         </div>
 
         <div className="login-form">

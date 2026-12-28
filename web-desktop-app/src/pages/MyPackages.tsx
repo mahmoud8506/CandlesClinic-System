@@ -17,7 +17,7 @@ export default function MyPackages() {
   return (
     <>
       <div className="topbar"><div><h1>باقاتي النشطة</h1>
-        <div className="sub">لديك {active.length} باقات نشطة · {remaining} جلسات متبقية</div></div></div>
+        <div className="sub">لديك {active.length} {active.length === 1 ? "باقة نشطة" : "باقات نشطة"} · {remaining} جلسات متبقية</div></div></div>
       <div className="content">
         {active.length === 0 ? <div className="card">لا توجد باقات نشطة. <Link className="lnk" to="/">تصفحي العروض</Link></div> : null}
         {active.map((p) => {

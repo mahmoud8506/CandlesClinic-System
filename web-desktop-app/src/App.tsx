@@ -34,6 +34,16 @@ import Support from "./pages/Support";
 
 
 
+/** Which bar item a screen belongs to, so a sub-screen keeps its section lit like his sheet. */
+function tabSection(pathname: string): string {
+  if (pathname === "/") return "/";
+  if (pathname.startsWith("/doctors") || pathname.startsWith("/service")) return "/doctors";
+  if (pathname.startsWith("/appointments") || pathname.startsWith("/offers")
+    || pathname.startsWith("/packages") || pathname.startsWith("/ticket")) return "/appointments";
+  if (pathname.startsWith("/account") || pathname.startsWith("/support")) return "/account";
+  return pathname;
+}
+
 const ROLE_LABEL: Record<Role, string> = {
   PATIENT: "مريضة",
   DOCTOR: "طبيب",
@@ -70,12 +80,9 @@ export function App() {
   return (
     <div className="app">
       <aside className="side">
+        {/* The mark alone: the clinic's name is not written beside the logo. */}
         <div className="brand">
           <div className="brand-mark"><img src={`${import.meta.env.BASE_URL}logo-mark.png`} alt="" /></div>
-          <div>
-            <b>{store.rules.clinic.nameAr}</b>
-            <span>{store.rules.clinic.nameEn}</span>
-          </div>
         </div>
         {nav.map((item) => (
           <NavLink key={item.to} to={item.to} end={item.to === "/admin"} className={({ isActive }) => `nav-item${isActive ? " active" : ""}`}>
@@ -99,15 +106,6 @@ export function App() {
         </div>
       </aside>
       <main className="main">
-        {/* The clinic logo sits on top of every screen, per the agreed look. */}
-        {pathname === "/admin" || pathname === "/" ? null : (
-          <div className="occasion-banner" aria-hidden>
-            <span>FIND YOUR INNER GLOW</span>
-          </div>
-        )}
-        <div className="page-logo">
-          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="Candles Clinics" />
-        </div>
         <Routes>
           <Route path="/" element={store.actor.role === "PATIENT" ? <Home /> : <Navigate to={nav[0].to} />} />
           <Route path="/book" element={<Book />} />
@@ -139,8 +137,8 @@ export function App() {
         </Routes>
       </main>
       <nav className="tabbar" aria-label="التنقل">
-        {(store.actor.role === "PATIENT" ? nav.slice(0, 5) : nav.slice(0, 4)).map((item) => (
-          <NavLink key={item.to} to={item.to} end={item.to === "/admin"} className={({ isActive }) => (isActive ? "active" : "")}>
+        {(store.actor.role === "PATIENT" ? nav.slice(0, 4) : nav.slice(0, 4)).map((item) => (
+          <NavLink key={item.to} to={item.to} end={item.to === "/admin"} className={() => (tabSection(pathname) === item.to ? "active" : "")}>
             <span className="tab-ico"><NavIcon name={item.icon} /></span>
             {item.label}
           </NavLink>

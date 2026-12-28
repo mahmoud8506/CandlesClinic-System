@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useStore } from "../store";
 import { NavIcon } from "../components/Icon";
 import { NAV } from "../nav";
@@ -10,6 +10,7 @@ import { NAV } from "../nav";
  */
 export default function MoreMenu() {
   const store = useStore();
+  const nav2 = useNavigate();
   const role = store.actor!.role;
   const nav = NAV[role];
   const rest = nav.slice(4);
@@ -32,6 +33,7 @@ export default function MoreMenu() {
             ))}
           </div>
         </div>
+        <button className="btn pink" style={{ width: "100%" }} onClick={() => { store.logout(); nav2("/"); }}>تسجيل الخروج</button>
       </div>
     </>
   );

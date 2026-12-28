@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useStore } from "../store";
-import { toArabicDate, toArabicTime, todayIso } from "../../../core/src";
+import { toArabicDate, toArabicTime, todayIso, WEEKDAYS_AR } from "../../../core/src";
+import { Confirm, Modal } from "../components/Modal";
 
 type Tab = "upcoming" | "past" | "cancelled";
 
@@ -10,6 +11,10 @@ export default function MyAppointments() {
   const [tab, setTab] = useState<Tab>("upcoming");
   const mine = store.appointmentsFor();
   const today = todayIso();
+  const [moving, setMoving] = useState<string | null>(null);
+  const [moveDate, setMoveDate] = useState("");
+  const [moveSlot, setMoveSlot] = useState("");
+  const [cancelling, setCancelling] = useState<string | null>(null);
 
   // A cancelled booking stays on her page marked «ملغي», but it is never part of
   // the upcoming list again.
@@ -24,27 +29,33 @@ export default function MyAppointments() {
     { id: "cancelled", label: "الملغاة", count: cancelled.length },
   ];
 
+  const movingAppt = mine.find((a) => a.id === moving);
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(`${today}T00:00:00`);
+    d.setDate(d.getDate() + i);
+    return d.toISOString().slice(0, 10);
+  });
+  const activeDay = moveDate || movingAppt?.appointmentDate || days[0];
+  const slots = movingAppt ? store.slotsFor(movingAppt.doctorId, activeDay) : [];
+
+  const openMove = (id: string) => {
+    const a = mine.find((x) => x.id === id);
+    setMoving(id); setMoveDate(a?.appointmentDate ?? days[0]); setMoveSlot(a?.slotTime ?? "");
+  };
+  const saveMove = () => {
+    if (!movingAppt) return;
+    if (!moveSlot) { store.notify("اختاري الوقت الجديد"); return; }
+    const res = store.updateAppointment(movingAppt.id, { appointmentDate: activeDay, slotTime: moveSlot });
+    if (res.ok) setMoving(null);
+  };
+
   return (
     <>
-      <div className="topbar"><div><h1>مواعيدي</h1><div className="sub">{upcoming.length} موعد قادم · {mine.length} في الحساب</div></div>
-        <div className="grow" /><Link className="btn gold" to="/book">حجز جديد</Link></div>
+      <div className="topbar"><div><h1>مواعيدي وحجوزاتي</h1></div><div className="grow" /><Link className="btn gold" to="/book">حجز جديد</Link></div>
       <div className="content">
-        <div className="card soft">
-          <div className="between">
-            <div>
-              <div className="tiny">بياناتك</div>
-              <b style={{ fontSize: 13 }}>{store.actor?.displayNameAr}</b>
-              <div className="tiny mono" dir="ltr">{store.seed.patients.find((p) => p.id === store.actor?.id)?.phone ?? ""}</div>
-            </div>
-            <span className="badge gold">مريضة</span>
-          </div>
-        </div>
-
-        <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+        <div className="seg">
           {TABS.map((t) => (
-            <button key={t.id} className={`chip${tab === t.id ? " on" : ""}`} onClick={() => setTab(t.id)}>
-              {t.label} <span className="mono">{t.count}</span>
-            </button>
+            <button key={t.id} className={tab === t.id ? "on" : ""} onClick={() => setTab(t.id)}>{t.label}</button>
           ))}
         </div>
 
@@ -54,27 +65,69 @@ export default function MyAppointments() {
           </div>
         ) : null}
 
-        {shown.map((a) => (
-          <div className="card" key={a.id}>
-            <div className="between">
-              <div>
-                <b style={{ fontSize: 13 }}>{store.serviceName(a.serviceId)}</b>
-                <div className="tiny" style={{ marginTop: 4 }}>{toArabicDate(a.appointmentDate)} · {toArabicTime(a.slotTime)} · {store.doctorName(a.doctorId)}</div>
+        {shown.map((a) => {
+          const branch = store.seed.branches.find((b) => b.id === a.branchId);
+          const doctor = store.seed.doctors.find((d) => d.id === a.doctorId);
+          const open = a.status !== "CANCELLED" && a.status !== "COMPLETED";
+          return (
+            <div key={a.id}>
+              <div className="card">
+                <div className="row" style={{ gap: 10, alignItems: "flex-start" }}>
+                  <span className="avatar">{(doctor?.fullNameAr ?? store.doctorName(a.doctorId)).replace("د. ", "").charAt(0)}</span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <b style={{ fontSize: 13 }}>{store.doctorName(a.doctorId)}</b>
+                    <div className="tiny">{doctor?.titleAr}</div>
+                    <b style={{ fontSize: 13, marginTop: 6, display: "block" }}>{store.serviceName(a.serviceId)}</b>
+                    <div className="tiny" style={{ marginTop: 4 }}>🗓 {toArabicDate(a.appointmentDate)} · {toArabicTime(a.slotTime)}</div>
+                    <div className="tiny">{branch?.nameAr}{branch ? ` — ${branch.addressAr}` : ""}</div>
+                  </div>
+                  <span className={`status-pill st-${a.status.toLowerCase()}`}>{store.statusLabel(a.status)}</span>
+                </div>
+                {open ? (
+                  <>
+                    <Link className="btn" style={{ marginTop: 10, width: "100%" }} to={`/ticket/${a.bookingCode}`}>▦ عرض كارت QR</Link>
+                    <div className="row" style={{ marginTop: 8, gap: 8 }}>
+                      <button className="btn half" onClick={() => openMove(a.id)}>تعديل الموعد</button>
+                      <button className="btn pink half" onClick={() => setCancelling(a.id)}>إلغاء الحجز</button>
+                    </div>
+                  </>
+                ) : (
+                  <Link className="btn" style={{ marginTop: 10, width: "100%" }} to={`/ticket/${a.bookingCode}`}>▦ عرض كارت QR</Link>
+                )}
               </div>
-              <span className={`badge ${a.status === "CANCELLED" ? "grey" : a.status === "CONFIRMED" ? "green" : a.status === "COMPLETED" ? "grey" : "amber"}`}>{store.statusLabel(a.status)}</span>
-            </div>
-            <div className="between" style={{ marginTop: 10 }}>
-              <span className="tiny mono">كود الحجز: <b dir="ltr">{a.bookingCode}</b></span>
-              <div className="row">
-                <Link className="btn sm" to={`/ticket/${a.bookingCode}`}>كارت الحجز</Link>
-                {a.status !== "CANCELLED" && a.status !== "COMPLETED" ? (
-                  <button className="btn sm" onClick={() => { store.setStatus(a.id, "CANCELLED"); store.notify("تم إلغاء الموعد"); setTab("cancelled"); }}>إلغاء</button>
-                ) : null}
+              <div className="tiny" style={{ textAlign: "center", marginTop: 4 }}>
+                رقم الحجز <span className="mono" dir="ltr">{a.bookingCode}</span> · {store.price(a.serviceId)} ج.م
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
+
+      <Modal open={!!movingAppt} title="تعديل الموعد" sub={movingAppt ? `${store.serviceName(movingAppt.serviceId)} · ${store.doctorName(movingAppt.doctorId)}` : ""} onClose={() => setMoving(null)}
+        footer={<><button className="btn" onClick={() => setMoving(null)}>إلغاء</button><button className="btn gold" onClick={saveMove}>حفظ الموعد</button></>}>
+        <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+          {days.map((d) => {
+            const dt = new Date(`${d}T00:00:00`);
+            return (
+              <button key={d} className={`day-chip${activeDay === d ? " on" : ""}`} onClick={() => { setMoveDate(d); setMoveSlot(""); }}>
+                <span className="tiny">{WEEKDAYS_AR[dt.getDay()]}</span><b>{dt.getDate()}</b>
+              </button>
+            );
+          })}
+        </div>
+        <div className="row" style={{ gap: 8, flexWrap: "wrap", marginTop: 12 }}>
+          {slots.length === 0 ? <div className="tiny">لا توجد مواعيد متاحة في هذا اليوم.</div> : null}
+          {slots.map((s) => (
+            <button key={s.slotTime} className={`chip${moveSlot === s.slotTime ? " on" : ""}`} disabled={!s.available && s.slotTime !== movingAppt?.slotTime}
+              onClick={() => setMoveSlot(s.slotTime)}>{toArabicTime(s.slotTime)}</button>
+          ))}
+        </div>
+      </Modal>
+
+      <Confirm open={!!cancelling} title="إلغاء الحجز" confirmLabel="تأكيد الإلغاء" danger
+        message="هل تريدين إلغاء هذا الموعد؟ سيظل ظاهراً في «الملغاة» ويمكنك الحجز من جديد في أي وقت."
+        onConfirm={() => { if (cancelling) { store.setStatus(cancelling, "CANCELLED"); setTab("cancelled"); } }}
+        onClose={() => setCancelling(null)} />
     </>
   );
 }

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useStore } from "../store";
 
-/** إعدادات الحساب والملفات العائلية — the approved sheet. */
+/** إعدادات الحساب والملفات العائلية — the approved design: profile, family, two notification switches. */
 export default function Account() {
   const store = useStore();
   const nav = useNavigate();
@@ -36,7 +36,7 @@ export default function Account() {
       <div className="content">
         <div className="card">
           <div className="row" style={{ gap: 10 }}>
-            <span className="avatar" style={{ width: 46, height: 46, fontSize: 17 }}>{actor.displayNameAr.charAt(0)}</span>
+            <span className="avatar">{(actor.displayNameAr).charAt(0)}</span>
             <div style={{ flex: 1 }}>
               <b style={{ fontSize: 13.5 }}>{actor.displayNameAr}</b>
               <div className="tiny" style={{ marginTop: 2 }}>رقم الهاتف: {(actor as { phone?: string }).phone ?? "—"}</div>
@@ -45,13 +45,15 @@ export default function Account() {
           <div className="tiny" style={{ marginTop: 8 }}>لتعديل بياناتك الشخصية أو كلمة المرور تواصلي مع استقبال العيادة.</div>
         </div>
 
-        <div className="card">
-          <div className="card-head"><h2>أفراد العائلة التابعون (للحجز لهم)</h2></div>
+        <div className="card" style={{ padding: "6px 14px" }}>
+          <div className="b" style={{ fontSize: 13, padding: "8px 0" }}>أفراد العائلة التابعون (للحجز لهم)</div>
           {family.length === 0 ? <div className="empty-cell">لا يوجد أفراد عائلة مسجلون.</div> : null}
           {family.map((f) => (
-            <div className="svc-row" key={f.id}>
-              <span className="avatar" style={{ width: 32, height: 32, fontSize: 12 }}>{f.fullNameAr.charAt(0)}</span>
-              <div className="svc-main"><div className="svc-name">{f.fullNameAr}</div><div className="svc-meta">{f.relationAr} · {f.age} سنة</div></div>
+            <div className="between" key={f.id} style={{ padding: "8px 0", borderTop: "1px solid var(--line)" }}>
+              <div className="row" style={{ gap: 8 }}>
+                <span className="avatar" style={{ width: 34, height: 34, fontSize: 13 }}>{f.fullNameAr.charAt(0)}</span>
+                <div><div className="t b">{f.fullNameAr}</div><div className="tiny">{f.relationAr} · {f.age} سنة</div></div>
+              </div>
               <button className="btn sm ghost" onClick={() => store.removeFamilyMember(f.id)}>حذف</button>
             </div>
           ))}
@@ -70,22 +72,32 @@ export default function Account() {
               </div>
             </div>
           ) : (
-            <button className="btn sm dashed" style={{ width: "100%", marginTop: 8 }} onClick={() => setOpen(true)}>+ إضافة فرد عائلة جديد للحجز له</button>
+            <button className="btn sm dashed" style={{ width: "100%", margin: "8px 0" }} onClick={() => setOpen(true)}>+ إضافة فرد عائلة جديد للحجز له</button>
           )}
         </div>
 
-        <div className="card">
-          <div className="card-head"><h2>إعدادات الإشعارات</h2></div>
-          {[["wa", "تذكير بالمواعيد عبر الواتساب"], ["offers", "إشعارات العروض والباقات"], ["labs", "إشعار جاهزية نتائج التحاليل"]].map(([k, label]) => (
+        <div className="card" style={{ padding: "6px 14px" }}>
+          <div className="b" style={{ fontSize: 13, padding: "8px 0" }}>إعدادات الإشعارات</div>
+          {[["wa", "تذكير بالمواعيد عبر الواتساب"], ["offers", "إشعارات العروض والباقات"]].map(([k, label]) => (
             <label className="toggle-row" key={k}>
               <span className="tiny">{label}</span>
               <input type="checkbox" checked={prefs[k] ?? true} onChange={() => toggle(k)} />
             </label>
           ))}
-          <div className="tiny" style={{ marginTop: 6 }}>الإشعارات داخل التطبيق فقط؛ لا تُرسل رسائل واتساب تلقائياً من هذا الجهاز.</div>
         </div>
 
-        <Link className="btn sm" style={{ display: "block", textAlign: "center" }} to="/support">الدعم والمساعدة</Link>
+        {/* The four-tab bar has no room for these two screens, so they are reached from here. */}
+        <div className="card" style={{ padding: "6px 14px" }}>
+          <Link className="svc-row" to="/packages">
+            <div className="svc-main"><div className="svc-name">باقاتي النشطة</div><div className="svc-meta">جلساتك المتبقية في الباقات</div></div>
+            <span className="chev" aria-hidden>‹</span>
+          </Link>
+          <Link className="svc-row" style={{ borderTop: "1px solid var(--line)" }} to="/support">
+            <div className="svc-main"><div className="svc-name">الدعم والمساعدة</div><div className="svc-meta">أسئلة متكررة وموقع العيادة</div></div>
+            <span className="chev" aria-hidden>‹</span>
+          </Link>
+        </div>
+
         <button className="btn pink" style={{ width: "100%" }} onClick={() => { store.logout(); nav("/"); }}>تسجيل الخروج</button>
       </div>
     </>

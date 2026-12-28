@@ -1,7 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { useStore } from "../store";
 
-/** تفاصيل الخدمة — the approved sheet: price/duration chips, description, instructions, doctors. */
+/** تفاصيل الخدمة — the approved design: name, price/duration chips, description, instructions, doctors. */
 export default function ServiceDetails() {
   const store = useStore();
   const { id = "" } = useParams();
@@ -20,40 +20,42 @@ export default function ServiceDetails() {
 
   return (
     <>
-      <div className="topbar"><div><Link className="lnk tiny" to="/">‹ الرئيسية</Link><h1>{service.nameAr}</h1></div></div>
+      <div className="topbar"><div><Link className="lnk tiny" to="/doctors">‹ الأطباء</Link><h1>تفاصيل الخدمة</h1></div></div>
       <div className="content">
-        <div className="card">
-          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-            <span className="chip">السعر: <b>{service.priceEgp} ج.م</b></span>
-            <span className="chip">المدة: <b>{service.durationMinutes} دقيقة</b></span>
-          </div>
-          <div className="tiny" style={{ marginTop: 10 }}>القسم: {department?.nameAr}</div>
-          {desc ? <p style={{ marginTop: 10, fontSize: 12.5, lineHeight: 1.9 }}>{desc}</p> : null}
+        <div className="b" style={{ fontSize: 15, textAlign: "center" }}>{service.nameAr}</div>
+        <div style={{ textAlign: "center" }}>
+          <span className="chip on" style={{ display: "inline-block" }}>السعر: {service.priceEgp} ج.م</span>{" "}
+          <span className="chip" style={{ display: "inline-block" }}>المدة: {service.durationMinutes} دقيقة</span>
         </div>
+        <div className="tiny" style={{ textAlign: "center" }}>القسم: {department?.nameAr}</div>
+
+        {desc ? <div className="card"><div className="t">{desc}</div></div> : null}
 
         {steps.length ? (
           <div className="card">
             <div className="card-head"><h2>تعليمات هامة قبل الجلسة</h2></div>
-            <ul style={{ margin: 0, paddingInlineStart: 18, fontSize: 12.5, lineHeight: 2 }}>
-              {steps.map((s: string) => <li key={s}>{s}</li>)}
-            </ul>
+            <div className="check-list">
+              {steps.map((s: string) => (
+                <div className="check-row" key={s}><span className="check-mark" aria-hidden>✓</span><span>{s}</span></div>
+              ))}
+            </div>
           </div>
         ) : null}
 
         <div className="card">
           <div className="card-head"><h2>الأطباء المتاحون لهذه الخدمة</h2></div>
-          <div className="row" style={{ gap: 12, flexWrap: "wrap" }}>
+          <div className="row" style={{ gap: 14, flexWrap: "wrap" }}>
             {doctors.length === 0 ? <div className="empty-cell">لا يوجد طبيب مسجل لهذه الخدمة.</div> : null}
             {doctors.map((d) => (
-              <Link key={d.id} className="row" style={{ gap: 8, alignItems: "center" }} to={`/doctors/${d.id}`}>
-                <span className="avatar" style={{ width: 40, height: 40, fontSize: 15 }}>{(d.fullNameAr.replace("د. ", "")).charAt(0)}</span>
+              <Link key={d.id} className="row" style={{ gap: 6, alignItems: "center" }} to={`/doctors/${d.id}`}>
+                <span className="avatar" style={{ width: 34, height: 34, fontSize: 13 }}>{(d.fullNameAr.replace("د. ", "")).charAt(0)}</span>
                 <span className="tiny">{d.fullNameAr}</span>
               </Link>
             ))}
           </div>
         </div>
 
-        <Link className="btn gold" style={{ width: "100%" }} to={`/book?dept=${service.departmentId}`}>احجزي هذه الخدمة الآن</Link>
+        <Link className="btn gold" style={{ width: "100%" }} to={`/book?dept=${service.departmentId}&service=${service.id}`}>احجزي هذه الخدمة الآن</Link>
       </div>
     </>
   );

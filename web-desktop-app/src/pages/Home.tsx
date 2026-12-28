@@ -74,14 +74,14 @@ export default function Home() {
               const was = o.originalPriceEgp ?? o.priceEgp;
               const off = Math.round(((was - o.priceEgp) * 100) / was);
               return (
-                <div className="card" key={o.id}>
+                <Link className="card" key={o.id} to={`/offers/${o.id}`}>
                   <div className="between"><b style={{ fontSize: 13 }}>{o.titleAr}</b><span className="badge gold">خصم {off}%</span></div>
                   <div className="row" style={{ marginTop: 10 }}>
                     <b style={{ fontSize: 18, color: "var(--accent-deep)" }}>{o.priceEgp.toLocaleString("en-US")} ج.م</b>
                     <span className="tiny" style={{ textDecoration: "line-through" }}>{was.toLocaleString("en-US")} ج.م</span>
                   </div>
                   <div className="tiny" style={{ marginTop: 6 }}>{o.sessionsCount} جلسات</div>
-                </div>
+                </Link>
               );
             })}
           </div>

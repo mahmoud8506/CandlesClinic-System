@@ -2,7 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { useStore } from "../store";
 import { toArabicTime, WEEKDAYS_AR } from "../../../core/src";
 
-/** ملف الطبيب — the approved sheet: photo, stats, working days, services, reviews. */
+/** ملف الطبيب — the approved design: centred profile, stat strip, working days, services, reviews. */
 export default function DoctorProfile() {
   const store = useStore();
   const { id = "" } = useParams();
@@ -22,22 +22,22 @@ export default function DoctorProfile() {
 
   return (
     <>
-      <div className="topbar"><div><Link className="lnk tiny" to="/doctors">‹ كل الأطباء</Link><h1>{doctor.fullNameAr}</h1></div></div>
+      <div className="topbar"><div><Link className="lnk tiny" to="/doctors">‹ كل الأطباء</Link><h1>ملف الطبيب</h1></div></div>
       <div className="content">
-        <div className="card">
-          <div className="row" style={{ gap: 12 }}>
-            <span className="avatar" style={{ width: 56, height: 56, fontSize: 20 }}>{(doctor.fullNameAr.replace("د. ", "")).charAt(0)}</span>
-            <div>
-              <b style={{ fontSize: 14 }}>{doctor.fullNameAr}</b>
-              <div className="tiny" style={{ marginTop: 2 }}>{doctor.titleAr}</div>
-            </div>
-          </div>
-          <div className="row" style={{ gap: 0, marginTop: 12, justifyContent: "space-between", textAlign: "center" }}>
-            <div style={{ flex: 1 }}><div className="tiny">خبرة</div><b>{doctor.experienceYears} سنة</b></div>
-            <div style={{ flex: 1 }}><div className="tiny">التقييم</div><b className="gold-text">★ {(doctor.rating ?? 0).toFixed(1)}</b></div>
-            <div style={{ flex: 1 }}><div className="tiny">الفرع</div><b style={{ fontSize: 12 }}>{branch}</b></div>
-          </div>
-          <div className="tiny" style={{ marginTop: 10 }}>🗓 أيام العمل: {days || "حسب الجدول"} {schedule ? `· من ${toArabicTime(schedule.startTime)} إلى ${toArabicTime(schedule.endTime)}` : ""}</div>
+        <div style={{ textAlign: "center", padding: "4px 0 2px" }}>
+          <span className="avatar" style={{ width: 58, height: 58, fontSize: 20, margin: "0 auto 8px" }}>{(doctor.fullNameAr.replace("د. ", "")).charAt(0)}</span>
+          <b style={{ fontSize: 14 }}>{doctor.fullNameAr}</b>
+          <div className="tiny">{doctor.titleAr}</div>
+        </div>
+
+        <div className="stat-strip" style={{ marginTop: 0 }}>
+          <div className="stat-cell"><div className="tiny">خبرة</div><b>{doctor.experienceYears} سنة</b></div>
+          <div className="stat-cell"><div className="tiny">التقييم</div><b className="gold-text">★ {(doctor.rating ?? 0).toFixed(1)}</b></div>
+          <div className="stat-cell"><div className="tiny">الفرع</div><b style={{ fontSize: 12 }}>{branch.replace("فرع ", "")}</b></div>
+        </div>
+
+        <div className="chipbox tiny">
+          🗓 أيام العمل: {days || "حسب الجدول"}{schedule ? ` — من ${toArabicTime(schedule.startTime)} إلى ${toArabicTime(schedule.endTime)}` : ""}
         </div>
 
         <div className="card">
@@ -51,7 +51,6 @@ export default function DoctorProfile() {
                   <div className="svc-meta">{s.durationMinutes} دقيقة</div>
                 </div>
                 <b style={{ fontSize: 12.5 }}>{s.priceEgp} ج.م</b>
-                <span className="chev" aria-hidden>‹</span>
               </Link>
             ))}
           </div>
@@ -64,8 +63,7 @@ export default function DoctorProfile() {
             {reviews.map((r) => (
               <div className="svc-row" key={r.id}>
                 <div className="svc-main">
-                  <div className="svc-name">{r.patientNameAr} <span className="gold-text">★ {r.rating}</span></div>
-                  <div className="svc-meta">{r.commentAr}</div>
+                  <div className="svc-name">★ {r.rating} <span className="muted" style={{ fontWeight: 400 }}>«{r.commentAr}» — {r.patientNameAr}</span></div>
                 </div>
               </div>
             ))}

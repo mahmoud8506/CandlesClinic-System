@@ -16,9 +16,11 @@ export default function Book() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const departments = [...store.seed.departments].filter((d) => d.isActive).sort((a, b) => a.sortOrder - b.sortOrder);
-  const [deptId, setDeptId] = useState(params.get("dept") ?? departments[0]?.id ?? "");
+  const serviceParam = params.get("service");
+  const serviceParamDept = serviceParam ? store.seed.services.find((s) => s.id === serviceParam)?.departmentId : undefined;
+  const [deptId, setDeptId] = useState(params.get("dept") ?? serviceParamDept ?? departments[0]?.id ?? "");
   const services = store.seed.services.filter((s) => s.departmentId === deptId && s.isActive);
-  const [serviceId, setServiceId] = useState(services[0]?.id ?? "");
+  const [serviceId, setServiceId] = useState(serviceParam ?? services[0]?.id ?? "");
   const doctors = store.seed.doctors.filter((d) => d.departmentId === deptId && d.isActive);
   const [doctorId, setDoctorId] = useState(params.get("doctor") ?? doctors[0]?.id ?? "");
   const days = useMemo(() => nextDays(store.rules.demoDay, 7), [store.rules.demoDay]);
