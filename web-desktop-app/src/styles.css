@@ -152,30 +152,37 @@ tr:last-child td { border-bottom: 0; }
   padding: 11px 16px; border-radius: 13px; font-size: 12.5px; font-weight: 600; box-shadow: var(--shadow-lg); z-index: 40;
 }
 
-/* Department panel: a calm tinted block in the theme colour until the clinic
-   photographs are in. No patterns, no stripes, name in clean type. */
+/* Department panel: two-tone tint with the department initial in a soft disc.
+   Reads as a designed mark until the clinic photographs arrive. */
 .dept-card .band {
   position: relative;
-  min-height: 88px;
+  min-height: 96px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 16px;
   overflow: hidden;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #d9b26a) 22%, #fff) 0%, color-mix(in srgb, var(--accent, #d9b26a) 10%, #fff) 100%);
-  color: color-mix(in srgb, var(--accent-deep, #b08a3e) 88%, #4a3a1c);
-  font-weight: 700;
-  font-size: 15px;
-  letter-spacing: .2px;
-  text-align: center;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent, #d9b26a) 26%, #fff) 0%, color-mix(in srgb, var(--accent, #d9b26a) 9%, #fff) 100%);
 }
 .dept-card .band::after {
   content: "";
   position: absolute;
-  inset: auto -34px -58px auto;
-  width: 130px; height: 130px;
+  inset: auto -34px -62px auto;
+  width: 140px; height: 140px;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--accent-deep, #b08a3e) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-deep, #b08a3e) 18%, transparent);
+}
+.dept-card .band .glyph {
+  position: relative;
+  z-index: 1;
+  width: 58px; height: 58px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  font-size: 24px;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--accent-deep, #b08a3e) 82%, #4a3a1c);
+  background: rgba(255, 255, 255, .62);
+  border: 1px solid color-mix(in srgb, var(--accent-deep, #b08a3e) 24%, transparent);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .05);
 }
 
 /* Hero fallback artwork: layered ornament instead of a flat gradient. */
