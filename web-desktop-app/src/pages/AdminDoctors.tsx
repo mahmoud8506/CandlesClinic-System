@@ -18,6 +18,7 @@ export default function AdminDoctors() {
   const [servicesFor, setServicesFor] = useState<string | null>(null);
   const [delDoctor, setDelDoctor] = useState<{ id: string; name: string } | null>(null);
   const [addStaff, setAddStaff] = useState(false);
+  const [chooser, setChooser] = useState(false);
   const [editStaff, setEditStaff] = useState<string | null>(null);
   const [delStaff, setDelStaff] = useState<{ id: string; name: string } | null>(null);
   const [blocked, setBlocked] = useState<string | null>(null);
@@ -88,7 +89,6 @@ export default function AdminDoctors() {
             ))}
           </div>
         </div>
-        <p className="note">الطبيب اللي عليه حجوزات لا يُحذف — بيتوقف عن الاستقبال بدل الحذف. حساب مدير النظام بيتعطّل ولا يُحذف أبداً.</p>
       </div>
 
       {/* add doctor */}
@@ -273,8 +273,13 @@ export default function AdminDoctors() {
         footer={<button className="btn gold" onClick={() => setBlocked(null)}>تمام</button>}>
         <div className="confirm-body">{blocked}</div>
       </Modal>
-      <Fab label="إضافة طبيب" onClick={() => { setDform(emptyDoctor); setAddDoctor(true); }} stacked />
-      <Fab label="إضافة موظف" onClick={() => { setSform(emptyStaff); setAddStaff(true); }} />
+      <Fab label="إضافة" onClick={() => setChooser(true)} />
+      <Modal open={chooser} title="إضافة إيه؟" sub="طبيب جديد أو حساب موظف" onClose={() => setChooser(false)}>
+        <div className="grid g2">
+          <button className="btn" style={{ height: 64, fontSize: 13 }} onClick={() => { setChooser(false); setDform(emptyDoctor); setAddDoctor(true); }}>طبيب</button>
+          <button className="btn" style={{ height: 64, fontSize: 13 }} onClick={() => { setChooser(false); setSform(emptyStaff); setAddStaff(true); }}>موظف</button>
+        </div>
+      </Modal>
 
     </>
   );

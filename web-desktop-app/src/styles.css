@@ -48,13 +48,12 @@ h1, h2, h3, p { margin: 0; }
 .side-foot .v { font-size: 12px; font-weight: 700; margin-top: 3px; }
 
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.fab { position: fixed; inset-inline-start: 18px; bottom: 18px; width: 56px; height: 56px; border-radius: 50%;
-  display: grid; place-items: center; background: var(--accent); color: #fff; box-shadow: 0 12px 24px -8px rgba(126,43,58,.6);
-  z-index: 30; }
+.fab { position: fixed; inset-inline-start: 18px; bottom: 18px; height: 52px; padding: 0 20px;
+  display: inline-flex; align-items: center; gap: 8px; border-radius: 26px; background: var(--accent);
+  color: #fff; font-size: 13px; font-weight: 700; box-shadow: 0 12px 24px -8px rgba(126,43,58,.6); z-index: 30; }
 .fab:hover { background: var(--accent-deep); }
 .fab-stacked { bottom: 84px; }
-@media (max-width: 900px) { .fab { inset-inline-start: 14px; bottom: 14px; width: 52px; height: 52px; }
-  .fab-stacked { bottom: 76px; } }
+@media (max-width: 900px) { .fab { inset-inline-start: 14px; bottom: 14px; height: 48px; padding: 0 16px; font-size: 12.5px; } }
 .page-logo { display: flex; align-items: center; gap: 10px; padding: 12px 26px 0; }
 .page-logo img { width: 54px; height: 54px; object-fit: contain; }
 .page-logo span { font-size: 13px; font-weight: 800; letter-spacing: .3px; color: var(--accent); direction: ltr; }
@@ -65,7 +64,7 @@ h1, h2, h3, p { margin: 0; }
 .topbar h1 { font-size: 17px; }
 .topbar .sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 .grow { flex: 1; }
-.content { padding: 20px 26px 34px; display: flex; flex-direction: column; gap: 16px; }
+.content { padding: 20px 26px 34px; padding-bottom: 110px; display: flex; flex-direction: column; gap: 16px; }
 
 .card {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
@@ -73,6 +72,8 @@ h1, h2, h3, p { margin: 0; }
 }
 .card.flat { box-shadow: none; }
 .svc-list { display: flex; flex-direction: column; }
+a.svc-row { text-decoration: none; color: inherit; }
+.chev { color: var(--muted); font-size: 18px; }
 .svc-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 11px 2px;
   border-top: 1px solid var(--line); }
 .svc-row:first-child { border-top: none; }
@@ -418,8 +419,7 @@ html { scroll-behavior: smooth; }
   z-index: 30; }
 .fab:hover { background: var(--accent-deep); }
 .fab-stacked { bottom: 84px; }
-@media (max-width: 900px) { .fab { inset-inline-start: 14px; bottom: 14px; width: 52px; height: 52px; }
-  .fab-stacked { bottom: 76px; } }
+@media (max-width: 900px) { .fab { inset-inline-start: 14px; bottom: 14px; height: 48px; padding: 0 16px; font-size: 12.5px; } }
 .page-logo { display: flex; align-items: center; gap: 10px; padding: 12px 26px 0; }
 .page-logo img { width: 54px; height: 54px; object-fit: contain; }
 .page-logo span { font-size: 13px; font-weight: 800; letter-spacing: .3px; color: var(--accent); direction: ltr; }
@@ -447,4 +447,13 @@ html { scroll-behavior: smooth; }
   .modal { width: 100%; max-height: 92vh; }
   .modal.wide { width: 100%; }
   .modal-overlay { padding: 10px; }
+}
+
+/* Floating add action: one labelled pill, and the page always clears it. */
+.fab { width: auto; height: 52px; padding: 0 20px; border-radius: 26px; display: inline-flex;
+  align-items: center; gap: 8px; font-size: 13px; font-weight: 700; background: var(--accent); color: #fff; }
+.fab span { white-space: nowrap; }
+@media (max-width: 900px) {
+  .fab { height: 48px; padding: 0 16px; font-size: 12.5px; inset-inline-start: 14px; bottom: 14px; }
+  .content { padding-bottom: 96px !important; }
 }
