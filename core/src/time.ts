@@ -1,0 +1,39 @@
+/** Arabic 12-hour label for a 24h "HH:MM" string: "13:30" -> "01:30 م". */
+export function toArabicTime(hhmm: string): string {
+  const [h, m] = hhmm.split(":").map(Number);
+  const suffix = h < 12 ? "ص" : "م";
+  const hour12 = h % 12 === 0 ? 12 : h % 12;
+  return `${String(hour12).padStart(2, "0")}:${String(m).padStart(2, "0")} ${suffix}`;
+}
+
+export function toMinutes(hhmm: string): number {
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+}
+
+export function toHhmm(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+/** Weekday of a YYYY-MM-DD date, 0 = Sunday … 6 = Saturday. */
+export function weekdayOf(dateIso: string): number {
+  const [y, m, d] = dateIso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+
+export const WEEKDAYS_AR = [
+  "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت",
+];
+
+export const MONTHS_AR = [
+  "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+  "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
+];
+
+/** "2026-12-29" -> "الثلاثاء 29 ديسمبر 2026" */
+export function toArabicDate(dateIso: string): string {
+  const [y, m, d] = dateIso.split("-").map(Number);
+  return `${WEEKDAYS_AR[weekdayOf(dateIso)]} ${d} ${MONTHS_AR[m - 1]} ${y}`;
+}

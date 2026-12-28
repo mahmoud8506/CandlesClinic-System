@@ -1,0 +1,17 @@
+{
+  "name": "@candles/core",
+  "private": true,
+  "version": "0.1.0",
+  "type": "commonjs",
+  "description": "Shared core for Candles Appointment: models, seed, slot engine, pricing, permissions. Used by the web app and the Electron desktop build; the Android module consumes the same shared JSON and conformance fixtures.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/test/*.test.js"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "@types/node": "^22.10.2"
+  }
+}

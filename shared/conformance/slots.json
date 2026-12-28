@@ -1,0 +1,26 @@
+{
+  "cases": [
+    {
+      "name": "demo doctor full day",
+      "doctorId": "doc-omar",
+      "date": "2026-12-29",
+      "expectTotal": 14,
+      "expectFree": 5
+    },
+    {
+      "name": "break is never offered",
+      "doctorId": "doc-omar",
+      "date": "2026-12-29",
+      "mustNotContain": [
+        "16:00",
+        "16:30"
+      ]
+    },
+    {
+      "name": "non working day has no slots",
+      "doctorId": "doc-karim",
+      "date": "2026-12-30",
+      "expectTotal": 0
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+# dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# builds
+dist/
+build/
+release/
+out/
+*.tsbuildinfo
+
+# android
+android/.gradle/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+*.keystore
+
+# desktop
+web-desktop-app/release/
+
+# editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# local env (never commit credentials)
+.env
+.env.*
+!.env.example
