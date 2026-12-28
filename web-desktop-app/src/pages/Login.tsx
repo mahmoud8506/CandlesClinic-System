@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useStore } from "../store";
 import type { Role } from "../../../core/src";
 
@@ -12,6 +13,7 @@ export default function Login() {
   const store = useStore();
   return (
     <div className="center">
+      <Link className="lnk" to="/" style={{ position: "absolute", top: 18, insetInlineStart: 22, fontSize: 12 }}>‹ رجوع للموقع</Link>
       <div className="card login-card">
         <div className="login-brand">
           <div className="mark">✦</div>
