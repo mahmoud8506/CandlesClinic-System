@@ -63,7 +63,7 @@ interface Store {
   deleteService: (id: string) => { ok: boolean; reason?: string };
   addDoctor: (input: { fullNameAr: string; titleAr: string; departmentId: string; branchId: string; experienceYears: number }) => string;
   deleteDoctor: (id: string) => { ok: boolean; reason?: string };
-  addOffer: (input: { titleAr: string; priceEgp: number; originalPriceEgp: number; sessionsCount: number; validUntil: string }) => string;
+  addOffer: (input: { titleAr: string; priceEgp: number; originalPriceEgp: number; sessionsCount: number; validUntil: string; serviceId?: string; departmentId?: string }) => string;
   deleteOffer: (id: string) => { ok: boolean; reason?: string };
   updateOffer: (id: string, patch: Partial<Seed["offers"][number]>) => void;
   addPatient: (input: { fullNameAr: string; phone: string }) => string;
@@ -463,7 +463,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const buyPackage = useCallback<Store["buyPackage"]>((input) => {
     const offer = seed.offers.find((o) => o.id === input.offerId);
     if (!offer) return null;
-    const service = seed.doctorServices
+    // A package sells one named service; older offers without one keep the old pick.
+    const linked = offer.serviceId ? seed.services.find((s) => s.id === offer.serviceId && s.isActive) : undefined;
+    const service = linked ?? seed.doctorServices
       .filter((x) => x.doctorId === input.doctorId)
       .map((x) => seed.services.find((s) => s.id === x.serviceId))
       .find((s) => !!s && s.isActive) ?? seed.services.find((s) => s.isActive);
@@ -644,6 +646,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         id, titleAr: input.titleAr, descriptionAr: "", priceEgp: input.priceEgp,
         originalPriceEgp: input.originalPriceEgp, sessionsCount: input.sessionsCount,
         validUntil: input.validUntil, imageUrl: "", isActive: true,
+        serviceId: input.serviceId ?? null, departmentId: input.departmentId ?? null,
       } as Seed["offers"][number]],
     }));
     log({ action: "ADD", entity: "الباقة", entityName: input.titleAr });

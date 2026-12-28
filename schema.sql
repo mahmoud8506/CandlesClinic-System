@@ -1,3 +1,6 @@
+-- Schema v2 (adds offers.service_id and offers.department_id; additive only).
+PRAGMA user_version = 2;
+
 -- =====================================================================
 -- Candles Clinics — shared Turso / libSQL (SQLite) schema
 -- Used by both /android-app (Kotlin, Room mirrors these tables) and
@@ -162,6 +165,10 @@ CREATE TABLE IF NOT EXISTS offers (
   valid_until     TEXT NOT NULL DEFAULT '',
   image_url       TEXT NOT NULL DEFAULT '',
   is_active       INTEGER NOT NULL DEFAULT 1,
+  -- Schema v2: an offer may name the service it sells. Nullable on purpose, so older
+  -- rows keep working exactly as before; nothing is rewritten.
+  service_id      TEXT,
+  department_id   TEXT,
   created_at      TEXT NOT NULL,
   updated_at      TEXT NOT NULL
 );

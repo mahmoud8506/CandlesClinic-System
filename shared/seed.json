@@ -676,7 +676,9 @@
       "sessionsCount": 6,
       "validUntil": "2027-06-30",
       "imageUrl": "",
-      "isActive": true
+      "isActive": true,
+      "serviceId": "srv-laser",
+      "departmentId": "dep-derma"
     },
     {
       "id": "off-facial-4",
@@ -687,7 +689,9 @@
       "sessionsCount": 4,
       "validUntil": "2027-09-30",
       "imageUrl": "",
-      "isActive": true
+      "isActive": true,
+      "serviceId": "srv-facial",
+      "departmentId": "dep-derma"
     },
     {
       "id": "off-nutrition-3",
@@ -698,7 +702,9 @@
       "sessionsCount": 6,
       "validUntil": "2027-03-31",
       "imageUrl": "",
-      "isActive": true
+      "isActive": true,
+      "serviceId": "srv-nutrition-first",
+      "departmentId": "dep-nutrition"
     }
   ],
   "purchasedPackages": [

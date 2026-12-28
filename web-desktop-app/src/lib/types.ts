@@ -127,6 +127,9 @@ export interface Appointment {
 export interface Offer {
   id: string;
   titleAr: string;
+  /** The service the package sells. Null on older offers, which keep their old behaviour. */
+  serviceId?: string | null;
+  departmentId?: string | null;
   descriptionAr: string;
   priceEgp: number;
   originalPriceEgp: number;

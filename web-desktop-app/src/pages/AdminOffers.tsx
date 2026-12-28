@@ -11,7 +11,7 @@ export default function AdminOffers() {
   const [editing, setEditing] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<{ id: string; name: string } | null>(null);
   const [blocked, setBlocked] = useState<string | null>(null);
-  const empty = { titleAr: "", priceEgp: "", originalPriceEgp: "", sessionsCount: "6", validUntil: "2027-12-31" };
+  const empty = { titleAr: "", priceEgp: "", originalPriceEgp: "", sessionsCount: "6", validUntil: "2027-12-31", serviceId: "" };
   const [form, setForm] = useState(empty);
 
   const editingOffer = offers.find((o) => o.id === editing) ?? null;
@@ -58,15 +58,25 @@ export default function AdminOffers() {
 
       <Modal open={adding} title="إضافة باقة" sub="السعر قبل وبعد الخصم وعدد الجلسات" onClose={() => setAdding(false)}
         footer={<><button className="btn" onClick={() => setAdding(false)}>إلغاء</button>
-          <button className="btn gold" disabled={!form.titleAr.trim() || !form.priceEgp} onClick={() => {
+          <button className="btn gold" disabled={!form.titleAr.trim() || !form.priceEgp || !form.serviceId} onClick={() => {
+            const svc = store.seed.services.find((x) => x.id === form.serviceId);
             store.addOffer({
               titleAr: form.titleAr.trim(), priceEgp: Number(form.priceEgp),
               originalPriceEgp: Number(form.originalPriceEgp) || Number(form.priceEgp),
               sessionsCount: Number(form.sessionsCount) || 1, validUntil: form.validUntil,
+              serviceId: form.serviceId, departmentId: svc?.departmentId,
             });
             setAdding(false);
           }}>حفظ الباقة</button></>}>
         <Field label="اسم الباقة"><input value={form.titleAr} onChange={(e) => setForm({ ...form, titleAr: e.target.value })} placeholder="باقة 6 جلسات ليزر" /></Field>
+        <Field label="الخدمة التي تبيعها الباقة" hint="الجلسة الأولى والأطباء يتبعون الخدمة دي">
+          <select value={form.serviceId} onChange={(e) => setForm({ ...form, serviceId: e.target.value })}>
+            <option value="">اختاري الخدمة</option>
+            {store.seed.services.filter((x) => x.isActive).map((x) => (
+              <option key={x.id} value={x.id}>{x.nameAr} · {x.priceEgp} ج.م</option>
+            ))}
+          </select>
+        </Field>
         <div className="form-grid">
           <Field label="السعر بعد الخصم"><input type="number" value={form.priceEgp} onChange={(e) => setForm({ ...form, priceEgp: e.target.value })} /></Field>
           <Field label="السعر قبل الخصم"><input type="number" value={form.originalPriceEgp} onChange={(e) => setForm({ ...form, originalPriceEgp: e.target.value })} /></Field>
@@ -80,6 +90,17 @@ export default function AdminOffers() {
         {editingOffer ? (
           <>
             <Field label="اسم الباقة"><input value={editingOffer.titleAr} onChange={(e) => store.updateOffer(editingOffer.id, { titleAr: e.target.value })} /></Field>
+            <Field label="الخدمة التي تبيعها الباقة">
+              <select value={editingOffer.serviceId ?? ""} onChange={(e) => {
+                const svc = store.seed.services.find((x) => x.id === e.target.value);
+                store.updateOffer(editingOffer.id, { serviceId: e.target.value || null, departmentId: svc?.departmentId ?? null });
+              }}>
+                <option value="">بدون خدمة (زي القديم)</option>
+                {store.seed.services.filter((x) => x.isActive).map((x) => (
+                  <option key={x.id} value={x.id}>{x.nameAr} · {x.priceEgp} ج.م</option>
+                ))}
+              </select>
+            </Field>
             <div className="form-grid">
               <Field label="السعر بعد الخصم"><input type="number" value={editingOffer.priceEgp} onChange={(e) => store.updateOffer(editingOffer.id, { priceEgp: Number(e.target.value) })} /></Field>
               <Field label="السعر قبل الخصم"><input type="number" value={editingOffer.originalPriceEgp ?? editingOffer.priceEgp} onChange={(e) => store.updateOffer(editingOffer.id, { originalPriceEgp: Number(e.target.value) })} /></Field>

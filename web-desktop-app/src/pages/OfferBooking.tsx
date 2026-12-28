@@ -9,7 +9,11 @@ export default function OfferBooking() {
   const nav = useNavigate();
   const { id = "" } = useParams();
   const offer = store.seed.offers.find((o) => o.id === id);
-  const doctors = store.seed.doctors.filter((d) => d.isActive);
+  // The package names its service, so only the doctors who give it are offered —
+  // the same rule as the single-appointment flow. Older offers with no service keep all.
+  const linkedService = offer?.serviceId ?? null;
+  const offering = linkedService ? store.seed.doctorServices.filter((x) => x.serviceId === linkedService).map((x) => x.doctorId) : [];
+  const doctors = store.seed.doctors.filter((d) => d.isActive && (!offering.length || offering.includes(d.id)));
   const [doctorId, setDoctorId] = useState(doctors[0]?.id ?? "");
   const [date, setDate] = useState("");
   const [slot, setSlot] = useState("");
@@ -22,6 +26,14 @@ export default function OfferBooking() {
   const workingDays = workingDaySet(store.doctorSchedule(doctorId)?.workingDays as unknown as string);
   const days = nextWorkingDays(workingDays, store.rules.demoDay, 6);
   const activeDate = date && days.includes(date) ? date : (days[0] ?? store.rules.demoDay);
+  // A package opened after another one must not keep the previous doctor or day.
+  useEffect(() => {
+    if (doctors.length && !doctors.some((d) => d.id === doctorId)) {
+      setDoctorId(doctors[0].id);
+      setDate("");
+      setSlot("");
+    }
+  }, [doctors, doctorId]);
   const slots = store.slotsFor(doctorId, activeDate).filter((s) => s.available);
   const actor = store.actor;
 

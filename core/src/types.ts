@@ -90,6 +90,9 @@ export interface Appointment {
 export interface Offer {
   id: string;
   titleAr: string;
+  /** Schema v2: the service this package sells. Null on older offers, which keep their old behaviour. */
+  serviceId?: string | null;
+  departmentId?: string | null;
   descriptionAr?: string;
   priceEgp: number;
   originalPriceEgp?: number;

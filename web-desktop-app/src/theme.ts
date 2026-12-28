@@ -13,7 +13,7 @@ export interface ThemeTokens {
 }
 
 export const THEME_TOKENS: Record<string, ThemeTokens> = {
-  base:            { bg: "#FAF7F2", surface: "#FFFFFF", surface2: "#FBF4E7", ink: "#2C2C2C", muted: "#8A8175", line: "#EDE4D6", accent: "#C5A059", accentDeep: "#A8853F", tileBg: "#FBE9EA", tileInk: "#8C3B45" },
+  base:            { bg: "#FDF9FA", surface: "#FFFFFF", surface2: "#F7ECEF", ink: "#26111A", muted: "#6C515C", line: "#E9D6DC", accent: "#6B2145", accentDeep: "#4E1730", tileBg: "#FCE8F0", tileInk: "#6B2145" },
   "pink-gold":     { bg: "#FBF1F4", surface: "#FFFFFF", surface2: "#FBE9EF", ink: "#2B2028", muted: "#8B7079", line: "#F0DDE4", accent: "#B02A5B", accentDeep: "#8E2149" },
   mint:            { bg: "#F1F8F4", surface: "#FFFFFF", surface2: "#E7F4EE", ink: "#22302B", muted: "#6F857D", line: "#DCEBE3", accent: "#4E9C86", accentDeep: "#3C7A69" },
   mauve:           { bg: "#F7F2F9", surface: "#FFFFFF", surface2: "#EFE7F3", ink: "#2A2331", muted: "#7E7189", line: "#E6DCEC", accent: "#7C5C93", accentDeep: "#63476F" },
