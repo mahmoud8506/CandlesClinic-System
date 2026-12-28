@@ -30,6 +30,9 @@ interface Store {
   can: (capability: string) => boolean;
   appointmentsFor: (opts?: { date?: string; doctorId?: string; branchId?: string }) => Appointment[];
   book: (input: { serviceId: string; doctorId: string; date: string; slotTime: string; patientNameAr: string; patientPhone: string; password?: string }) => Appointment | null;
+  buyPackage: (input: { offerId: string; doctorId: string; date: string; slotTime: string; patientNameAr: string; patientPhone: string }) => { id: string } | null;
+  addFamilyMember: (input: { patientId: string; fullNameAr: string; relationAr: string; age: number }) => void;
+  removeFamilyMember: (id: string) => void;
   setStatus: (id: string, status: AppointmentStatus) => void;
   toggleDepartment: (id: string) => void;
   moveDepartment: (id: string, dir: -1 | 1) => void;
@@ -455,6 +458,42 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setSeed((prev) => ({ ...prev, appointments: [...prev.appointments, appointment] }));
     return appointment;
   }, [actor, seed]);
+
+  /** Booking a package buys it (a record under «باقاتي») and books its first session. */
+  const buyPackage = useCallback<Store["buyPackage"]>((input) => {
+    const offer = seed.offers.find((o) => o.id === input.offerId);
+    if (!offer) return null;
+    const service = seed.doctorServices
+      .filter((x) => x.doctorId === input.doctorId)
+      .map((x) => seed.services.find((s) => s.id === x.serviceId))
+      .find((s) => !!s && s.isActive) ?? seed.services.find((s) => s.isActive);
+    if (!service) return null;
+    const appointment = book({ ...input, serviceId: service.id });
+    if (!appointment) return null;
+    const pkg = {
+      id: `pkg-${Date.now().toString(36)}`,
+      patientId: appointment.patientId ?? "",
+      offerId: offer.id,
+      sessionsTotal: offer.sessionsCount,
+      sessionsUsed: 1,
+      purchasedAt: new Date().toISOString().slice(0, 10),
+      expiresAt: offer.validUntil,
+      status: "ACTIVE",
+    };
+    setSeed((prev) => ({ ...prev, purchasedPackages: [...prev.purchasedPackages, pkg as unknown as (typeof prev.purchasedPackages)[number]] }));
+    return pkg;
+  }, [book, seed]);
+
+  const addFamilyMember = useCallback<Store["addFamilyMember"]>((input) => {
+    setSeed((prev) => ({
+      ...prev,
+      familyMembers: [...((prev.familyMembers ?? []) as unknown[]), { id: `fam-${Date.now().toString(36)}`, ...input }],
+    }));
+  }, []);
+
+  const removeFamilyMember = useCallback((id: string) => {
+    setSeed((prev) => ({ ...prev, familyMembers: ((prev.familyMembers ?? []) as { id: string }[]).filter((f) => f.id !== id) }));
+  }, []);
 
   const setStatus = useCallback((id: string, status: AppointmentStatus) => {
     setSeed((prev) => ({
@@ -904,6 +943,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     can: canDo,
     appointmentsFor,
     book,
+    buyPackage,
+    addFamilyMember, removeFamilyMember,
     setStatus,
     toggleDepartment,
     moveDepartment,
@@ -930,7 +971,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       writeSeed(fresh);
       notify("تم استرجاع بيانات العرض");
     },
-  }), [effectiveRules, settings, updateSettings, addBranch, updateBranch, deleteBranch, seed, actor, theme, signIn, signInAsPatient, setStaffPassword, setPatientPassword, logout, setTheme, canDo, appointmentsFor, book, setStatus,
+  }), [effectiveRules, settings, updateSettings, addBranch, updateBranch, deleteBranch, seed, actor, theme, signIn, signInAsPatient, setStaffPassword, setPatientPassword, logout, setTheme, canDo, appointmentsFor, book, buyPackage, addFamilyMember, removeFamilyMember, setStatus,
        toggleDepartment, moveDepartment, renameDepartment, moveService, slotsFor, toast, notify,
        addDepartment, deleteDepartment, addService, updateService, deleteService, updateAppointment, bookByStaff, addDoctor,
        deleteDoctor, addOffer, deleteOffer, updateOffer, addPatient, deletePatient, deleteAppointment,

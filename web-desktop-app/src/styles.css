@@ -484,3 +484,33 @@ html { scroll-behavior: smooth; }
   .tab-ico .nav-ico { background: transparent; width: 20px; height: 20px; }
   .tab-ico .nav-ico svg { width: 18px; height: 18px; }
 }
+
+/* ── Patient sheets (gold on cream): cards, chips, progress, sheets' own bits ── */
+.avatar { width: 44px; height: 44px; border-radius: 50%; background: #F6EEDF; color: #A8853F;
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; flex: none; }
+.gold-text { color: #A8853F; }
+.pick-row { display: flex; align-items: center; gap: 10px; width: 100%; background: #FFFDF9;
+  border: 1px solid var(--line); border-radius: 14px; padding: 9px 11px; margin-top: 8px; font: inherit; cursor: pointer; }
+.pick-row.on { border-color: #C9A227; background: #FBF3E2; }
+.radio { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #D9CDB8; flex: none; }
+.radio.on { border: 5px solid #C9A227; }
+.day-chip { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 58px;
+  background: #FFFDF9; border: 1px solid var(--line); border-radius: 14px; padding: 7px 6px; font: inherit; cursor: pointer; }
+.day-chip.on { background: #C9A227; border-color: #C9A227; color: #fff; }
+.day-chip.on .tiny { color: rgba(255,255,255,.85); }
+.progress { height: 7px; border-radius: 99px; background: #EFE6D6; overflow: hidden; margin-top: 6px; }
+.progress > span { display: block; height: 100%; background: linear-gradient(90deg,#C9A227,#E0C57A); border-radius: 99px; }
+.offer-hero { height: 108px; background: linear-gradient(135deg,#EFE4CE,#D9C7A4); position: relative; }
+.offer-badge { position: absolute; inset-inline-end: 10px; bottom: 10px; background: #FFFDF9; color: #7A5B1E;
+  font-size: 11px; padding: 4px 9px; border-radius: 99px; border: 1px solid #E3D2AE; }
+.map-box { height: 110px; border-radius: 14px; background: repeating-linear-gradient(45deg,#F3EEE3,#F3EEE3 8px,#EDE6D7 8px,#EDE6D7 16px);
+  display: flex; align-items: center; justify-content: center; margin-top: 10px; }
+.faq-q { display: flex; width: 100%; justify-content: space-between; gap: 10px; background: none; border: 0;
+  padding: 8px 0; font: inherit; font-size: 12.5px; font-weight: 600; color: inherit; cursor: pointer; text-align: start; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0;
+  border-top: 1px solid var(--line); }
+.toggle-row:first-of-type { border-top: none; }
+.toggle-row input { width: 34px; height: 20px; accent-color: #C9A227; }
+.btn.dashed { background: transparent; border: 1.5px dashed #DCC79B; color: #8A6A2A; }
+.btn.pink { background: #FBEAEA; color: #B3453C; border: 1px solid #EBC7C3; }
+.btn.green { background: #25D366; color: #fff; border: none; }

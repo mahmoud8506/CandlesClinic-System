@@ -21,12 +21,23 @@ import AdminReports from "./pages/AdminReports";
 import AdminSettings from "./pages/AdminSettings";
 import AdminPatients from "./pages/AdminPatients";
 import Landing from "./pages/Landing";
+import Doctors from "./pages/Doctors";
+import DoctorProfilePage from "./pages/DoctorProfile";
+import ServiceDetails from "./pages/ServiceDetails";
+import OfferDetails from "./pages/OfferDetails";
+import OfferBooking from "./pages/OfferBooking";
+import MyPackages from "./pages/MyPackages";
+import Account from "./pages/Account";
+import Support from "./pages/Support";
 
 const NAV: Record<Role, { to: string; label: string; icon: string }[]> = {
   PATIENT: [
     { to: "/", label: "الرئيسية", icon: "home" },
-    { to: "/book", label: "حجز موعد", icon: "calendar" },
     { to: "/appointments", label: "مواعيدي", icon: "check" },
+    { to: "/packages", label: "باقاتي", icon: "gift" },
+    { to: "/account", label: "الملف الطبي", icon: "user" },
+    { to: "/doctors", label: "الأطباء", icon: "stethoscope" },
+    { to: "/support", label: "الدعم والمساعدة", icon: "list" },
   ],
   DOCTOR: [{ to: "/doctor", label: "بوابة اليوم", icon: "stethoscope" }],
   SECRETARY: [{ to: "/queue", label: "طابور اليوم", icon: "list" }],
@@ -117,6 +128,14 @@ export function App() {
           <Route path="/book" element={<Book />} />
           <Route path="/ticket/:code" element={<Ticket />} />
           <Route path="/appointments" element={<MyAppointments />} />
+          <Route path="/doctors" element={<Doctors />} />
+          <Route path="/doctors/:id" element={<DoctorProfilePage />} />
+          <Route path="/service/:id" element={<ServiceDetails />} />
+          <Route path="/offers/:id" element={<OfferDetails />} />
+          <Route path="/offers/:id/book" element={<OfferBooking />} />
+          <Route path="/packages" element={<MyPackages />} />
+          <Route path="/account" element={<Account />} />
+          <Route path="/support" element={<Support />} />
           <Route path="/doctor" element={allow(["DOCTOR", "ADMIN"], <DoctorPortal />)} />
           <Route path="/queue" element={allow(["SECRETARY", "ADMIN"], <Queue />)} />
           <Route path="/admin" element={adminOnly(<AdminDashboard />)} />
