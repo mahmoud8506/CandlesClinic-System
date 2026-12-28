@@ -37,6 +37,7 @@
     "files": [
       "dist/**/*",
       "electron/**/*",
+      "assets/**/*",
       "package.json"
     ],
     "win": {
@@ -49,7 +50,7 @@
         }
       ],
       "artifactName": "CandlesClinic-Desktop-Setup.exe",
-      "icon": "build/icon.ico",
+      "icon": "assets/icon.ico",
       "signAndEditExecutable": false
     },
     "nsis": {
@@ -58,8 +59,8 @@
       "allowToChangeInstallationDirectory": true,
       "shortcutName": "Candles Appointment",
       "artifactName": "CandlesClinic-Desktop-Setup.exe",
-      "installerIcon": "build/icon.ico",
-      "uninstallerIcon": "build/icon.ico"
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico"
     }
   },
   "desktopDevDependencies": {

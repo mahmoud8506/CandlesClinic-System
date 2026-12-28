@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useStore } from "../store";
-import { toArabicDate, toArabicTime } from "../../../core/src";
+import { toArabicDate, toArabicTime, todayIso } from "../../../core/src";
 
 export default function Home() {
   const store = useStore();
@@ -14,7 +14,7 @@ export default function Home() {
       <div className="topbar">
         <div>
           <h1>أهلاً بك في {store.rules.clinic.nameAr}</h1>
-          <div className="sub">{toArabicDate(store.rules.demoDay)} · فرع المنصورة والقاهرة الجديدة</div>
+          <div className="sub">{toArabicDate(todayIso())} · فرع المنصورة والقاهرة الجديدة</div>
         </div>
         <div className="grow" />
         <Link className="btn gold" to="/book">احجزي موعدك الآن</Link>

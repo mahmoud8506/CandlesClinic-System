@@ -28,7 +28,7 @@ function createWindow() {
     minHeight: 700,
     backgroundColor: "#FAF7F2",
     title: "Candles Appointment",
-    icon: path.join(__dirname, "..", "build", "icon.png"),
+    icon: path.join(__dirname, "..", "assets", "icon.png"),
     show: false,
     autoHideMenuBar: true,
     webPreferences: {

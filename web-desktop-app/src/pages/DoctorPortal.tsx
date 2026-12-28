@@ -1,5 +1,5 @@
 import { useStore } from "../store";
-import { toArabicDate, toArabicTime, WEEKDAYS_AR } from "../../../core/src";
+import { toArabicDate, toArabicTime, todayIso, WEEKDAYS_AR } from "../../../core/src";
 
 export default function DoctorPortal() {
   const store = useStore();
@@ -18,7 +18,7 @@ export default function DoctorPortal() {
       <div className="topbar">
         <div>
           <h1>بوابة الطبيب — {me?.fullNameAr}</h1>
-          <div className="sub">{me?.titleAr} · {toArabicDate(store.rules.demoDay)} · مواعيدك فقط، بدون أي بيانات مالية</div>
+          <div className="sub">{me?.titleAr} · {toArabicDate(todayIso())} · بيانات {toArabicDate(store.rules.demoDay)} · مواعيدك فقط، بدون أي بيانات مالية</div>
         </div>
         <div className="grow" />
         <span className="badge gold">مواعيدي فقط</span>

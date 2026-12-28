@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useStore } from "../store";
-import { toArabicDate } from "../../../core/src";
+import { toArabicDate, todayIso } from "../../../core/src";
 
 export default function AdminDashboard() {
   const store = useStore();
@@ -20,12 +20,12 @@ export default function AdminDashboard() {
   return (
     <>
       <div className="topbar">
-        <div><h1>لوحة الإدارة المتكاملة</h1><div className="sub">{toArabicDate(store.rules.demoDay)} · كل الفروع</div></div>
+        <div><h1>لوحة الإدارة المتكاملة</h1><div className="sub">{toArabicDate(todayIso())} · بيانات {toArabicDate(store.rules.demoDay)} · كل الفروع</div></div>
         <div className="grow" /><span className="badge gold">مدير النظام</span>
       </div>
       <div className="content">
         <div className="grid g4">
-          <div className="kpi"><div className="t">حجوزات اليوم</div><div className="v">{today.length}</div></div>
+          <div className="kpi"><div className="t">حجوزات يوم البيانات</div><div className="v">{today.length}</div></div>
           <div className="kpi"><div className="t">إيراد الزيارات المكتملة</div><div className="v">{revenue.toLocaleString("en-US")} <small>ج.م</small></div></div>
           <div className="kpi"><div className="t">الأقسام المفعّلة</div><div className="v">{activeDepartments} <small>من {departments.length}</small></div></div>
           <div className="kpi"><div className="t">الأطباء</div><div className="v">{store.seed.doctors.length}</div></div>

@@ -1,5 +1,5 @@
 import { useStore } from "../store";
-import { toArabicDate, toArabicTime } from "../../../core/src";
+import { toArabicDate, toArabicTime, todayIso } from "../../../core/src";
 
 export default function Queue() {
   const store = useStore();
@@ -14,7 +14,7 @@ export default function Queue() {
   return (
     <>
       <div className="topbar">
-        <div><h1>طابور اليوم</h1><div className="sub">{toArabicDate(store.rules.demoDay)} · فرع المنصورة · {day.length} موعداً</div></div>
+        <div><h1>طابور اليوم</h1><div className="sub">{toArabicDate(todayIso())} · بيانات {toArabicDate(store.rules.demoDay)} · فرع المنصورة · {day.length} موعداً</div></div>
       </div>
       <div className="content">
         <div className="grid g3">

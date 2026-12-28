@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useStore } from "../store";
-import { toArabicDate, toArabicTime } from "../../../core/src";
+import { toArabicDate, toArabicTime, todayIso } from "../../../core/src";
 
 export default function AdminAppointments() {
   const store = useStore();
@@ -19,7 +19,7 @@ export default function AdminAppointments() {
     <>
       <div className="topbar">
         <div><h1>المواعيد</h1>
-          <div className="sub">{todayCount} موعداً في {toArabicDate(store.rules.demoDay)} · {all.length} في النظام كله</div></div>
+          <div className="sub">{toArabicDate(todayIso())} · {todayCount} موعداً في بيانات {toArabicDate(store.rules.demoDay)} · {all.length} في النظام كله</div></div>
         <div className="grow" /><span className="badge gold">مدير النظام</span>
       </div>
       <div className="content">
