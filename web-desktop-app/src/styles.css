@@ -317,7 +317,7 @@ html { scroll-behavior: smooth; }
 .login-form { display: grid; gap: 12px; margin-top: 6px; }
 .pwd { position: relative; display: flex; align-items: center; }
 .pwd input { padding-inline-end: 44px; }
-.pwd-toggle { position: absolute; inset-inline-end: 6px; display: inline-flex; align-items: center;
+.pwd-toggle { position: absolute; inset-inline-start: 6px; display: inline-flex; align-items: center;
   justify-content: center; width: 32px; height: 32px; border: none; border-radius: 8px; background: #F6F1E7;
   color: #8A8175; cursor: pointer; }
 .login-submit { width: 100%; margin-top: 4px; padding: 12px; font-size: 14px; }
