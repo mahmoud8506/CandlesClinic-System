@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useStore } from "../store";
-import { Field, Modal } from "../components/Modal";
+import { Confirm, Field, Modal } from "../components/Modal";
+import { BranchDialog } from "../components/AdminDialogs";
 
 const CAPABILITY_AR: Record<string, string> = {
   "appointments.viewAll": "كل المواعيد",
@@ -28,6 +29,17 @@ export default function AdminSettings() {
   const [cleanOpen, setCleanOpen] = useState(false);
   const [typed, setTyped] = useState("");
   const [backedUp, setBackedUp] = useState(false);
+  const [clinic, setClinic] = useState(store.settings);
+  const [fees, setFees] = useState({ newVisit: store.settings.consultNew, followUp: store.settings.consultFollowUp, online: store.settings.consultOnline });
+  const [branchOpen, setBranchOpen] = useState(false);
+  const [editingBranch, setEditingBranch] = useState<(typeof store.seed.branches)[number] | null>(null);
+  const [deletingBranch, setDeletingBranch] = useState<(typeof store.seed.branches)[number] | null>(null);
+  const [blocked, setBlocked] = useState<string | null>(null);
+
+  useEffect(() => {
+    setClinic(store.settings);
+    setFees({ newVisit: store.settings.consultNew, followUp: store.settings.consultFollowUp, online: store.settings.consultOnline });
+  }, [store.settings]);
 
   const downloadBackup = () => {
     const data = store.exportBackup();
@@ -52,46 +64,61 @@ export default function AdminSettings() {
       <div className="content">
         <div className="grid g2">
           <div className="card">
-            <b style={{ fontSize: 13 }}>بيانات العيادة</b>
-            <table style={{ marginTop: 8 }}>
-              <tbody>
-                <tr><td className="tiny">الاسم بالعربي</td><td><b>{store.rules.clinic.nameAr}</b></td></tr>
-                <tr><td className="tiny">الاسم بالإنجليزي</td><td>{store.rules.clinic.nameEn}</td></tr>
-                <tr><td className="tiny">اسم التطبيق</td><td>{store.rules.clinic.productName}</td></tr>
-                <tr><td className="tiny">المنطقة الزمنية</td><td className="mono">{store.rules.timezone}</td></tr>
-                <tr><td className="tiny">العملة</td><td className="mono">{store.rules.currency}</td></tr>
-              </tbody>
-            </table>
+            <div className="card-head"><h2>بيانات العيادة</h2><div className="grow" />
+              <button className="btn sm gold" onClick={() => store.updateSettings({
+                nameAr: clinic.nameAr, nameEn: clinic.nameEn, productName: clinic.productName,
+                timezone: clinic.timezone, currency: clinic.currency,
+              })}>حفظ</button>
+            </div>
+            <Field label="الاسم بالعربي"><input value={clinic.nameAr} onChange={(e) => setClinic({ ...clinic, nameAr: e.target.value })} /></Field>
+            <Field label="الاسم بالإنجليزي"><input dir="ltr" value={clinic.nameEn} onChange={(e) => setClinic({ ...clinic, nameEn: e.target.value })} /></Field>
+            <Field label="اسم التطبيق"><input value={clinic.productName} onChange={(e) => setClinic({ ...clinic, productName: e.target.value })} /></Field>
+            <div className="form-grid">
+              <Field label="المنطقة الزمنية"><input dir="ltr" value={clinic.timezone} onChange={(e) => setClinic({ ...clinic, timezone: e.target.value })} placeholder="Africa/Cairo" /></Field>
+              <Field label="العملة"><input dir="ltr" value={clinic.currency} onChange={(e) => setClinic({ ...clinic, currency: e.target.value })} placeholder="EGP" /></Field>
+            </div>
           </div>
+
           <div className="card">
-            <b style={{ fontSize: 13 }}>أسعار الكشف</b>
-            <table style={{ marginTop: 8 }}>
-              <tbody>
-                <tr><td className="tiny">زيارة أولى</td><td className="mono">{store.rules.consultFees.newVisit} ج.م</td></tr>
-                <tr><td className="tiny">إعادة كشف</td><td className="mono">{store.rules.consultFees.followUp} ج.م</td></tr>
-                <tr><td className="tiny">استشارة أونلاين</td><td className="mono">{store.rules.consultFees.online} ج.م</td></tr>
-              </tbody>
-            </table>
-            <Link className="btn sm" style={{ marginTop: 12 }} to="/admin/themes">إعدادات الثيمات — {store.rules.themes.length} ثيم</Link>
+            <div className="card-head"><h2>أسعار الكشف</h2><div className="grow" />
+              <button className="btn sm gold" onClick={() => store.updateSettings({
+                consultNew: Number(fees.newVisit), consultFollowUp: Number(fees.followUp), consultOnline: Number(fees.online),
+              })}>حفظ</button>
+            </div>
+            <div className="form-grid">
+              <Field label="زيارة أولى (ج.م)"><input type="number" min={0} value={fees.newVisit} onChange={(e) => setFees({ ...fees, newVisit: Number(e.target.value) })} /></Field>
+              <Field label="إعادة كشف (ج.م)"><input type="number" min={0} value={fees.followUp} onChange={(e) => setFees({ ...fees, followUp: Number(e.target.value) })} /></Field>
+            </div>
+            <Field label="استشارة أونلاين (ج.م)"><input type="number" min={0} value={fees.online} onChange={(e) => setFees({ ...fees, online: Number(e.target.value) })} /></Field>
+            <Link className="btn sm" style={{ marginTop: 8 }} to="/admin/themes">إعدادات الثيمات — {store.rules.themes.length} ثيم</Link>
           </div>
         </div>
 
         <div className="card">
-          <b style={{ fontSize: 13 }}>الفروع</b>
-          <table style={{ marginTop: 8 }}>
-            <thead><tr><th>الفرع</th><th>العنوان</th><th>الهاتف</th><th>مواعيد العمل</th><th>الحالة</th></tr></thead>
-            <tbody>
-              {store.seed.branches.map((b) => (
-                <tr key={b.id}>
-                  <td><b>{b.nameAr}</b></td>
-                  <td className="tiny">{b.addressAr}</td>
-                  <td className="mono">{b.phone}</td>
-                  <td className="tiny">{b.workingHoursAr}</td>
-                  <td><span className={`badge ${b.isActive ? "green" : "grey"}`}>{b.isActive ? "مفعّل" : "متوقف"}</span></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="card-head"><h2>الفروع</h2><div className="grow" />
+            <button className="btn sm gold" onClick={() => { setEditingBranch(null); setBranchOpen(true); }}>+ إضافة فرع</button>
+          </div>
+          <div className="svc-list">
+            {store.seed.branches.length === 0 ? (
+              <div className="empty-cell">مفيش فروع — ابدأ بـ«+ إضافة فرع» فوق.</div>
+            ) : null}
+            {store.seed.branches.map((b) => (
+              <div className="svc-row" key={b.id}>
+                <div className="svc-main">
+                  <div className="svc-name">{b.nameAr}</div>
+                  <div className="svc-meta">{b.addressAr} · {b.phone} · {b.workingHoursAr}</div>
+                </div>
+                <span className={`badge ${b.isActive ? "green" : "grey"}`}>{b.isActive ? "مفعّل" : "متوقف"}</span>
+                <div className="row-actions">
+                  <button className="btn sm" onClick={() => { setEditingBranch(b); setBranchOpen(true); }}>تعديل</button>
+                  <button className="btn sm" onClick={() => { store.updateBranch(b.id, { isActive: !b.isActive }); store.notify(b.isActive ? "تم تعطيل الفرع" : "تم تفعيل الفرع"); }}>
+                    {b.isActive ? "تعطيل" : "تفعيل"}
+                  </button>
+                  <button className="btn sm danger-outline" onClick={() => setDeletingBranch(b)}>حذف</button>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div className="card">
@@ -109,7 +136,9 @@ export default function AdminSettings() {
               ))}
             </tbody>
           </table>
+          <p className="note">الصلاحيات دي سياسة العيادة ومكتوبة في ملف القواعد المشترك — عرض بس، مش بتتغير من الشاشة دي.</p>
         </div>
+
         <div className="card" style={{ borderColor: "#EFC9C4", background: "#FFFCFB" }}>
           <div className="between">
             <div>
@@ -124,6 +153,22 @@ export default function AdminSettings() {
 
         <p className="note">الصلاحيات دي هي اللي بتحدد الشاشات اللي كل دور بيشوفها — الشاشة اللي مش مسموحة مش بتظهر أصلاً، مش بتطلع برسالة رفض.</p>
       </div>
+
+      <BranchDialog open={branchOpen} branch={editingBranch} onClose={() => setBranchOpen(false)} />
+
+      <Confirm open={!!deletingBranch} title="حذف الفرع" danger confirmLabel="احذف الفرع"
+        message={deletingBranch ? <>هتحذف فرع <b>{deletingBranch.nameAr}</b>. لو عليه أطباء أو حسابات أو مواعيد الحذف هيتوقف.</> : null}
+        onConfirm={() => {
+          if (!deletingBranch) return;
+          const res = store.deleteBranch(deletingBranch.id);
+          if (!res.ok) setBlocked(res.reason ?? "مش هينفع الحذف");
+        }}
+        onClose={() => setDeletingBranch(null)} />
+
+      <Modal open={!!blocked} title="الحذف اتوقف" onClose={() => setBlocked(null)}
+        footer={<button className="btn gold" onClick={() => setBlocked(null)}>تمام</button>}>
+        <div className="confirm-body">{blocked}</div>
+      </Modal>
 
       <Modal open={cleanOpen} title="بدء قاعدة بيانات جديدة" sub="خطوة نهائية — مش بترجع بالتراجع" onClose={() => setCleanOpen(false)}
         footer={<><button className="btn" onClick={() => setCleanOpen(false)}>إلغاء</button>

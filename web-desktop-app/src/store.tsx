@@ -43,6 +43,11 @@ interface Store {
   toast: string | null;
   notify: (message: string) => void;
   cloud: { connected: boolean; label: string };
+  settings: ClinicSettings;
+  updateSettings: (patch: Partial<ClinicSettings>) => void;
+  addBranch: (input: { nameAr: string; addressAr: string; phone: string; workingHoursAr: string }) => string;
+  updateBranch: (id: string, patch: Partial<Seed["branches"][number]>) => void;
+  deleteBranch: (id: string) => { ok: boolean; reason?: string };
   resetLocalData: () => void;
   /** Wipes this browser's copy of the app data and reloads, for a device stuck on an old copy. */
   clearBrowserData: () => void;
@@ -60,6 +65,8 @@ interface Store {
   addPatient: (input: { fullNameAr: string; phone: string }) => string;
   deletePatient: (id: string) => { ok: boolean; reason?: string };
   deleteAppointment: (id: string) => void;
+  updateAppointment: (id: string, patch: Partial<Appointment>) => void;
+  bookByStaff: (input: { serviceId: string; doctorId: string; date: string; slotTime: string; patientNameAr: string; patientPhone: string }) => Appointment;
   audit: AuditEntry[];
   updateDepartment: (id: string, patch: { nameAr?: string; descriptionAr?: string }) => void;
   updateDoctor: (id: string, patch: Partial<Seed["doctors"][number]>) => void;
@@ -110,6 +117,30 @@ const ACTOR_KEY = "candles.actor.v1";
 export const SEED_VERSION = 3;
 
 const BUNDLE = seedJson as unknown as Seed;
+
+/** Clinic-level settings the manager edits on the settings screen. They live in the
+ *  device seed, so they persist and reach every surface through `store.rules`. */
+export interface ClinicSettings {
+  nameAr: string; nameEn: string; productName: string;
+  timezone: string; currency: string;
+  consultNew: number; consultFollowUp: number; consultOnline: number;
+}
+
+const DEFAULT_SETTINGS: ClinicSettings = {
+  nameAr: rules.clinic.nameAr,
+  nameEn: rules.clinic.nameEn,
+  productName: rules.clinic.productName,
+  timezone: rules.timezone,
+  currency: rules.currency,
+  consultNew: rules.consultFees.newVisit,
+  consultFollowUp: rules.consultFees.followUp,
+  consultOnline: rules.consultFees.online,
+};
+
+function settingsOf(seed: Seed): ClinicSettings {
+  const stored = (seed as { settings?: Partial<ClinicSettings> }).settings;
+  return { ...DEFAULT_SETTINGS, ...(stored ?? {}) };
+}
 
 /** Fingerprint of the bundled accounts and reference data: catches a seed edit that forgot the bump. */
 function bundleFingerprint(): string {
@@ -236,6 +267,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [audit, setAudit] = useState<AuditEntry[]>(loadAudit);
   const [mode, setMode] = useState<"demo" | "live">(() =>
     (localStorage.getItem(MODE_KEY) as "demo" | "live" | null) ?? "demo");
+
+  const settings = useMemo(() => settingsOf(seed), [seed]);
+  const effectiveRules = useMemo<ClinicRules>(() => ({
+    ...rules,
+    clinic: { ...rules.clinic, nameAr: settings.nameAr, nameEn: settings.nameEn, productName: settings.productName },
+    timezone: settings.timezone,
+    currency: settings.currency,
+    consultFees: { newVisit: settings.consultNew, followUp: settings.consultFollowUp, online: settings.consultOnline },
+  }), [settings]);
+
+  useEffect(() => { configure({ rules: effectiveRules }); }, [effectiveRules]);
 
   useEffect(() => {
     try { localStorage.setItem(AUDIT_KEY, JSON.stringify(audit.slice(0, 300))); } catch {}
@@ -531,6 +573,40 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return { ok: true };
   }, [seed, notify]);
 
+  const updateAppointment = useCallback<Store["updateAppointment"]>((id, patch) => {
+    setSeed((prev) => ({
+      ...prev,
+      appointments: prev.appointments.map((a) => (a.id === id ? { ...a, ...patch } : a)),
+    }));
+    const a = seed.appointments.find((x) => x.id === id);
+    log({ action: "EDIT", entity: "الموعد", entityName: patch.bookingCode ?? a?.bookingCode ?? id, note: patch.slotTime && a ? `${a.slotTime} → ${patch.slotTime}` : undefined });
+    notify("تم حفظ الموعد");
+  }, [seed, log, notify]);
+
+  const bookByStaff = useCallback<Store["bookByStaff"]>((input) => {
+    const service = seed.services.find((s) => s.id === input.serviceId)!;
+    const appointment: Appointment = {
+      id: `apt-${Date.now().toString(36)}`,
+      bookingCode: `CC-${Math.floor(80000 + Math.random() * 19999)}`,
+      patientId: null,
+      patientNameAr: input.patientNameAr,
+      patientPhone: input.patientPhone,
+      doctorId: input.doctorId,
+      serviceId: input.serviceId,
+      branchId: seed.doctors.find((d) => d.id === input.doctorId)?.branchId ?? "br-mansoura",
+      appointmentDate: input.date,
+      slotTime: input.slotTime,
+      durationMinutes: service.durationMinutes,
+      status: "CONFIRMED",
+      source: "RECEPTION",
+      notes: "",
+    };
+    setSeed((prev) => ({ ...prev, appointments: [...prev.appointments, appointment] }));
+    log({ action: "ADD", entity: "الموعد", entityName: `${appointment.bookingCode} — ${input.patientNameAr}` });
+    notify(`تم حجز موعد لـ${input.patientNameAr}`);
+    return appointment;
+  }, [seed, log, notify]);
+
   const deleteAppointment = useCallback<Store["deleteAppointment"]>((id) => {
     setSeed((prev) => ({ ...prev, appointments: prev.appointments.filter((a) => a.id !== id) }));
     log({ action: "DELETE", entity: "الموعد", entityName: id });
@@ -671,6 +747,46 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     notify("تم بدء قاعدة بيانات جديدة — الحساب الوحيد الموجود هو حسابك");
   }, [seed, notify]);
 
+  const updateSettings = useCallback<Store["updateSettings"]>((patch) => {
+    setSeed((prev) => ({ ...prev, settings: { ...settingsOf(prev), ...patch } }));
+    notify("تم حفظ الإعدادات");
+  }, [notify]);
+
+  const addBranch = useCallback<Store["addBranch"]>((input) => {
+    const id = nextId("br");
+    setSeed((prev) => ({
+      ...prev,
+      branches: [...prev.branches, {
+        id, nameAr: input.nameAr, addressAr: input.addressAr, phone: input.phone,
+        workingHoursAr: input.workingHoursAr, isActive: true,
+      } as Seed["branches"][number]],
+    }));
+    log({ action: "ADD", entity: "الفرع", entityName: input.nameAr });
+    notify(`تمت إضافة الفرع: ${input.nameAr}`);
+    return id;
+  }, [log, notify]);
+
+  const updateBranch = useCallback<Store["updateBranch"]>((id, patch) => {
+    setSeed((prev) => ({ ...prev, branches: prev.branches.map((b) => (b.id === id ? { ...b, ...patch } : b)) }));
+    const b = seed.branches.find((x) => x.id === id);
+    log({ action: "EDIT", entity: "الفرع", entityName: patch.nameAr ?? b?.nameAr ?? id });
+    notify("تم حفظ الفرع");
+  }, [seed, log, notify]);
+
+  const deleteBranch = useCallback<Store["deleteBranch"]>((id) => {
+    const doctors = seed.doctors.filter((d) => d.branchId === id).length;
+    const appointments = seed.appointments.filter((a) => a.branchId === id).length;
+    const staff = seed.staff.filter((s) => s.branchId === id).length;
+    if (doctors || appointments || staff) {
+      return { ok: false, reason: `الفرع عليه ${doctors} أطباء و${staff} حسابات و${appointments} مواعيد — انقلهم الأول.` };
+    }
+    const b = seed.branches.find((x) => x.id === id);
+    setSeed((prev) => ({ ...prev, branches: prev.branches.filter((x) => x.id !== id) }));
+    log({ action: "DELETE", entity: "الفرع", entityName: b?.nameAr ?? id });
+    notify(`تم حذف الفرع: ${b?.nameAr ?? ""}`);
+    return { ok: true };
+  }, [seed, log, notify]);
+
   const clearBrowserData = useCallback(() => {
     try {
       Object.keys(localStorage).filter((k) => k.startsWith("candles.")).forEach((k) => localStorage.removeItem(k));
@@ -679,7 +795,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<Store>(() => ({
-    rules,
+    rules: effectiveRules,
     seed,
     actor,
     theme,
@@ -705,20 +821,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     toast,
     notify,
     cloud: { connected: false, label: "السحابة غير متصلة — البيانات محفوظة على هذا الجهاز" },
-    addDepartment, deleteDepartment, addService, updateService, deleteService,
+    addDepartment, deleteDepartment, addService, updateService, deleteService, updateAppointment, bookByStaff,
     addDoctor, deleteDoctor, addOffer, deleteOffer, updateOffer, addPatient, deletePatient, deleteAppointment,
     audit, updateDepartment, updateDoctor, addStaff, updateStaff, deleteStaff, updatePatient,
     upsertSchedule, doctorServicesFor, setDoctorServices,
     mode, exportBackup, startCleanDatabase, clearBrowserData,
+    settings, updateSettings, addBranch, updateBranch, deleteBranch,
     resetLocalData: () => {
       const fresh = freshBundle();
       setSeed(fresh);
       writeSeed(fresh);
       notify("تم استرجاع بيانات العرض");
     },
-  }), [seed, actor, theme, signIn, signInAsPatient, setStaffPassword, logout, setTheme, canDo, appointmentsFor, book, setStatus,
+  }), [effectiveRules, settings, updateSettings, addBranch, updateBranch, deleteBranch, seed, actor, theme, signIn, signInAsPatient, setStaffPassword, logout, setTheme, canDo, appointmentsFor, book, setStatus,
        toggleDepartment, moveDepartment, renameDepartment, moveService, slotsFor, toast, notify,
-       addDepartment, deleteDepartment, addService, updateService, deleteService, addDoctor,
+       addDepartment, deleteDepartment, addService, updateService, deleteService, updateAppointment, bookByStaff, addDoctor,
        deleteDoctor, addOffer, deleteOffer, updateOffer, addPatient, deletePatient, deleteAppointment,
        audit, updateDepartment, updateDoctor, addStaff, updateStaff, deleteStaff, updatePatient,
        upsertSchedule, doctorServicesFor, setDoctorServices, mode, exportBackup, startCleanDatabase, clearBrowserData]);

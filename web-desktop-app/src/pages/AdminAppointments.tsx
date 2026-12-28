@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useStore } from "../store";
 import { toArabicDate, toArabicTime, todayIso } from "../../../core/src";
 import { Confirm } from "../components/Modal";
+import { AppointmentDialog } from "../components/AdminDialogs";
 
 export default function AdminAppointments() {
   const store = useStore();
@@ -9,6 +10,8 @@ export default function AdminAppointments() {
   const [cancelFor, setCancelFor] = useState<{ id: string; label: string } | null>(null);
   const [deleteFor, setDeleteFor] = useState<{ id: string; label: string } | null>(null);
   const [status, setStatus] = useState<string>("all");
+  const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<{ id: string } | null>(null);
   const all = store.seed.appointments;
   const todayCount = all.filter((a) => a.appointmentDate === store.rules.demoDay).length;
   const list = all
@@ -23,7 +26,9 @@ export default function AdminAppointments() {
       <div className="topbar">
         <div><h1>المواعيد</h1>
           <div className="sub">{toArabicDate(todayIso())} · {todayCount} موعداً في بيانات {toArabicDate(store.rules.demoDay)} · {all.length} في النظام كله</div></div>
-        <div className="grow" /><span className="badge gold">مدير النظام</span>
+        <div className="grow" />
+        <button className="btn gold" onClick={() => setAdding(true)}>+ موعد جديد</button>
+        <span className="badge gold">مدير النظام</span>
       </div>
       <div className="content">
         <div className="card soft between">
@@ -67,6 +72,7 @@ export default function AdminAppointments() {
                   <td><span className={`badge ${a.status === "COMPLETED" ? "green" : a.status === "CANCELLED" ? "grey" : "sky"}`}>{store.statusLabel(a.status)}</span></td>
                   <td>
                     <div className="row-actions">
+                      <button className="btn sm" onClick={() => setEditing({ id: a.id })}>تعديل</button>
                       <button className="btn sm" disabled={a.status === "CANCELLED"} onClick={() => setCancelFor({ id: a.id, label: `${a.bookingCode} — ${a.patientNameAr}` })}>إلغاء</button>
                       <button className="btn sm danger-outline" onClick={() => setDeleteFor({ id: a.id, label: `${a.bookingCode} — ${a.patientNameAr}` })}>حذف</button>
                     </div>
@@ -77,6 +83,9 @@ export default function AdminAppointments() {
           </table>
         </div>
       </div>
+
+      <AppointmentDialog open={adding} appointment={null} onClose={() => setAdding(false)} />
+      <AppointmentDialog open={!!editing} appointment={editing ? all.find((x) => x.id === editing.id) ?? null : null} onClose={() => setEditing(null)} />
 
       <Confirm open={!!cancelFor} title="إلغاء الموعد" confirmLabel="ألغِ الموعد"
         message={cancelFor ? <>هيتلغى الموعد <b>{cancelFor.label}</b>. الموعد هيفضل في السجل بحالة «ملغي» والوقت هيفضل محسوب عليه.</> : null}

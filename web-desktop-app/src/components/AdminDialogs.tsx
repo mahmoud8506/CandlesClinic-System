@@ -4,6 +4,7 @@ import { Confirm, Field, Modal } from "./Modal";
 
 type Service = ReturnType<typeof useStore>["seed"]["services"][number];
 type Department = ReturnType<typeof useStore>["seed"]["departments"][number];
+type Branch = ReturnType<typeof useStore>["seed"]["branches"][number];
 
 /**
  * The service dialogs live here so the services page and a department's own page
@@ -135,6 +136,154 @@ export function DepartmentDialog({ department, onClose }: { department: Departme
           <Field label="وصف قصير"><textarea rows={3} value={form.descriptionAr} onChange={(e) => setForm({ ...form, descriptionAr: e.target.value })} /></Field>
         </>
       ) : null}
+    </Modal>
+  );
+}
+
+export function BranchDialog({ open, branch, onClose }: {
+  open: boolean; branch: Branch | null; onClose: () => void;
+}) {
+  const store = useStore();
+  const [form, setForm] = useState({ nameAr: "", addressAr: "", phone: "", workingHoursAr: "" });
+
+  useEffect(() => {
+    if (!open) return;
+    setForm({
+      nameAr: branch?.nameAr ?? "", addressAr: branch?.addressAr ?? "",
+      phone: branch?.phone ?? "", workingHoursAr: branch?.workingHoursAr ?? "",
+    });
+  }, [open, branch]);
+
+  const save = () => {
+    if (!form.nameAr.trim()) return;
+    if (branch) store.updateBranch(branch.id, form);
+    else store.addBranch(form);
+    onClose();
+  };
+
+  return (
+    <Modal open={open} title={branch ? "تعديل الفرع" : "إضافة فرع"} sub="الفرع بيظهر في الحجز وفي شاشة الطابور"
+      onClose={onClose}
+      footer={<><button className="btn" onClick={onClose}>إلغاء</button>
+        <button className="btn gold" disabled={!form.nameAr.trim()} onClick={save}>حفظ الفرع</button></>}>
+      <Field label="اسم الفرع"><input value={form.nameAr} onChange={(e) => setForm({ ...form, nameAr: e.target.value })} placeholder="مثال: فرع طنطا" /></Field>
+      <Field label="العنوان"><input value={form.addressAr} onChange={(e) => setForm({ ...form, addressAr: e.target.value })} placeholder="الشارع والمدينة" /></Field>
+      <div className="form-grid">
+        <Field label="الهاتف"><input dir="ltr" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+2050..." /></Field>
+        <Field label="مواعيد العمل"><input value={form.workingHoursAr} onChange={(e) => setForm({ ...form, workingHoursAr: e.target.value })} placeholder="السبت - الخميس: 10 ص - 10 م" /></Field>
+      </div>
+    </Modal>
+  );
+}
+
+type AppointmentRow = ReturnType<typeof useStore>["seed"]["appointments"][number];
+
+/** Add a booking at the desk, or move an existing one to another day, slot, doctor or service. */
+export function AppointmentDialog({ open, appointment, onClose }: {
+  open: boolean; appointment: AppointmentRow | null; onClose: () => void;
+}) {
+  const store = useStore();
+  const departments = [...store.seed.departments].sort((a, b) => a.sortOrder - b.sortOrder);
+  const [form, setForm] = useState({
+    patientNameAr: "", patientPhone: "", departmentId: "", serviceId: "", doctorId: "",
+    date: store.rules.demoDay, slotTime: "", status: "CONFIRMED",
+  });
+
+  useEffect(() => {
+    if (!open) return;
+    if (appointment) {
+      const svc = store.seed.services.find((s) => s.id === appointment.serviceId);
+      setForm({
+        patientNameAr: appointment.patientNameAr, patientPhone: appointment.patientPhone,
+        departmentId: svc?.departmentId ?? departments[0]?.id ?? "",
+        serviceId: appointment.serviceId, doctorId: appointment.doctorId,
+        date: appointment.appointmentDate, slotTime: appointment.slotTime, status: appointment.status,
+      });
+    } else {
+      const dept = departments[0];
+      const svc = store.seed.services.find((s) => s.departmentId === dept?.id);
+      const doc = store.seed.doctors.find((d) => store.seed.doctorServices.some((ds) => ds.doctorId === d.id && ds.serviceId === svc?.id))
+        ?? store.seed.doctors[0];
+      setForm({
+        patientNameAr: "", patientPhone: "", departmentId: dept?.id ?? "",
+        serviceId: svc?.id ?? "", doctorId: doc?.id ?? "",
+        date: store.rules.demoDay, slotTime: "", status: "CONFIRMED",
+      });
+    }
+  }, [open, appointment]);
+
+  const services = store.seed.services.filter((s) => s.departmentId === form.departmentId);
+  const doctors = store.seed.doctors.filter((d) => store.seed.doctorServices.some((ds) => ds.doctorId === d.id && ds.serviceId === form.serviceId));
+  const doctorsList = doctors.length ? doctors : store.seed.doctors;
+  const slots = form.doctorId && form.date ? store.slotsFor(form.doctorId, form.date) : [];
+  const slotOptions = slots.map((s) => s.slotTime);
+  if (form.slotTime && !slotOptions.includes(form.slotTime)) slotOptions.unshift(form.slotTime);
+  const price = form.serviceId ? store.price(form.serviceId) : 0;
+
+  const save = () => {
+    if (!form.patientNameAr.trim() || !form.serviceId || !form.doctorId || !form.slotTime) return;
+    if (appointment) {
+      store.updateAppointment(appointment.id, {
+        serviceId: form.serviceId, doctorId: form.doctorId, appointmentDate: form.date,
+        slotTime: form.slotTime, status: form.status as AppointmentRow["status"],
+        durationMinutes: store.seed.services.find((s) => s.id === form.serviceId)?.durationMinutes ?? appointment.durationMinutes,
+      });
+    } else {
+      store.bookByStaff({
+        serviceId: form.serviceId, doctorId: form.doctorId, date: form.date, slotTime: form.slotTime,
+        patientNameAr: form.patientNameAr.trim(), patientPhone: form.patientPhone.trim(),
+      });
+    }
+    onClose();
+  };
+
+  return (
+    <Modal open={open} title={appointment ? "تعديل الموعد" : "موعد جديد"} sub="الحجز من الاستقبال بيتسجل باسم المريضة وبيظهر في الطابور"
+      onClose={onClose}
+      footer={<><button className="btn" onClick={onClose}>إلغاء</button>
+        <button className="btn gold" disabled={!form.patientNameAr.trim() || !form.serviceId || !form.doctorId || !form.slotTime} onClick={save}>
+          {appointment ? "حفظ الموعد" : "احجز الموعد"}
+        </button></>}>
+      <Field label="اسم المريضة"><input value={form.patientNameAr} onChange={(e) => setForm({ ...form, patientNameAr: e.target.value })} placeholder="مثال: سارة محمد" /></Field>
+      <Field label="الهاتف"><input dir="ltr" value={form.patientPhone} onChange={(e) => setForm({ ...form, patientPhone: e.target.value })} placeholder="+2010..." /></Field>
+      <Field label="القسم">
+        <select value={form.departmentId} onChange={(e) => {
+          const deptId = e.target.value;
+          const svc = store.seed.services.find((s) => s.departmentId === deptId);
+          setForm({ ...form, departmentId: deptId, serviceId: svc?.id ?? "", slotTime: "" });
+        }}>
+          {departments.map((d) => <option key={d.id} value={d.id}>{d.nameAr}</option>)}
+        </select>
+      </Field>
+      <Field label="الخدمة">
+        <select value={form.serviceId} onChange={(e) => setForm({ ...form, serviceId: e.target.value, slotTime: "" })}>
+          {services.map((s) => <option key={s.id} value={s.id}>{s.nameAr} — {s.priceEgp} ج.م</option>)}
+        </select>
+      </Field>
+      <Field label="الطبيب">
+        <select value={form.doctorId} onChange={(e) => setForm({ ...form, doctorId: e.target.value, slotTime: "" })}>
+          {doctorsList.map((d) => <option key={d.id} value={d.id}>{d.fullNameAr}</option>)}
+        </select>
+      </Field>
+      <div className="form-grid">
+        <Field label="التاريخ"><input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value, slotTime: "" })} /></Field>
+        <Field label="الوقت">
+          <select value={form.slotTime} onChange={(e) => setForm({ ...form, slotTime: e.target.value })}>
+            <option value="">اختار وقت</option>
+            {slotOptions.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+        </Field>
+      </div>
+      {appointment ? (
+        <Field label="الحالة">
+          <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
+            {["CONFIRMED", "WAITING", "IN_PROGRESS", "COMPLETED", "CANCELLED"].map((s) => (
+              <option key={s} value={s}>{store.statusLabel(s as AppointmentRow["status"])}</option>
+            ))}
+          </select>
+        </Field>
+      ) : null}
+      <div className="tiny">السعر: {price} ج.م · المدة: {store.seed.services.find((s) => s.id === form.serviceId)?.durationMinutes ?? 0} دقيقة</div>
     </Modal>
   );
 }
