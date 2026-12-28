@@ -59,7 +59,6 @@ export default function AdminDepartmentDetail() {
           <button className="btn" onClick={() => { store.toggleDepartment(department.id); store.notify(department.isActive ? "تم تعطيل القسم" : "تم تفعيل القسم"); }}>
             {department.isActive ? "تعطيل" : "تفعيل"}
           </button>
-          <button className="btn gold" onClick={() => setAdding(true)}>+ إضافة خدمة</button>
         </div>
       </div>
 
@@ -70,7 +69,6 @@ export default function AdminDepartmentDetail() {
           <div className="card-head">
             <h2>خدمات القسم</h2>
             <div className="grow" />
-            <button className="btn sm gold" onClick={() => setAdding(true)}>+ إضافة خدمة</button>
           </div>
           {services.length === 0 ? (
             <div className="empty-cell">
@@ -120,6 +118,12 @@ export default function AdminDepartmentDetail() {
         </div>
 
       </div>
+
+      {/* The add action lives inside the department, as an icon-first button. */}
+      <button className="fab" onClick={() => setAdding(true)} aria-label="إضافة خدمة" title="إضافة خدمة">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+          strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      </button>
 
       <AddServiceDialog open={adding} departmentId={department.id} onClose={() => setAdding(false)} />
       <EditServiceDialog service={editTarget} onClose={() => setEditingService(null)} />

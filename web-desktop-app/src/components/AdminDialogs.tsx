@@ -234,16 +234,18 @@ export function AppointmentDialog({ open, appointment, onClose }: {
   const save = () => {
     if (!form.patientNameAr.trim() || !form.serviceId || !form.doctorId || !form.slotTime) return;
     if (appointment) {
-      store.updateAppointment(appointment.id, {
+      const res = store.updateAppointment(appointment.id, {
         serviceId: form.serviceId, doctorId: form.doctorId, appointmentDate: form.date,
         slotTime: form.slotTime, status: form.status as AppointmentRow["status"],
         durationMinutes: store.seed.services.find((s) => s.id === form.serviceId)?.durationMinutes ?? appointment.durationMinutes,
       });
+      if (!res.ok) return;
     } else {
-      store.bookByStaff({
+      const made = store.bookByStaff({
         serviceId: form.serviceId, doctorId: form.doctorId, date: form.date, slotTime: form.slotTime,
         patientNameAr: form.patientNameAr.trim(), patientPhone: form.patientPhone.trim(),
       });
+      if (!made) return;
     }
     onClose();
   };

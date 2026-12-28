@@ -47,6 +47,7 @@ export default function Book() {
       serviceId, doctorId, date, slotTime: slot, patientNameAr: name, patientPhone: phone,
       password: password.trim() || undefined,
     });
+    if (!appointment) { setSlot(""); return; }
     navigate(`/ticket/${appointment.bookingCode}`);
   }
 

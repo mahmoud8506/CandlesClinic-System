@@ -94,8 +94,11 @@ export function App() {
   }
 
   const nav = NAV[store.actor.role];
-  // A patient account never reaches a staff screen, even by typing the URL.
-  const staffOnly = (el: React.ReactNode) => (store.actor!.role === "PATIENT" ? <Navigate to="/appointments" replace /> : el);
+  // Every screen has the roles that may open it. A URL typed by hand gets the
+  // same answer as the menu: you land on your own first screen instead.
+  const allow = (roles: Role[], el: React.ReactNode) =>
+    (roles.includes(store.actor!.role) ? el : <Navigate to={nav[0].to} replace />);
+  const adminOnly = (el: React.ReactNode) => allow(["ADMIN"], el);
 
   return (
     <div className="app">
@@ -138,19 +141,19 @@ export function App() {
           <Route path="/book" element={<Book />} />
           <Route path="/ticket/:code" element={<Ticket />} />
           <Route path="/appointments" element={<MyAppointments />} />
-          <Route path="/doctor" element={staffOnly(<DoctorPortal />)} />
-          <Route path="/queue" element={staffOnly(<Queue />)} />
-          <Route path="/admin" element={staffOnly(<AdminDashboard />)} />
-          <Route path="/admin/departments" element={staffOnly(<AdminDepartments />)} />
-          <Route path="/admin/departments/:id" element={staffOnly(<AdminDepartmentDetail />)} />
-          <Route path="/admin/services" element={staffOnly(<AdminServices />)} />
-          <Route path="/admin/themes" element={staffOnly(<AdminThemes />)} />
-          <Route path="/admin/doctors" element={staffOnly(<AdminDoctors />)} />
-          <Route path="/admin/offers" element={staffOnly(<AdminOffers />)} />
-          <Route path="/admin/appointments" element={staffOnly(<AdminAppointments />)} />
-          <Route path="/admin/patients" element={staffOnly(<AdminPatients />)} />
-          <Route path="/admin/reports" element={staffOnly(<AdminReports />)} />
-          <Route path="/admin/settings" element={staffOnly(<AdminSettings />)} />
+          <Route path="/doctor" element={allow(["DOCTOR", "ADMIN"], <DoctorPortal />)} />
+          <Route path="/queue" element={allow(["SECRETARY", "ADMIN"], <Queue />)} />
+          <Route path="/admin" element={adminOnly(<AdminDashboard />)} />
+          <Route path="/admin/departments" element={adminOnly(<AdminDepartments />)} />
+          <Route path="/admin/departments/:id" element={adminOnly(<AdminDepartmentDetail />)} />
+          <Route path="/admin/services" element={adminOnly(<AdminServices />)} />
+          <Route path="/admin/themes" element={adminOnly(<AdminThemes />)} />
+          <Route path="/admin/doctors" element={adminOnly(<AdminDoctors />)} />
+          <Route path="/admin/offers" element={adminOnly(<AdminOffers />)} />
+          <Route path="/admin/appointments" element={adminOnly(<AdminAppointments />)} />
+          <Route path="/admin/patients" element={adminOnly(<AdminPatients />)} />
+          <Route path="/admin/reports" element={adminOnly(<AdminReports />)} />
+          <Route path="/admin/settings" element={adminOnly(<AdminSettings />)} />
           <Route path="*" element={<Navigate to={nav[0].to} />} />
         </Routes>
       </main>

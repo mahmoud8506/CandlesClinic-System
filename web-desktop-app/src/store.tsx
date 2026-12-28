@@ -29,7 +29,7 @@ interface Store {
   setTheme: (id: string) => void;
   can: (capability: string) => boolean;
   appointmentsFor: (opts?: { date?: string; doctorId?: string; branchId?: string }) => Appointment[];
-  book: (input: { serviceId: string; doctorId: string; date: string; slotTime: string; patientNameAr: string; patientPhone: string; password?: string }) => Appointment;
+  book: (input: { serviceId: string; doctorId: string; date: string; slotTime: string; patientNameAr: string; patientPhone: string; password?: string }) => Appointment | null;
   setStatus: (id: string, status: AppointmentStatus) => void;
   toggleDepartment: (id: string) => void;
   moveDepartment: (id: string, dir: -1 | 1) => void;
@@ -66,8 +66,8 @@ interface Store {
   addPatient: (input: { fullNameAr: string; phone: string }) => string;
   deletePatient: (id: string) => { ok: boolean; reason?: string };
   deleteAppointment: (id: string) => void;
-  updateAppointment: (id: string, patch: Partial<Appointment>) => void;
-  bookByStaff: (input: { serviceId: string; doctorId: string; date: string; slotTime: string; patientNameAr: string; patientPhone: string }) => Appointment;
+  updateAppointment: (id: string, patch: Partial<Appointment>) => { ok: boolean; reason?: string };
+  bookByStaff: (input: { serviceId: string; doctorId: string; date: string; slotTime: string; patientNameAr: string; patientPhone: string }) => Appointment | null;
   audit: AuditEntry[];
   updateDepartment: (id: string, patch: { nameAr?: string; descriptionAr?: string }) => void;
   updateDoctor: (id: string, patch: Partial<Seed["doctors"][number]>) => void;
@@ -407,7 +407,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return [...list].sort((a, b) => a.slotTime.localeCompare(b.slotTime));
   }, [actor, seed]);
 
+  /** A slot is taken when another live appointment already sits on it. */
+  const slotTaken = (doctorId: string, date: string, slotTime: string, exceptId?: string) =>
+    seed.appointments.some((a) => a.id !== exceptId && a.doctorId === doctorId
+      && a.appointmentDate === date && a.slotTime === slotTime && a.status !== "CANCELLED");
+
   const book = useCallback<Store["book"]>((input) => {
+    if (slotTaken(input.doctorId, input.date, input.slotTime)) {
+      notify("الوقت ده اتحجز بالفعل — اختاري وقت تاني");
+      return null;
+    }
     const service = seed.services.find((s) => s.id === input.serviceId)!;
     // A booking makes (or finds) her patient record, so the same mobile number always
     // maps to one account and her bookings follow her.
@@ -421,7 +430,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         phone: input.patientPhone.trim(), ...(input.password ? { passwordHash: sha256Hex(input.password) } : {}),
       };
       setSeed((prev) => ({ ...prev, patients: [...prev.patients, patient!] }));
-    } else if (patient && input.password) {
+    } else if (patient && input.password && !patient.passwordHash) {
+      // Only a patient with no account yet gets the password she typed at booking;
+      // knowing a mobile number must never reset an existing account's password.
       const hash = sha256Hex(input.password);
       setSeed((prev) => ({ ...prev, patients: prev.patients.map((p) => (p.id === patient!.id ? { ...p, passwordHash: hash } : p)) }));
     }
@@ -642,6 +653,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [seed, notify]);
 
   const updateAppointment = useCallback<Store["updateAppointment"]>((id, patch) => {
+    const current = seed.appointments.find((x) => x.id === id);
+    const doctorId = patch.doctorId ?? current?.doctorId ?? "";
+    const date = patch.appointmentDate ?? current?.appointmentDate ?? "";
+    const slotTime = patch.slotTime ?? current?.slotTime ?? "";
+    if (current && slotTaken(doctorId, date, slotTime, id)) {
+      notify("الوقت ده اتحجز بالفعل — اختار وقت تاني");
+      return { ok: false, reason: "الوقت الجديد محجوز لموعد تاني" };
+    }
     setSeed((prev) => ({
       ...prev,
       appointments: prev.appointments.map((a) => (a.id === id ? { ...a, ...patch } : a)),
@@ -649,9 +668,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const a = seed.appointments.find((x) => x.id === id);
     log({ action: "EDIT", entity: "الموعد", entityName: patch.bookingCode ?? a?.bookingCode ?? id, note: patch.slotTime && a ? `${a.slotTime} → ${patch.slotTime}` : undefined });
     notify("تم حفظ الموعد");
+    return { ok: true };
   }, [seed, log, notify]);
 
   const bookByStaff = useCallback<Store["bookByStaff"]>((input) => {
+    if (slotTaken(input.doctorId, input.date, input.slotTime)) {
+      notify("الوقت ده اتحجز بالفعل — اختار وقت تاني");
+      return null;
+    }
     const service = seed.services.find((s) => s.id === input.serviceId)!;
     const appointment: Appointment = {
       id: `apt-${Date.now().toString(36)}`,
@@ -698,6 +722,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [seed, log, notify]);
 
   const addStaff = useCallback<Store["addStaff"]>((input) => {
+    const wanted = input.username.trim().toLowerCase();
+    if (seed.staff.some((s) => s.username.trim().toLowerCase() === wanted)) {
+      notify("اسم المستخدم ده مستعمل بالفعل — اختار اسم تاني");
+      return "";
+    }
     const id = nextId("stf");
     setSeed((prev) => ({
       ...prev,
@@ -711,7 +740,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     log({ action: "ADD", entity: "موظف", entityName: input.fullNameAr });
     notify(`تمت إضافة ${input.fullNameAr}`);
     return id;
-  }, [log, notify]);
+  }, [seed, log, notify]);
 
   const updateStaff = useCallback<Store["updateStaff"]>((id, patch) => {
     setSeed((prev) => ({ ...prev, staff: prev.staff.map((s) => (s.id === id ? { ...s, ...patch } : s)) }));

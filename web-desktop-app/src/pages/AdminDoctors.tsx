@@ -212,7 +212,8 @@ export default function AdminDoctors() {
         onClose={() => setAddStaff(false)}
         footer={<><button className="btn" onClick={() => setAddStaff(false)}>إلغاء</button>
           <button className="btn gold" disabled={!sform.fullNameAr.trim() || !sform.phone.trim() || !sform.username.trim() || sform.password.length < 8} onClick={() => {
-            store.addStaff({ ...sform, fullNameAr: sform.fullNameAr.trim(), username: sform.username.trim() });
+            const made = store.addStaff({ ...sform, fullNameAr: sform.fullNameAr.trim(), username: sform.username.trim() });
+            if (!made) return;
             setAddStaff(false);
           }}>حفظ الموظف</button></>}>
         <Field label="الاسم"><input value={sform.fullNameAr} onChange={(e) => setSform({ ...sform, fullNameAr: e.target.value })} /></Field>
