@@ -30,6 +30,7 @@ export default function AdminPatients() {
           <table>
             <thead><tr><th>الاسم</th><th>الموبايل</th><th>السن</th><th>الحجوزات</th><th>آخر زيارة</th><th>إجراءات</th></tr></thead>
             <tbody>
+              {patients.length === 0 ? <tr><td colSpan={6} className="empty-cell">مفيش مرضى مسجّلين بعد.</td></tr> : null}
               {patients.map((p) => {
                 const rows = appointmentsOf(p.id).sort((a, b) => b.appointmentDate.localeCompare(a.appointmentDate));
                 return (

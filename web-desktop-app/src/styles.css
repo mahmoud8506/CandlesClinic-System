@@ -308,7 +308,7 @@ html { scroll-behavior: smooth; }
 /* The clinic logo: one file at public/logo.png, used on the login card, the
    sidebar and the landing header. Sized to read as the brand, not an icon. */
 .brand-logo { width: 104px; height: 104px; object-fit: contain; display: block; margin: 0 auto 10px; }
-.side .brand-mark img, .brand-mark img { width: 30px; height: 30px; object-fit: contain; }
+.side .brand-mark img, .brand-mark img { width: 34px; height: 34px; object-fit: contain; border-radius: 50%; background: #FDF6E7; }
 .wnav-brand .candle img { width: 26px; height: 26px; object-fit: contain; }
 .login-card .login-brand h1 { font-size: 22px; }
 .login-card .login-brand p { margin-top: 4px; }
@@ -325,3 +325,4 @@ html { scroll-behavior: smooth; }
 .login-demo { margin: 14px 0 0; font-size: 11px; line-height: 1.9; color: #9A9184; text-align: center;
   border-top: 1px dashed rgba(197,160,89,.25); padding-top: 12px; }
 .login-demo b { color: #6E675C; }
+.empty-cell { text-align: center; color: #9A9184; font-size: 12.5px; padding: 26px 10px; }

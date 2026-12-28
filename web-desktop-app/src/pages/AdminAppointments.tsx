@@ -53,6 +53,7 @@ export default function AdminAppointments() {
           <table>
             <thead><tr><th>الكود</th><th>التاريخ</th><th>الوقت</th><th>المريضة</th><th>الطبيب</th><th>الخدمة</th><th>الفرع</th><th>السعر</th><th>الحالة</th><th>إجراءات</th></tr></thead>
             <tbody>
+              {list.length === 0 ? <tr><td colSpan={10} className="empty-cell">مفيش مواعيد بالفلتر الحالي.</td></tr> : null}
               {list.map((a) => (
                 <tr key={a.id}>
                   <td className="mono">{a.bookingCode}</td>

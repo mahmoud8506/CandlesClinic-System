@@ -53,7 +53,7 @@ export default function Landing() {
     <div className="landing">
       <div className="webnav">
         <div className="wnav-brand">
-          <div className="candle">✦</div>
+          <div className="candle"><img src={img("logo.png")} alt="" /></div>
           <div>
             <b>عيادات كاندلز</b>
             <div className="tiny ltr">Candles Clinics</div>

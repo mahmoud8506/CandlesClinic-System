@@ -51,6 +51,7 @@ export default function AdminDoctors() {
           <table style={{ marginTop: 8 }}>
             <thead><tr><th>الطبيب</th><th>القسم</th><th>الفرع</th><th>الحجوزات</th><th>الحالة</th><th>إجراءات</th></tr></thead>
             <tbody>
+              {store.seed.doctors.length === 0 ? <tr><td colSpan={6} className="empty-cell">مفيش أطباء بعد — أضف طبيب وحدّد جدوله وخدماته.</td></tr> : null}
               {store.seed.doctors.map((d) => (
                 <tr key={d.id}>
                   <td><b>{d.fullNameAr}</b><div className="tiny">{d.titleAr}</div></td>

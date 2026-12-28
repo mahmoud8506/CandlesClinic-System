@@ -68,7 +68,7 @@ export function App() {
     <div className="app">
       <aside className="side">
         <div className="brand">
-          <div className="brand-mark">✦</div>
+          <div className="brand-mark"><img src={`${import.meta.env.BASE_URL}logo.png`} alt="" /></div>
           <div>
             <b>{store.rules.clinic.nameAr}</b>
             <span>{store.rules.clinic.nameEn}</span>

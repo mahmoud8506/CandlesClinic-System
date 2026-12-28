@@ -34,6 +34,7 @@ export default function AdminDepartments() {
           <table>
             <thead><tr><th>القسم</th><th>الخدمات</th><th>الأطباء</th><th>الترتيب</th><th>الحالة</th><th>إجراءات</th></tr></thead>
             <tbody>
+              {departments.length === 0 ? <tr><td colSpan={6} className="empty-cell">مفيش أقسام بعد — ابدأ بـ«+ إضافة قسم» فوق.</td></tr> : null}
               {departments.map((d, i) => (
                 <tr key={d.id}>
                   <td><b>{d.nameAr}</b><div className="tiny">{d.descriptionAr}</div></td>

@@ -35,6 +35,7 @@ export default function AdminServices() {
           <table>
             <thead><tr><th>الخدمة</th><th>القسم</th><th>السعر</th><th>المدة</th><th>الحجوزات</th><th>الحالة</th><th>إجراءات</th></tr></thead>
             <tbody>
+              {store.seed.services.length === 0 ? <tr><td colSpan={7} className="empty-cell">مفيش خدمات بعد — أضف خدمة بسعرها ومدةها.</td></tr> : null}
               {store.seed.services.map((s) => (
                 <tr key={s.id}>
                   <td><b>{s.nameAr}</b></td>

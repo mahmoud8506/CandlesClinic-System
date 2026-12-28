@@ -25,6 +25,7 @@ export default function AdminOffers() {
         <button className="btn gold" onClick={() => { setForm(empty); setAdding(true); }}>+ إضافة باقة</button>
       </div>
       <div className="content">
+        {offers.length === 0 ? <div className="card"><b style={{ fontSize: 13 }}>مفيش باقات بعد</b><div className="tiny" style={{ marginTop: 6 }}>ابدأ بإضافة باقة من زر «+ إضافة باقة» فوق.</div></div> : null}
         <div className="grid g3">
           {offers.map((o) => {
             const was = o.originalPriceEgp ?? o.priceEgp;
