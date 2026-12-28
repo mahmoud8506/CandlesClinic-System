@@ -10,6 +10,7 @@ import DoctorPortal from "./pages/DoctorPortal";
 import Queue from "./pages/Queue";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminDepartments from "./pages/AdminDepartments";
+import AdminDepartmentDetail from "./pages/AdminDepartmentDetail";
 import AdminServices from "./pages/AdminServices";
 import AdminThemes from "./pages/AdminThemes";
 import AdminDoctors from "./pages/AdminDoctors";
@@ -75,7 +76,7 @@ export function App() {
           </div>
         </div>
         {nav.map((item) => (
-          <NavLink key={item.to} to={item.to} end className={({ isActive }) => `nav-item${isActive ? " active" : ""}`}>
+          <NavLink key={item.to} to={item.to} end={item.to === "/admin"} className={({ isActive }) => `nav-item${isActive ? " active" : ""}`}>
             <span aria-hidden>{item.icon}</span>
             {item.label}
           </NavLink>
@@ -99,6 +100,7 @@ export function App() {
           <Route path="/queue" element={<Queue />} />
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/departments" element={<AdminDepartments />} />
+          <Route path="/admin/departments/:id" element={<AdminDepartmentDetail />} />
           <Route path="/admin/services" element={<AdminServices />} />
           <Route path="/admin/themes" element={<AdminThemes />} />
           <Route path="/admin/doctors" element={<AdminDoctors />} />

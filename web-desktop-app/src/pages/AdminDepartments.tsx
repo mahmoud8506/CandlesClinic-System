@@ -1,12 +1,14 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useStore } from "../store";
 import { Confirm, Field, Modal } from "../components/Modal";
+import { DepartmentDialog } from "../components/AdminDialogs";
 
 export default function AdminDepartments() {
   const store = useStore();
   const departments = [...store.seed.departments].sort((a, b) => a.sortOrder - b.sortOrder);
   const [adding, setAdding] = useState(false);
-  const [editing, setEditing] = useState<{ id: string; nameAr: string; descriptionAr: string } | null>(null);
+  const [editing, setEditing] = useState<(typeof departments)[number] | null>(null);
   const [toDelete, setToDelete] = useState<{ id: string; nameAr: string } | null>(null);
   const [blocked, setBlocked] = useState<string | null>(null);
   const [form, setForm] = useState({ nameAr: "", descriptionAr: "" });
@@ -37,7 +39,10 @@ export default function AdminDepartments() {
               {departments.length === 0 ? <tr><td colSpan={6} className="empty-cell">مفيش أقسام بعد — ابدأ بـ«+ إضافة قسم» فوق.</td></tr> : null}
               {departments.map((d, i) => (
                 <tr key={d.id}>
-                  <td><b>{d.nameAr}</b><div className="tiny">{d.descriptionAr}</div></td>
+                  <td>
+                    <Link className="lnk" to={`/admin/departments/${d.id}`}><b>{d.nameAr}</b></Link>
+                    <div className="tiny">{d.descriptionAr}</div>
+                  </td>
                   <td className="mono">{servicesOf(d.id)}</td>
                   <td className="mono">{doctorsOf(d.id)}</td>
                   <td>
@@ -49,7 +54,8 @@ export default function AdminDepartments() {
                   <td><span className={`badge ${d.isActive ? "green" : "grey"}`}>{d.isActive ? "مفعّل" : "متوقف"}</span></td>
                   <td>
                     <div className="row-actions">
-                      <button className="btn sm" onClick={() => setEditing({ id: d.id, nameAr: d.nameAr, descriptionAr: d.descriptionAr })}>تعديل</button>
+                      <Link className="btn sm" to={`/admin/departments/${d.id}`}>الخدمات</Link>
+                      <button className="btn sm" onClick={() => setEditing(d)}>تعديل</button>
                       <button className="btn sm" onClick={() => { store.toggleDepartment(d.id); store.notify(d.isActive ? "تم تعطيل القسم" : "تم تفعيل القسم"); }}>
                         {d.isActive ? "تعطيل" : "تفعيل"}
                       </button>
@@ -61,7 +67,7 @@ export default function AdminDepartments() {
             </tbody>
           </table>
         </div>
-        <p className="note">القسم اللي فيه خدمات أو أطباء مش بيتحذف — بيتمنع بسبب واضح، عشان مايفضلش حد معلّق في الهوا.</p>
+        <p className="note">افتح القسم نفسه تشوف خدماته بأسعارها ومددها وتضيف خدمة جواه — والقسم اللي فيه خدمات أو أطباء مش بيتحذف، بيتمنع بسبب واضح.</p>
       </div>
 
       <Modal open={adding} title="إضافة قسم" sub="الاسم زي ما هيظهر للمرضى في الموقع"
@@ -72,20 +78,7 @@ export default function AdminDepartments() {
         <Field label="وصف قصير"><textarea rows={3} value={form.descriptionAr} onChange={(e) => setForm({ ...form, descriptionAr: e.target.value })} placeholder="سطر واحد يوصف القسم" /></Field>
       </Modal>
 
-      <Modal open={!!editing} title="تعديل القسم" onClose={() => setEditing(null)}
-        footer={<><button className="btn" onClick={() => setEditing(null)}>إلغاء</button>
-          <button className="btn gold" onClick={() => {
-            if (!editing) return;
-            store.updateDepartment(editing.id, { nameAr: editing.nameAr, descriptionAr: editing.descriptionAr });
-            setEditing(null);
-          }}>حفظ</button></>}>
-        {editing ? (
-          <>
-            <Field label="اسم القسم"><input value={editing.nameAr} onChange={(e) => setEditing({ ...editing, nameAr: e.target.value })} /></Field>
-            <Field label="وصف قصير"><textarea rows={3} value={editing.descriptionAr} onChange={(e) => setEditing({ ...editing, descriptionAr: e.target.value })} /></Field>
-          </>
-        ) : null}
-      </Modal>
+      <DepartmentDialog department={editing} onClose={() => setEditing(null)} />
 
       <Confirm open={!!toDelete} title="حذف القسم" danger confirmLabel="احذف القسم"
         message={toDelete ? (

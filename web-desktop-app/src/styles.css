@@ -55,6 +55,15 @@ h1, h2, h3, p { margin: 0; }
   padding: 16px; box-shadow: var(--shadow);
 }
 .card.flat { box-shadow: none; }
+.svc-list { display: flex; flex-direction: column; }
+.svc-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 11px 2px;
+  border-top: 1px solid var(--line); }
+.svc-row:first-child { border-top: none; }
+.svc-main { flex: 1 1 190px; min-width: 0; }
+.svc-name { font-size: 13px; font-weight: 700; }
+.svc-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+.card-head { display: flex; align-items: center; gap: 10px; padding: 2px 2px 12px; }
+.card-head h2 { font-size: 13.5px; }
 .card.soft { background: var(--surface-2); }
 .grid { display: grid; gap: 14px; }
 .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
