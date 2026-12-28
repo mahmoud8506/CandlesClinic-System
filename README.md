@@ -73,13 +73,20 @@ cd web-desktop-app && npm install && npm run dev
 
 ## Status
 
-Stage 1 (shared core, schema, seed, docs) is in this repository. See `docs/build-spec.md` for the
-full approved spec and `docs/architecture.md` for the surface-by-surface plan.
+All stages are in this repository: the shared core with its conformance tests, the web app with every
+screen for the four roles, the Electron desktop shell and the Capacitor Android shell. See
+`docs/build-spec.md` for the approved spec and `docs/architecture.md` for the surface-by-surface plan.
+
+Data lives on the device until Turso credentials are configured: every edit is written to local
+storage and survives a restart, and the sidebar says plainly that the cloud is not connected.
 
 ## Builds
 
-- **Web:** static build of `web-desktop-app`, published to GitHub Pages.
-- **Windows:** Electron + electron-builder NSIS installer, attached to a GitHub Release.
-- **Android:** Capacitor project built with Gradle into an APK, attached to the same Release.
+- **Web:** https://mahmoud8506.github.io/CandlesClinic-System/
+- **Windows:** https://github.com/mahmoud8506/CandlesClinic-System/releases/download/build-1/CandlesClinic-Desktop-Setup.exe
+- **Android:** https://github.com/mahmoud8506/CandlesClinic-System/releases/download/build-1/CandlesClinic-App-debug.apk
 
-One build per batch, at the end of the batch — never an intermediate artifact.
+One build per batch, at the end of the batch — never an intermediate artifact. All three come from
+the same commit through `.github/workflows/build.yml`: `npm run build` once, then Electron, Capacitor
+and the Pages deploy wrap that one bundle. The APK is a debug build and the installer is unsigned,
+so Windows shows a SmartScreen prompt on first run.
