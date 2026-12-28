@@ -38,6 +38,9 @@ export default function AdminServices() {
                 </div>
                 <span className={`badge ${s.isActive ? "green" : "grey"}`}>{s.isActive ? "مفعّلة" : "متوقفة"}</span>
                 <div className="row-actions">
+                  <button className="btn sm" onClick={() => { store.updateService(s.id, { isActive: !s.isActive }); store.notify(s.isActive ? "تم إيقاف الخدمة" : "تم تفعيل الخدمة"); }}>
+                    {s.isActive ? "إيقاف" : "تفعيل"}
+                  </button>
                   <button className="btn sm" onClick={() => setEditing({ id: s.id })}>تعديل</button>
                   <button className="btn sm danger-outline" onClick={() => setToDelete({ id: s.id, nameAr: s.nameAr })}>حذف</button>
                 </div>

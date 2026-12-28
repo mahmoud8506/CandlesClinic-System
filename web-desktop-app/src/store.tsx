@@ -56,7 +56,7 @@ interface Store {
   addDepartment: (input: { nameAr: string; descriptionAr: string }) => string;
   deleteDepartment: (id: string) => { ok: boolean; reason?: string };
   addService: (input: { departmentId: string; nameAr: string; priceEgp: number; durationMinutes: number }) => string;
-  updateService: (id: string, patch: { priceEgp?: number; nameAr?: string; durationMinutes?: number }) => void;
+  updateService: (id: string, patch: { priceEgp?: number; nameAr?: string; durationMinutes?: number; isActive?: boolean }) => void;
   deleteService: (id: string) => { ok: boolean; reason?: string };
   addDoctor: (input: { fullNameAr: string; titleAr: string; departmentId: string; branchId: string; experienceYears: number }) => string;
   deleteDoctor: (id: string) => { ok: boolean; reason?: string };

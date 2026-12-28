@@ -11,6 +11,7 @@ export default function AdminAppointments() {
   const [deleteFor, setDeleteFor] = useState<{ id: string; label: string } | null>(null);
   const [status, setStatus] = useState<string>("all");
   const [adding, setAdding] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [editing, setEditing] = useState<{ id: string } | null>(null);
   const all = store.seed.appointments;
   const todayCount = all.filter((a) => a.appointmentDate === store.rules.demoDay).length;
@@ -27,11 +28,17 @@ export default function AdminAppointments() {
         <div><h1>المواعيد</h1>
           <div className="sub">{toArabicDate(todayIso())} · {todayCount} موعداً في بيانات {toArabicDate(store.rules.demoDay)} · {all.length} في النظام كله</div></div>
         <div className="grow" />
+        <button className={`icon-btn${filtersOpen ? " on" : ""}`} onClick={() => setFiltersOpen((v) => !v)}
+          aria-label="الفلاتر" title="الفلاتر">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <path d="M4 6h16M7 12h10M10 18h4" />
+          </svg>
+        </button>
         <button className="btn gold" onClick={() => setAdding(true)}>+ موعد جديد</button>
         
       </div>
       <div className="content">
-        <div className="card soft between">
+        <div className={`card soft between filters${filtersOpen ? " open" : ""}`}>
           <div className="row" style={{ gap: 8 }}>
             <span className="tiny">الفرع</span>
             <button className={`chip${branch === "all" ? " on" : ""}`} onClick={() => setBranch("all")}>كل الفروع</button>
@@ -72,9 +79,23 @@ export default function AdminAppointments() {
                   <td><span className={`badge ${a.status === "COMPLETED" ? "green" : a.status === "CANCELLED" ? "grey" : "sky"}`}>{store.statusLabel(a.status)}</span></td>
                   <td>
                     <div className="row-actions">
-                      <button className="btn sm" onClick={() => setEditing({ id: a.id })}>تعديل</button>
-                      <button className="btn sm" disabled={a.status === "CANCELLED"} onClick={() => setCancelFor({ id: a.id, label: `${a.bookingCode} — ${a.patientNameAr}` })}>إلغاء</button>
-                      <button className="btn sm danger-outline" onClick={() => setDeleteFor({ id: a.id, label: `${a.bookingCode} — ${a.patientNameAr}` })}>حذف</button>
+                      <button className="icon-btn" onClick={() => setEditing({ id: a.id })} aria-label="تعديل الموعد" title="تعديل الموعد">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M4 20h4l10-10-4-4L4 16v4zM14 6l4 4" />
+                        </svg>
+                      </button>
+                      <button className="icon-btn" disabled={a.status === "CANCELLED"} onClick={() => setCancelFor({ id: a.id, label: `${a.bookingCode} — ${a.patientNameAr}` })}
+                        aria-label="إلغاء الموعد" title="إلغاء الموعد">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="8" /><path d="M9 9l6 6M15 9l-6 6" />
+                        </svg>
+                      </button>
+                      <button className="icon-btn danger" onClick={() => setDeleteFor({ id: a.id, label: `${a.bookingCode} — ${a.patientNameAr}` })}
+                        aria-label="حذف الموعد" title="حذف الموعد">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13M10 11v6M14 11v6" />
+                        </svg>
+                      </button>
                     </div>
                   </td>
                 </tr>

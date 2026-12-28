@@ -112,6 +112,17 @@ h1, h2, h3, p { margin: 0; }
 .btn.gold:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
 .btn.ghost { background: transparent; }
 .btn.sm { padding: 7px 11px; font-size: 11.5px; border-radius: 11px; }
+.btn { min-height: 36px; }
+.btn.sm { min-height: 30px; }
+/* Icon-only actions keep a 44px touch target even when the glyph is small. */
+.icon-btn { width: 44px; height: 44px; display: inline-grid; place-items: center; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.icon-btn svg { width: 18px; height: 18px; }
+.icon-btn:hover { background: var(--surface-2); }
+.icon-btn.danger { color: #A33327; border-color: #EFC9C4; }
+.icon-btn:disabled { opacity: .45; cursor: not-allowed; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+@media (max-width: 900px) { .filters:not(.open) { display: none; } }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 
 .field {
