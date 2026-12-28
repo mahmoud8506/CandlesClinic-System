@@ -44,6 +44,8 @@ interface Store {
   notify: (message: string) => void;
   cloud: { connected: boolean; label: string };
   resetLocalData: () => void;
+  /** Wipes this browser's copy of the app data and reloads, for a device stuck on an old copy. */
+  clearBrowserData: () => void;
   // Admin writes. Every one of them lands in the device store immediately.
   addDepartment: (input: { nameAr: string; descriptionAr: string }) => string;
   deleteDepartment: (id: string) => { ok: boolean; reason?: string };
@@ -99,15 +101,118 @@ function loadAudit(): AuditEntry[] {
 }
 const ACTOR_KEY = "candles.actor.v1";
 
-function loadSeedLocal(): Seed {
+/**
+ * Bump this whenever `shared/seed.json` changes its accounts or its reference data.
+ * A device keeps its own copy of the seed in local storage; with no version on that
+ * copy it keeps checking a password against an older seed forever, which is how a
+ * correct password gets refused after a deploy.
+ */
+export const SEED_VERSION = 3;
+
+const BUNDLE = seedJson as unknown as Seed;
+
+/** Fingerprint of the bundled accounts and reference data: catches a seed edit that forgot the bump. */
+function bundleFingerprint(): string {
+  return sha256Hex(JSON.stringify({
+    version: SEED_VERSION,
+    staff: BUNDLE.staff.map((s) => [s.id, s.username, s.passwordHash, s.role, s.isActive]),
+    departments: BUNDLE.departments.map((d) => d.id),
+    services: BUNDLE.services.map((s) => [s.id, s.priceEgp, s.durationMinutes]),
+    doctors: BUNDLE.doctors.map((d) => d.id),
+    offers: BUNDLE.offers.map((o) => o.id),
+  }));
+}
+
+function freshBundle(): Seed {
+  return structuredClone(BUNDLE);
+}
+
+function readMode(): "demo" | "live" {
+  try { return (localStorage.getItem(MODE_KEY) as "demo" | "live" | null) ?? "demo"; } catch { return "demo"; }
+}
+
+/** Write the device copy together with the seed version it came from. */
+function writeSeed(seed: Seed): void {
   try {
-    const raw = localStorage.getItem(SEED_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Seed;
-      if (parsed && Array.isArray(parsed.appointments) && parsed.appointments.length > 0) return parsed;
-    }
+    localStorage.setItem(SEED_KEY, JSON.stringify({ version: SEED_VERSION, fingerprint: bundleFingerprint(), seed }));
   } catch {}
-  return structuredClone(seedJson as unknown as Seed);
+}
+
+function isSeedShape(value: unknown): value is Seed {
+  const s = value as Seed | null;
+  if (!s || typeof s !== "object") return false;
+  if (!Array.isArray(s.staff) || s.staff.length === 0) return false;
+  if (!s.staff.every((x) => x && typeof x.id === "string" && typeof x.username === "string" && typeof x.role === "string")) return false;
+  return ["departments", "services", "doctors", "appointments", "offers", "patients", "doctorSchedules", "doctorServices"]
+    .every((k) => Array.isArray((s as unknown as Record<string, unknown>)[k]));
+}
+
+function unionById<T extends { id: string }>(base: T[], extra: T[]): T[] {
+  return [...base, ...extra.filter((x) => !base.some((y) => y.id === x.id))];
+}
+
+/**
+ * A copy stored by an older seed: keep what the clinic made itself (patients,
+ * appointments, its own rows) and take accounts and reference data from the bundle.
+ */
+function reseedFromBundle(stored: Seed): Seed {
+  const b = freshBundle();
+  return {
+    ...b,
+    staff: unionById(b.staff, stored.staff ?? []),
+    departments: unionById(b.departments, stored.departments ?? []),
+    services: unionById(b.services, stored.services ?? []),
+    doctors: unionById(b.doctors, stored.doctors ?? []),
+    offers: unionById(b.offers, stored.offers ?? []),
+    doctorSchedules: unionById(b.doctorSchedules, stored.doctorSchedules ?? []),
+    doctorServices: [
+      ...b.doctorServices,
+      ...(stored.doctorServices ?? []).filter(
+        (x) => !b.doctorServices.some((y) => y.doctorId === x.doctorId && y.serviceId === x.serviceId)),
+    ],
+    patients: stored.patients ?? b.patients,
+    appointments: stored.appointments ?? b.appointments,
+    purchasedPackages: stored.purchasedPackages ?? b.purchasedPackages,
+    familyMembers: stored.familyMembers ?? b.familyMembers,
+    reviews: stored.reviews ?? b.reviews,
+  };
+}
+
+/** Never leave a device with no way in: an active admin account always exists. */
+function ensureAdmin(seed: Seed): Seed {
+  if (seed.staff.some((s) => s.role === "ADMIN" && s.isActive)) return seed;
+  const admin = BUNDLE.staff.find((s) => s.role === "ADMIN");
+  if (!admin) return seed;
+  return { ...seed, staff: unionById([{ ...admin, isActive: true }], seed.staff) };
+}
+
+function loadSeedLocal(): Seed {
+  let raw: string | null = null;
+  try { raw = localStorage.getItem(SEED_KEY); } catch { return freshBundle(); }
+  if (!raw) return freshBundle();
+  let parsed: unknown;
+  try { parsed = JSON.parse(raw); } catch { return freshBundle(); }
+  const holder = parsed as { version?: unknown; fingerprint?: unknown; seed?: unknown } | null;
+  const wrapped = !!holder && typeof holder === "object" && holder.seed !== undefined;
+  const stored: unknown = wrapped ? holder!.seed : parsed;
+  const version = wrapped && typeof holder!.version === "number"
+    ? holder!.version
+    : (typeof (stored as { seedVersion?: unknown } | null)?.seedVersion === "number"
+        ? (stored as { seedVersion: number }).seedVersion
+        : null);
+  const fingerprint = wrapped && typeof holder!.fingerprint === "string" ? holder!.fingerprint : null;
+
+  // Unusable copy: fall back to the bundled seed rather than locking the device out.
+  if (!isSeedShape(stored)) return freshBundle();
+
+  if (version === null) {
+    // A copy from a deploy that stored no version: there is no telling how old it is.
+    // Demo data is replaced; a database the clinic started itself is kept, with the
+    // bundled admin account put back if its own accounts have none.
+    return readMode() === "live" ? ensureAdmin(stored) : freshBundle();
+  }
+  if (version < SEED_VERSION || fingerprint !== bundleFingerprint()) return reseedFromBundle(stored);
+  return stored;
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -118,7 +223,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (!raw) return null;
       const saved = JSON.parse(raw) as { staffId?: string; patient?: boolean };
       if (saved.patient) return PATIENT_ACTOR;
-      const staff = seedJson.staff.find((s) => s.id === saved.staffId);
+      const staff = seed.staff.find((s) => s.id === saved.staffId);
       if (!staff || !staff.isActive) return null;
       return {
         id: staff.id, role: staff.role as Role, doctorId: staff.doctorId ?? undefined,
@@ -147,9 +252,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => { applyTheme(theme); }, [theme]);
 
-  useEffect(() => {
-    try { localStorage.setItem(SEED_KEY, JSON.stringify(seed)); } catch {}
-  }, [seed]);
+  useEffect(() => { writeSeed(seed); }, [seed]);
 
   const notify = useCallback((message: string) => {
     setToast(message);
@@ -164,7 +267,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback<Store["signIn"]>((username, password) => {
     const user = seed.staff.find((s) => s.username.toLowerCase() === username.trim().toLowerCase());
-    if (!user) return { ok: false, error: "مفيش حساب بالاسم ده" };
+    // Two different failures, said differently: the account itself, or the password.
+    if (!user) return { ok: false, error: "الحساب مش موجود — اتأكد من اسم المستخدم" };
     if (!user.isActive) return { ok: false, error: "الحساب موقوف — كلّم مدير النظام" };
     if (!user.passwordHash || sha256Hex(password) !== user.passwordHash) {
       return { ok: false, error: "كلمة المرور غلط" };
@@ -559,13 +663,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setSeed(clean);
     setAudit([]);
     setMode("live");
+    writeSeed(clean);
     try {
-      localStorage.setItem(SEED_KEY, JSON.stringify(clean));
       localStorage.setItem(MODE_KEY, "live");
       localStorage.setItem(AUDIT_KEY, "[]");
     } catch {}
     notify("تم بدء قاعدة بيانات جديدة — الحساب الوحيد الموجود هو حسابك");
   }, [seed, notify]);
+
+  const clearBrowserData = useCallback(() => {
+    try {
+      Object.keys(localStorage).filter((k) => k.startsWith("candles.")).forEach((k) => localStorage.removeItem(k));
+    } catch {}
+    window.location.reload();
+  }, []);
 
   const value = useMemo<Store>(() => ({
     rules,
@@ -598,11 +709,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     addDoctor, deleteDoctor, addOffer, deleteOffer, updateOffer, addPatient, deletePatient, deleteAppointment,
     audit, updateDepartment, updateDoctor, addStaff, updateStaff, deleteStaff, updatePatient,
     upsertSchedule, doctorServicesFor, setDoctorServices,
-    mode, exportBackup, startCleanDatabase,
+    mode, exportBackup, startCleanDatabase, clearBrowserData,
     resetLocalData: () => {
-      const fresh = structuredClone(seedJson as unknown as Seed);
+      const fresh = freshBundle();
       setSeed(fresh);
-      try { localStorage.setItem(SEED_KEY, JSON.stringify(fresh)); } catch {}
+      writeSeed(fresh);
       notify("تم استرجاع بيانات العرض");
     },
   }), [seed, actor, theme, signIn, signInAsPatient, setStaffPassword, logout, setTheme, canDo, appointmentsFor, book, setStatus,
@@ -610,7 +721,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
        addDepartment, deleteDepartment, addService, updateService, deleteService, addDoctor,
        deleteDoctor, addOffer, deleteOffer, updateOffer, addPatient, deletePatient, deleteAppointment,
        audit, updateDepartment, updateDoctor, addStaff, updateStaff, deleteStaff, updatePatient,
-       upsertSchedule, doctorServicesFor, setDoctorServices, mode, exportBackup, startCleanDatabase]);
+       upsertSchedule, doctorServicesFor, setDoctorServices, mode, exportBackup, startCleanDatabase, clearBrowserData]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

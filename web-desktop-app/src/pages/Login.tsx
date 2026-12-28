@@ -6,7 +6,8 @@ export default function Login() {
   const store = useStore();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [show, setShow] = useState(false);
+  // The owner asked to see what he types. Visible by default, with a way to hide it again.
+  const [show, setShow] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -58,8 +59,14 @@ export default function Login() {
                 placeholder="••••••••"
               />
               <button type="button" className="pwd-toggle" onClick={() => setShow((s) => !s)}
+                title={show ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
                 aria-label={show ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}>
-                {show ? "إخفاء" : "إظهار"}
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M1.9 12S5.5 5.6 12 5.6 22.1 12 22.1 12 18.5 18.4 12 18.4 1.9 12 1.9 12Z" />
+                  <circle cx="12" cy="12" r="3.1" />
+                  {show ? null : <path d="M3.6 20.4 20.4 3.6" />}
+                </svg>
               </button>
             </div>
           </label>
@@ -91,6 +98,13 @@ export default function Login() {
             <div className="tiny" style={{ marginTop: 8 }}>الحرف الكبير C والعلامة @ مطلوبين. الملاحظة دي بتتشال قبل التشغيل الحقيقي.</div>
           </div>
         ) : null}
+
+        <div className="login-reset">
+          <button type="button" className="lnk-reset" onClick={() => {
+            const sure = window.confirm("هنمسح بيانات المتصفح على الجهاز ده ونرجع لبيانات النسخة الأصلية. تكمل؟");
+            if (sure) store.clearBrowserData();
+          }}>مسح بيانات المتصفح وإعادة التهيئة</button>
+        </div>
       </form>
     </div>
   );
