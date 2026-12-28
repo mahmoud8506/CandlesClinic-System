@@ -43,7 +43,7 @@ export default function AdminAppointments() {
         <div className="grid g3">
           <div className="kpi"><div className="t">عدد المواعيد المعروضة</div><div className="v">{list.length}</div></div>
           <div className="kpi"><div className="t">مكتملة</div><div className="v">{list.filter((a) => a.status === "COMPLETED").length}</div></div>
-          <div className="kpi"><div className="t">إيراد المكتمل</div><div className="v">{revenue.toLocaleString("en-US")} <small>ج.م</small></div></div>
+          <div className="kpi"><div className="t">إيراد الزيارات المكتملة</div><div className="v">{revenue.toLocaleString("en-US")} <small>ج.م</small></div></div>
         </div>
 
         <div className="card">

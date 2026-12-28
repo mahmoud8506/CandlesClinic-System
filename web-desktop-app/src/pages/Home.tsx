@@ -52,7 +52,7 @@ export default function Home() {
               const services = store.seed.services.filter((s) => s.departmentId === d.id && s.isActive);
               return (
                 <div className="dept-card" key={d.id}>
-                  <div className="band"><span>{d.nameAr}</span></div>
+                  <div className="band" aria-hidden />
                   <div className="body">
                     <b style={{ fontSize: 13 }}>{d.nameAr}</b>
                     <div className="tiny" style={{ marginTop: 4 }}>{d.descriptionAr}</div>
