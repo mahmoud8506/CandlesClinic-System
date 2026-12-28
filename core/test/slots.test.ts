@@ -3,10 +3,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "fs";
 import { join } from "path";
 import { buildSlots, countSlots } from "../src/slots";
-import { loadSeed, SHARED_DIR } from "../src/seed";
+import { loadSeed, loadRules, SHARED_DIR } from "../src/seed";
 import type { DoctorSchedule } from "../src/types";
 
 const seed = loadSeed();
+loadRules();   // configures the pure modules from shared/rules.json
 const scheduleOf = (doctorId: string): DoctorSchedule => {
   const s = seed.doctorSchedules.find((x) => x.doctorId === doctorId && x.isActive);
   assert.ok(s, `schedule for ${doctorId}`);

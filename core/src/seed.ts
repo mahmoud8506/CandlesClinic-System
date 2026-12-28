@@ -1,6 +1,9 @@
 import { readFileSync } from "fs";
 import { join } from "path";
 import type { Seed } from "./types";
+import { configure, type ClinicRules } from "./rules";
+
+export type { ClinicRules };
 
 import { existsSync } from "fs";
 
@@ -34,24 +37,15 @@ export function loadSeed(): Seed {
   return cached;
 }
 
-export interface ClinicRules {
-  clinic: { nameAr: string; nameEn: string; productName: string };
-  timezone: string;
-  currency: string;
-  demoDay: string;
-  consultFees: { newVisit: number; followUp: number; online: number };
-  permissions: Record<string, string[]>;
-  money: { seeVisitPrice: string[]; seeAccounts: string[]; seeReports: string[] };
-  themes: { id: string; nameAr: string; dark: boolean }[];
-}
+let rulesCache: ClinicRules | null = null;
 
-let rules: ClinicRules | null = null;
-
+/** Node-side loader: reads shared/rules.json and configures the pure modules. */
 export function loadRules(): ClinicRules {
-  if (!rules) {
-    rules = readJson<ClinicRules>("rules.json");
+  if (!rulesCache) {
+    rulesCache = readJson<ClinicRules>("rules.json");
   }
-  return rules;
+  configure({ rules: rulesCache });
+  return rulesCache;
 }
 
 export function conformanceFixtures(): { cases: unknown[] } {

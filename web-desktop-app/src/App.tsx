@@ -1,0 +1,95 @@
+import { Navigate, Route, Routes, NavLink, useNavigate } from "react-router-dom";
+import { useStore } from "./store";
+import type { Role } from "../../core/src";
+import Login from "./pages/Login";
+import Home from "./pages/Home";
+import Book from "./pages/Book";
+import Ticket from "./pages/Ticket";
+import MyAppointments from "./pages/MyAppointments";
+import DoctorPortal from "./pages/DoctorPortal";
+import Queue from "./pages/Queue";
+import AdminDashboard from "./pages/AdminDashboard";
+import AdminDepartments from "./pages/AdminDepartments";
+import AdminServices from "./pages/AdminServices";
+import AdminThemes from "./pages/AdminThemes";
+
+const NAV: Record<Role, { to: string; label: string; icon: string }[]> = {
+  PATIENT: [
+    { to: "/", label: "الرئيسية", icon: "✦" },
+    { to: "/book", label: "حجز موعد", icon: "🗓" },
+    { to: "/appointments", label: "مواعيدي", icon: "☑" },
+  ],
+  DOCTOR: [{ to: "/doctor", label: "بوابة اليوم", icon: "🩺" }],
+  SECRETARY: [{ to: "/queue", label: "طابور اليوم", icon: "📋" }],
+  ADMIN: [
+    { to: "/admin", label: "لوحة الإدارة", icon: "▦" },
+    { to: "/admin/departments", label: "الأقسام والخدمات", icon: "🗂" },
+    { to: "/admin/services", label: "الخدمات والأسعار", icon: "💲" },
+    { to: "/admin/themes", label: "الثيمات", icon: "🎨" },
+  ],
+};
+
+const ROLE_LABEL: Record<Role, string> = {
+  PATIENT: "مريضة",
+  DOCTOR: "طبيب",
+  SECRETARY: "سكرتيرة",
+  ADMIN: "مدير النظام",
+};
+
+export function App() {
+  const store = useStore();
+  const navigate = useNavigate();
+
+  if (!store.actor) {
+    return (
+      <Routes>
+        <Route path="*" element={<Login />} />
+      </Routes>
+    );
+  }
+
+  const nav = NAV[store.actor.role];
+
+  return (
+    <div className="app">
+      <aside className="side">
+        <div className="brand">
+          <div className="brand-mark">✦</div>
+          <div>
+            <b>{store.rules.clinic.nameAr}</b>
+            <span>{store.rules.clinic.nameEn}</span>
+          </div>
+        </div>
+        {nav.map((item) => (
+          <NavLink key={item.to} to={item.to} end className={({ isActive }) => `nav-item${isActive ? " active" : ""}`}>
+            <span aria-hidden>{item.icon}</span>
+            {item.label}
+          </NavLink>
+        ))}
+        <div className="side-foot">
+          <div className="t">الدور الحالي</div>
+          <div className="v">{ROLE_LABEL[store.actor.role]} · {store.actor.displayNameAr}</div>
+          <button className="btn sm ghost" style={{ marginTop: 9, width: "100%" }} onClick={() => { store.logout(); navigate("/"); }}>
+            تسجيل الخروج
+          </button>
+        </div>
+      </aside>
+      <main className="main">
+        <Routes>
+          <Route path="/" element={store.actor.role === "PATIENT" ? <Home /> : <Navigate to={nav[0].to} />} />
+          <Route path="/book" element={<Book />} />
+          <Route path="/ticket/:code" element={<Ticket />} />
+          <Route path="/appointments" element={<MyAppointments />} />
+          <Route path="/doctor" element={<DoctorPortal />} />
+          <Route path="/queue" element={<Queue />} />
+          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/departments" element={<AdminDepartments />} />
+          <Route path="/admin/services" element={<AdminServices />} />
+          <Route path="/admin/themes" element={<AdminThemes />} />
+          <Route path="*" element={<Navigate to={nav[0].to} />} />
+        </Routes>
+      </main>
+      {store.toast ? <div className="toast">{store.toast}</div> : null}
+    </div>
+  );
+}

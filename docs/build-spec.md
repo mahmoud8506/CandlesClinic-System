@@ -91,6 +91,21 @@ content, prices and services are identical. Dark themes switch text to a light i
 Admin-only «الثيمات» page in settings: a scrollable two-column grid, the current theme marked.
 The chosen theme is stored once in the core and applied on all three surfaces.
 
+## Database rules (Turso)
+
+- **A new database for this system.** Never point CandlesClinic-System at, migrate, or reuse an
+  existing clinic database: another app's live bookings live there, and its schema has no
+  `IF NOT EXISTS`, so the first run would die on "table already exists". Create a fresh database and
+  apply `schema.sql` (which is written with `IF NOT EXISTS` throughout).
+- **One writer.** A device holding the Turso token writes straight to the database with no server in
+  between, so two devices editing the same day can overwrite each other row by row. Writes that
+  change a day's agenda (book, move, cancel, status change) go through one path per clinic and are
+  rejected with a stale-version error instead of silently overwriting. Last-write handling is
+  explicit, never pretended to be conflict-free.
+- **The token never ships in the web build.** The public web bundle holds no credentials; it talks to
+  the demo seed or to a thin API. Only the desktop and the Android shell may hold a token, and only
+  one of them at a time is the writer.
+
 ## Delivery
 
 - GitHub Actions: `android-apk.yml` → `CandlesClinic-android.apk`; `desktop-exe.yml` on

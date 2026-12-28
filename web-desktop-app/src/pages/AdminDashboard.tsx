@@ -1,0 +1,60 @@
+import { Link } from "react-router-dom";
+import { useStore } from "../store";
+import { toArabicDate } from "../../../core/src";
+
+export default function AdminDashboard() {
+  const store = useStore();
+  if (!store.can("accounts.view")) {
+    return <div className="content"><div className="card">هذه الشاشة لمدير النظام فقط.</div></div>;
+  }
+  const today = store.seed.appointments.filter((a) => a.appointmentDate === store.rules.demoDay);
+  const completed = store.seed.appointments.filter((a) => a.status === "COMPLETED");
+  const revenue = completed.reduce((sum, a) => sum + store.price(a.serviceId), 0);
+  const departments = store.seed.departments;
+  const activeDepartments = departments.filter((d) => d.isActive).length;
+
+  const perService = store.seed.services
+    .map((s) => ({ name: s.nameAr, count: store.seed.appointments.filter((a) => a.serviceId === s.id).length }))
+    .sort((a, b) => b.count - a.count);
+
+  return (
+    <>
+      <div className="topbar">
+        <div><h1>لوحة الإدارة المتكاملة</h1><div className="sub">{toArabicDate(store.rules.demoDay)} · كل الفروع</div></div>
+        <div className="grow" /><span className="badge gold">مدير النظام</span>
+      </div>
+      <div className="content">
+        <div className="grid g4">
+          <div className="kpi"><div className="t">حجوزات اليوم</div><div className="v">{today.length}</div></div>
+          <div className="kpi"><div className="t">إيراد الزيارات المكتملة</div><div className="v">{revenue.toLocaleString("en-US")} <small>ج.م</small></div></div>
+          <div className="kpi"><div className="t">الأقسام المفعّلة</div><div className="v">{activeDepartments} <small>من {departments.length}</small></div></div>
+          <div className="kpi"><div className="t">الأطباء</div><div className="v">{store.seed.doctors.length}</div></div>
+        </div>
+
+        <div className="grid g2">
+          <div className="card">
+            <b style={{ fontSize: 13 }}>أفضل الخدمات</b>
+            <table style={{ marginTop: 8 }}>
+              <thead><tr><th>الخدمة</th><th>عدد الحجوزات</th><th>السعر</th></tr></thead>
+              <tbody>
+                {perService.map((s) => (
+                  <tr key={s.name}><td>{s.name}</td><td className="mono">{s.count}</td>
+                    <td className="mono">{store.seed.services.find((x) => x.nameAr === s.name)?.priceEgp} ج.م</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="card">
+            <b style={{ fontSize: 13 }}>إدارة النظام</b>
+            <div className="grid" style={{ marginTop: 10 }}>
+              <Link className="btn" to="/admin/departments">إدارة الأقسام والخدمات — {departments.length} أقسام · {store.seed.services.length} خدمات</Link>
+              <Link className="btn" to="/admin/services">الخدمات والأسعار — تعديل السعر والقسم</Link>
+              <Link className="btn" to="/admin/themes">الثيمات — {store.rules.themes.length} ثيم</Link>
+            </div>
+            <p className="note" style={{ marginTop: 12 }}>الحسابات والتقارير المالية تظهر هنا فقط — مش في شاشة السكرتيرة ولا الطبيب.</p>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

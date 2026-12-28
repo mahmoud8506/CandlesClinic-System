@@ -5,6 +5,7 @@ import { offerDiscountPercent, servicePrice } from "../src/pricing";
 import { toArabicDate, toArabicTime } from "../src/time";
 
 const seed = loadSeed();
+loadRules();   // configures the pure modules from shared/rules.json
 const rules = loadRules();
 
 test("the brand is عيادات كاندلز / Candles Clinics and the product stays Candles Appointment", () => {

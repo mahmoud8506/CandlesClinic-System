@@ -1,4 +1,4 @@
-import { loadRules } from "./seed";
+import { rules } from "./rules";
 import type { Actor, Appointment, Role } from "./types";
 
 export class PermissionError extends Error {
@@ -9,8 +9,7 @@ export class PermissionError extends Error {
 }
 
 export function can(actor: Actor, capability: string): boolean {
-  const rules = loadRules();
-  return (rules.permissions[actor.role] ?? []).includes(capability);
+  return (rules().permissions[actor.role] ?? []).includes(capability);
 }
 
 export function assertCan(actor: Actor, capability: string): void {
@@ -21,16 +20,16 @@ export function assertCan(actor: Actor, capability: string): void {
 
 /** Admin sees every price and every money screen; the secretary only the visit price. */
 export function canSeeVisitPrice(role: Role): boolean {
-  return loadRules().money.seeVisitPrice.includes(role);
+  return rules().money.seeVisitPrice.includes(role);
 }
 
 /** Accounts, revenue and financial reports are admin-only. */
 export function canSeeAccounts(role: Role): boolean {
-  return loadRules().money.seeAccounts.includes(role);
+  return rules().money.seeAccounts.includes(role);
 }
 
 export function canSeeReports(role: Role): boolean {
-  return loadRules().money.seeReports.includes(role);
+  return rules().money.seeReports.includes(role);
 }
 
 /** A doctor never sees money — not on his appointments, not as a total. */

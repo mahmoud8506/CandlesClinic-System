@@ -1,5 +1,5 @@
 import type { Seed, Service, Offer } from "./types";
-import { loadRules } from "./seed";
+import { rules } from "./rules";
 
 export function findService(seed: Seed, serviceId: string): Service {
   const service = seed.services.find((s) => s.id === serviceId);
@@ -27,5 +27,5 @@ export function offerDiscountPercent(offer: Offer): number {
 }
 
 export function consultFees() {
-  return loadRules().consultFees;
+  return rules().consultFees;
 }

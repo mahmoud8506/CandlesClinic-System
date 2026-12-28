@@ -6,6 +6,7 @@ import { doctorDay, queueDay } from "../src/views";
 import type { Actor } from "../src/types";
 
 const seed = loadSeed();
+loadRules();   // configures the pure modules from shared/rules.json
 const DAY = loadRules().demoDay;
 
 const admin: Actor = { id: "stf-admin", role: "ADMIN" };
