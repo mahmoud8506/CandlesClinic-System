@@ -38,7 +38,7 @@ export default function AdminDashboard() {
         <div className="grow" />
       </div>
       <div className="content">
-        <div className="grid g2">
+        <div className="kpi-pair">
           <div className="kpi">
             <div className="t">إيراد الزيارات المكتملة</div>
             <div className="v">{revenue.toLocaleString("en-US")} <small>ج.م</small></div>
@@ -50,7 +50,7 @@ export default function AdminDashboard() {
             <div className="tiny" style={{ marginTop: 4 }}>{waiting} في الانتظار</div>
           </div>
         </div>
-        <div className="grid g2">
+        <div className="kpi-pair">
           <div className="kpi">
             <div className="t">الأقسام المفعّلة</div>
             <div className="v">{activeDepartments} <small>من {departments.length}</small></div>
@@ -93,7 +93,7 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        <div className="grid g2">
+        <div className="kpi-pair">
           <div className="card">
             <div className="card-head"><h2>أفضل الخدمات</h2></div>
             <div className="svc-list">

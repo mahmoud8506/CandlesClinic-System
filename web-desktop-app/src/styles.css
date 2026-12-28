@@ -457,3 +457,7 @@ html { scroll-behavior: smooth; }
   .fab { height: 48px; padding: 0 16px; font-size: 12.5px; inset-inline-start: 14px; bottom: 14px; }
   .content { padding-bottom: 96px !important; }
 }
+
+/* Two KPI cards stay side by side even on a phone, as in the approved mock-up. */
+.kpi-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 420px) { .kpi-pair .kpi .v { font-size: 20px; } .kpi-pair .kpi { padding: 12px; } }
