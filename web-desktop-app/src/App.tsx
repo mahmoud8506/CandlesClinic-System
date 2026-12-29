@@ -64,7 +64,7 @@ export function App() {
 
   if (!store.actor) {
     // The public landing page is what a visitor sees first; the role screen for
-    // staff lives behind «دخول الموظفين».
+    // Staff sign in at their own address, #/staff; the public pages carry no entry to it.
     return (
       <Routes>
         <Route path="/staff" element={<Login />} />

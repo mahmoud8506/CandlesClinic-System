@@ -75,16 +75,14 @@ export default function Landing() {
               <button className="chip" style={{ padding: "8px 14px" }} onClick={() => { store.logout(); navigate("/"); }}>خروج</button>
             </>
           ) : (
-            <>
-              <button className="chip" style={{ padding: "8px 14px" }} onClick={() => navigate("/staff")}>دخول</button>
-              <button className="chip" style={{ padding: "8px 14px" }} onClick={() => navigate("/staff")}>دخول الموظفين</button>
-            </>
+            /* الدخول للموظفين على عنوانه المستقل #/staff، ولا يظهر في الشريط العام */
+            null
           )}
           <button className="btn gold" style={{ padding: "10px 18px", fontSize: 12 }} onClick={() => startBooking()}>احجزي موعدك الآن</button>
         </div>
       </div>
 
-      <div className="websec" id="top" style={{ padding: "18px 40px 8px" }}>
+      <div className="websec sec-hero" id="top">
         <div className="hero-l" id="nearest">
           <img className="hero-img" src={img("hero-treatment.jpg")} alt="" />
           <div className="hero-veil" />
@@ -123,10 +121,10 @@ export default function Landing() {
         </div>
       </div>
 
-      <div className="websec" id="departments" style={{ padding: "6px 40px 8px" }}>
-        <div className="between" style={{ marginBottom: 8 }}>
-          <b style={{ fontSize: 14 }}>أقسام العيادة</b>
-          <a className="tiny lnk" href="#departments">عرض كل الأقسام ‹</a>
+      <div className="websec sec-depts" id="departments">
+        <div className="sec-head">
+          <b>أقسام العيادة</b>
+          <a className="sec-link" href="#departments">عرض كل الأقسام ‹</a>
         </div>
         <div className="dgrid">
           {departments.map((d) => {
@@ -160,10 +158,10 @@ export default function Landing() {
         </div>
       </div>
 
-      <div className="websec" id="offers" style={{ padding: "4px 40px 12px" }}>
-        <div className="between" style={{ marginBottom: 8 }}>
-          <b style={{ fontSize: 14 }}>العروض والباقات</b>
-          <a className="tiny lnk" href="#offers">عرض كل العروض ‹</a>
+      <div className="websec sec-offers" id="offers">
+        <div className="sec-head">
+          <b>العروض والباقات</b>
+          <a className="sec-link" href="#offers">عرض كل العروض ‹</a>
         </div>
         <div className="dgrid">
           {offers.map((o) => {
