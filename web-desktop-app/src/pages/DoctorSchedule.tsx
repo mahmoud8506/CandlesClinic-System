@@ -20,11 +20,11 @@ export default function DoctorSchedule() {
   return (
     <>
       <div className="topbar doc-top">
-        <div className="row" style={{ gap: 10, alignItems: "center" }}>
-          <Avatar name={me?.fullNameAr ?? ""} photo={me?.photoUrl} size={42} />
-          <div style={{ minWidth: 0 }}>
-            <h1>جدول المواعيد — {me?.fullNameAr}</h1>
-            <div className="sub">{me?.titleAr} · {toArabicDate(todayIso())} · بيانات {toArabicDate(store.rules.demoDay)} · جدولك أنت فقط</div>
+        <div className="doc-id">
+          <Avatar name={me?.fullNameAr ?? ""} photo={me?.photoUrl} size={38} />
+          <div className="doc-id-txt">
+            <h1>جدول المواعيد</h1>
+            <div className="sub">{me?.fullNameAr} · {me?.titleAr}</div>
           </div>
         </div>
         <div className="grow" />

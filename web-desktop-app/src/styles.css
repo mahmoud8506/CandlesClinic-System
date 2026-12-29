@@ -720,6 +720,21 @@ html.native {
   }
   html.native .btn.gold { box-shadow: 0 6px 14px -6px rgba(107, 33, 69, .5); }
 
+  /* doctor pages: one line for the page name, the name and title on a quiet second line,
+     the avatar inside the bar, and never a wrap into the logo */
+  html.native .topbar.doc-top { padding-inline-start: 12px; }
+  html.native .topbar.doc-top .grow { display: none; }
+  html.native .topbar.doc-top .doc-id { display: flex; align-items: center; gap: 9px; width: 100%; flex: 1 1 auto; min-width: 0; }
+  html.native .topbar.doc-top .doc-id-txt { min-width: 0; flex: 1 1 auto; text-align: start; }
+  html.native .topbar.doc-top .doc-id-txt h1 {
+    font-size: 14.5px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  html.native .topbar.doc-top .doc-id-txt .sub {
+    display: block; font-size: 10.5px; line-height: 1.4; margin-top: 2px; color: #8A7480;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  html.native .topbar.doc-top .doc-id .avatar { flex: 0 0 auto; }
+
   /* the bottom bar: its own surface, its own hairline, its own safe area */
   html.native .tabbar {
     background: #FFFFFF; border-top: 1px solid #F0E3E8;
