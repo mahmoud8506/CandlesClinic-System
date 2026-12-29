@@ -14,7 +14,7 @@ export default function Waitlist() {
       </div>
       <div className="content">
         <div className="card">
-          {rows.length === 0 ? <div className="empty-cell">مفيش حد في الانتظار دلوقتي.</div> : null}
+          {rows.length === 0 ? <div className="empty-cell">لا أحد في قائمة الانتظار الآن.</div> : null}
           <div className="svc-list">
             {rows.map((w) => {
               const free = store.slotsFor(w.doctorId, w.date).filter((s) => s.available).length;
@@ -36,7 +36,7 @@ export default function Waitlist() {
             })}
           </div>
         </div>
-        <div className="tiny">لما موعد يتفضى عند الطبيبة، «موعد» بتنقلها على أول وقت فاضي في نفس اليوم.</div>
+        <div className="tiny">عند توفّر موعد عند الطبيبة، زر «موعد» ينقل المريضة إلى أول وقت متاح في اليوم نفسه.</div>
       </div>
     </>
   );
