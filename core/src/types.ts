@@ -187,6 +187,8 @@ export interface Seed {
   /** Days closed or marked a holiday from the month view. */
   closedDays?: string[];
   holidays?: string[];
+  /** أيام اتصفّى حسابها وآخر اليوم فأتخبى إيرادها — المدير بس اللي يشوفه بعد كده. */
+  revenueHidden?: string[];
   [key: string]: unknown;
 }
 

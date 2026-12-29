@@ -14,6 +14,8 @@ import Notifications from "./pages/Notifications";
 import Reminders from "./pages/Reminders";
 import Queue from "./pages/Queue";
 import Waitlist from "./pages/Waitlist";
+import Upcoming from "./pages/Upcoming";
+import Revenue from "./pages/Revenue";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminDepartments from "./pages/AdminDepartments";
 import AdminDepartmentDetail from "./pages/AdminDepartmentDetail";
@@ -138,6 +140,8 @@ export function App() {
           <Route path="/doctor/schedule" element={allow(["DOCTOR", "ADMIN"], <DoctorSchedule />)} />
           <Route path="/queue" element={allow(["SECRETARY", "ADMIN"], <Queue />)} />
           <Route path="/waitlist" element={allow(["SECRETARY", "ADMIN"], store.can("waitlist.manage") ? <Waitlist /> : <Navigate to={nav[0].to} replace />)} />
+          <Route path="/upcoming" element={allow(["SECRETARY", "ADMIN"], store.can("appointments.viewAll") ? <Upcoming /> : <Navigate to={nav[0].to} replace />)} />
+          <Route path="/revenue" element={allow(["SECRETARY", "ADMIN"], store.can("money.view") ? <Revenue /> : <Navigate to={nav[0].to} replace />)} />
           <Route path="/admin" element={adminOnly(<AdminDashboard />)} />
           <Route path="/admin/departments" element={adminOnly(<AdminDepartments />)} />
           <Route path="/admin/departments/:id" element={adminOnly(<AdminDepartmentDetail />)} />

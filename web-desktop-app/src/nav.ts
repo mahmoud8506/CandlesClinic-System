@@ -16,6 +16,8 @@ export const NAV: Record<Role, { to: string; label: string; icon: string; cap?: 
   ],
   SECRETARY: [
     { to: "/queue", cap: "appointments.viewAll", label: "مواعيد اليوم", icon: "list" },
+    { to: "/upcoming", cap: "appointments.viewAll", label: "المواعيد القادمة", icon: "calendar" },
+    { to: "/revenue", cap: "money.view", label: "إيراد اليوم", icon: "chart" },
     { to: "/waitlist", cap: "waitlist.manage", label: "قائمة الانتظار", icon: "clock" },
     { to: "/reminders", cap: "appointments.viewAll", label: "تذكيرات الغد", icon: "gift" },
   ],

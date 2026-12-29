@@ -66,6 +66,8 @@ interface Store {
   moveWaitlist: (id: string, dir: -1 | 1) => void;
   promoteFromWaitlist: (id: string) => { ok: boolean; reason?: string };
   removeFromWaitlist: (id: string) => void;
+  /** تصفية الحساب آخر اليوم: تخفي إيراد اليوم عن السكرتيرة، والمدير بس يرجّعه. */
+  toggleRevenueHidden: (date: string) => void;
   /** The month view's long press: close a day or mark it a holiday. */
   toggleClosedDay: (date: string) => void;
   toggleHoliday: (date: string) => void;
@@ -861,6 +863,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     notify("تم حذف الطلب من قائمة الانتظار");
   }, [notify]);
 
+  const toggleRevenueHidden = useCallback<Store["toggleRevenueHidden"]>((date) => {
+    const hidden = (seed.revenueHidden ?? []).includes(date);
+    setSeed((prev) => {
+      const list = prev.revenueHidden ?? [];
+      return { ...prev, revenueHidden: hidden ? list.filter((d) => d !== date) : [...list, date] };
+    });
+    log({ action: "EDIT", entity: "إيراد اليوم", entityName: date, note: hidden ? "إظهار الإيراد" : "تصفية الحساب وإخفاء الإيراد" });
+    notify(hidden ? "تم إظهار إيراد اليوم" : "تم إخفاء إيراد اليوم بعد تصفية الحساب");
+  }, [seed.revenueHidden, log, notify]);
+
   const toggleClosedDay = useCallback<Store["toggleClosedDay"]>((date) => {
     setSeed((prev) => {
       const list = prev.closedDays ?? [];
@@ -1308,7 +1320,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     renameDepartment,
     moveService,
     slotsFor, dayIsFull, alternativesFor, waitlist, addToWaitlist, setWaitlistContact, moveWaitlist, promoteFromWaitlist, removeFromWaitlist,
-    toggleClosedDay, toggleHoliday, viewMode, setViewMode,
+    toggleClosedDay, toggleHoliday, toggleRevenueHidden, viewMode, setViewMode,
     doctorSchedule: (doctorId) => seed.doctorSchedules.find((s) => s.doctorId === doctorId && s.isActive),
     serviceName: (serviceId) => seed.services.find((s) => s.id === serviceId)?.nameAr ?? "",
     price: (serviceId) => servicePrice(seed, serviceId),
