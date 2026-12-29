@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useStore } from "../store";
-import { toArabicDate, toArabicTime, todayIso } from "../../../core/src";
+import { NavIcon } from "../components/Icon";
+import { toArabicDate, toArabicDigits, toArabicTime, todayIso } from "../../../core/src";
 
 export default function Home() {
   const store = useStore();
@@ -17,6 +18,12 @@ export default function Home() {
           <div className="sub">{toArabicDate(todayIso())} · فرع المنصورة والقاهرة الجديدة</div>
         </div>
         <div className="grow" />
+        {store.actor?.role === "PATIENT" ? (
+          <Link className="icon-btn bell-btn" to="/notifications" aria-label="تنبيهاتي" title="تنبيهاتي">
+            <NavIcon name="bell" />
+            {store.unreadNotices ? <span className="bell-count">{toArabicDigits(store.unreadNotices)}</span> : null}
+          </Link>
+        ) : null}
         {store.actor ? <span className="chip" style={{ padding: "8px 14px" }}>{store.actor.displayNameAr}</span> : null}
         <Link className="btn" to="/appointments">مواعيدي</Link>
         <Link className="btn gold" to="/book">احجزي موعدك الآن</Link>

@@ -9,6 +9,8 @@ import Ticket from "./pages/Ticket";
 import MyAppointments from "./pages/MyAppointments";
 import DoctorPortal from "./pages/DoctorPortal";
 import DoctorSchedule from "./pages/DoctorSchedule";
+import Notifications from "./pages/Notifications";
+import Reminders from "./pages/Reminders";
 import Queue from "./pages/Queue";
 import Waitlist from "./pages/Waitlist";
 import AdminDashboard from "./pages/AdminDashboard";
@@ -120,6 +122,8 @@ export function App() {
           <Route path="/offers/:id/book" element={<OfferBooking />} />
           <Route path="/packages" element={<MyPackages />} />
           <Route path="/account" element={<Account />} />
+          <Route path="/notifications" element={<Notifications />} />
+          <Route path="/reminders" element={allow(["SECRETARY", "ADMIN"], <Reminders />)} />
           <Route path="/support" element={<Support />} />
           <Route path="/doctor" element={allow(["DOCTOR", "ADMIN"], <DoctorPortal />)} />
           <Route path="/doctor/schedule" element={allow(["DOCTOR", "ADMIN"], <DoctorSchedule />)} />

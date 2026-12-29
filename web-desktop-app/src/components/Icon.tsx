@@ -3,6 +3,7 @@ import { MATERIAL_ICONS } from "./iconsMaterial";
 /** One icon family for the whole app: line icons on pastel rounded tiles. */
 export const ICONS: Record<string, string> = {
   home: "M3 10.5 12 3l9 7.5M5.5 9.5V20h13V9.5",
+  bell: "M12 3a5 5 0 0 0-5 5v4l-2 3h14l-2-3V8a5 5 0 0 0-5-5zM10 18a2 2 0 0 0 4 0",
   calendar: "M4 6.5h16v13H4zM8 3v4M16 3v4M4 11h16",
   check: "M4 6h16v14H4zM8 3v3M16 3v3M8.5 13.5l2.5 2.5 4.5-5",
   stethoscope: "M6 3v6a4 4 0 0 0 8 0V3M10 15a4 4 0 1 0 8 0v-2M18 9v4",

@@ -4,7 +4,7 @@ import rulesJson from "../../shared/rules.json";
 import seedJson from "../../shared/seed.json";
 import {
   configure, can, servicePrice, toArabicTime, buildSlots, STATUS_LABEL_AR, sha256Hex,
-  alternativeDoctors, nextFreeSlot, waitlistFor,
+  alternativeDoctors, nextFreeSlot, waitlistFor, noticesFor, messageFromTemplate, type PatientNotice, type TemplateFacts,
   type AlternativeOffer, type WaitlistEntry,
   type Appointment, type AppointmentStatus, type ClinicRules, type Seed, type Role,
 } from "../../core/src";
@@ -88,6 +88,13 @@ interface Store {
   updateAppointment: (id: string, patch: Partial<Appointment>) => { ok: boolean; reason?: string };
   bookByStaff: (input: { serviceId: string; doctorId: string; date: string; slotTime: string; patientNameAr: string; patientPhone: string }) => Appointment | null;
   audit: AuditEntry[];
+  /** The patient's own notices, read from her bookings. */
+  notices: PatientNotice[];
+  unreadNotices: number;
+  markNoticesRead: () => void;
+  /** A ready WhatsApp message from the clinic's template table. */
+  whatsappMessage: (templateId: string, facts: Partial<TemplateFacts>) => string;
+  templates: Seed["whatsappTemplates"];
   updateDepartment: (id: string, patch: { nameAr?: string; descriptionAr?: string }) => void;
   updateDoctor: (id: string, patch: Partial<Seed["doctors"][number]>) => void;
   addStaff: (input: { fullNameAr: string; role: Role; phone: string; branchId: string; username: string; password: string; doctorId?: string | null }) => string;
@@ -111,6 +118,7 @@ const THEME_KEY = "candles.theme";
 // same seed syncs across devices; until then this is the source of truth per device.
 const SEED_KEY = "candles.seed.v1";
 const AUDIT_KEY = "candles.audit.v1";
+const NOTICES_SEEN_KEY = "candles.notices.seen.v1";
 const MODE_KEY = "candles.mode.v1";
 
 export interface AuditEntry {
@@ -321,6 +329,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<string>(() => localStorage.getItem(THEME_KEY) ?? "base");
   const [toast, setToast] = useState<string | null>(null);
   const [audit, setAudit] = useState<AuditEntry[]>(loadAudit);
+  const [noticesSeenAt, setNoticesSeenAt] = useState<string>(() => {
+    try { return localStorage.getItem(NOTICES_SEEN_KEY) ?? ""; } catch { return ""; }
+  });
   const [mode, setMode] = useState<"demo" | "live">(() =>
     (localStorage.getItem(MODE_KEY) as "demo" | "live" | null) ?? "demo");
 
@@ -432,6 +443,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (actor.role === "PATIENT") list = list.filter((a) => a.patientId === actor.id);
     return [...list].sort((a, b) => a.slotTime.localeCompare(b.slotTime));
   }, [actor, seed]);
+
+  const notices = useMemo<PatientNotice[]>(() => {
+    const patientId = actor?.role === "PATIENT" ? actor.id : undefined;
+    const svcName = (id: string) => seed.services.find((x) => x.id === id)?.nameAr ?? id;
+    const docName = (id: string) => seed.doctors.find((x) => x.id === id)?.fullNameAr ?? id;
+    return noticesFor(seed.appointments, patientId, svcName, docName);
+  }, [actor, seed]);
+
+  const unreadNotices = useMemo(
+    () => (noticesSeenAt ? notices.filter((n) => n.at > noticesSeenAt).length : notices.length),
+    [notices, noticesSeenAt],
+  );
+
+  const markNoticesRead = useCallback(() => {
+    const now = new Date().toISOString();
+    setNoticesSeenAt(now);
+    try { localStorage.setItem(NOTICES_SEEN_KEY, now); } catch {}
+  }, []);
+
+  const whatsappMessage = useCallback(
+    (templateId: string, facts: Partial<TemplateFacts>) => messageFromTemplate(seed.whatsappTemplates, templateId, facts),
+    [seed.whatsappTemplates],
+  );
 
   /** A slot is taken when another live appointment already sits on it. */
   const slotTaken = (doctorId: string, date: string, slotTime: string, exceptId?: string) =>
@@ -1098,7 +1132,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     cloud: { connected: false, label: "السحابة غير متصلة — البيانات محفوظة على هذا الجهاز" },
     addDepartment, deleteDepartment, addService, updateService, deleteService, updateAppointment, bookByStaff,
     addDoctor, deleteDoctor, addOffer, deleteOffer, updateOffer, addPatient, deletePatient, deleteAppointment,
-    audit, updateDepartment, updateDoctor, addStaff, updateStaff, deleteStaff, updatePatient,
+    audit, notices, unreadNotices, markNoticesRead, whatsappMessage, templates: seed.whatsappTemplates,
+    updateDepartment, updateDoctor, addStaff, updateStaff, deleteStaff, updatePatient,
     upsertSchedule, doctorServicesFor, setDoctorServices,
     mode, exportBackup, startCleanDatabase, clearBrowserData,
     settings, updateSettings, addBranch, updateBranch, deleteBranch,
@@ -1113,7 +1148,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
        toggleDepartment, moveDepartment, renameDepartment, moveService, slotsFor, toast, notify,
        addDepartment, deleteDepartment, addService, updateService, deleteService, updateAppointment, bookByStaff, addDoctor,
        deleteDoctor, addOffer, deleteOffer, updateOffer, addPatient, deletePatient, deleteAppointment,
-       audit, updateDepartment, updateDoctor, addStaff, updateStaff, deleteStaff, updatePatient,
+       audit, notices, unreadNotices, markNoticesRead, whatsappMessage, seed.whatsappTemplates,
+    updateDepartment, updateDoctor, addStaff, updateStaff, deleteStaff, updatePatient,
        upsertSchedule, doctorServicesFor, setDoctorServices, mode, exportBackup, startCleanDatabase, clearBrowserData]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

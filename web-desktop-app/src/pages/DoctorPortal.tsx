@@ -18,7 +18,7 @@ export default function DoctorPortal() {
 
   return (
     <>
-      <div className="topbar">
+      <div className="topbar doc-top">
         <div className="row" style={{ gap: 10, alignItems: "center" }}>
           <Avatar name={me?.fullNameAr ?? ""} photo={me?.photoUrl} size={42} />
           <div style={{ minWidth: 0 }}>

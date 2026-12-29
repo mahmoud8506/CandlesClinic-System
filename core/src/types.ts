@@ -85,6 +85,8 @@ export interface Appointment {
   status: AppointmentStatus;
   source: AppointmentSource;
   notes: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface Offer {
@@ -135,6 +137,13 @@ export interface PurchasedPackage {
   status: string;
 }
 
+/** The clinic's own WhatsApp wording, one row per case, with {PatientName} style placeholders. */
+export interface WhatsAppTemplate {
+  id: string;
+  nameAr: string;
+  bodyAr: string;
+}
+
 export interface Seed {
   branches: Branch[];
   departments: Department[];
@@ -149,7 +158,7 @@ export interface Seed {
   purchasedPackages: PurchasedPackage[];
   reviews?: unknown[];
   articles?: unknown[];
-  whatsappTemplates?: unknown[];
+  whatsappTemplates?: WhatsAppTemplate[];
   doctorServices: { doctorId: string; serviceId: string }[];
   /** A full day does not refuse the patient; she waits here for a freed slot. */
   waitlist?: import("./waitlist").WaitlistEntry[];

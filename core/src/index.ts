@@ -15,3 +15,4 @@ export * from "./waitlist";
 export * from "./alternatives";
 
 export { sha256Hex } from "./crypto";
+export * from "./notify";
