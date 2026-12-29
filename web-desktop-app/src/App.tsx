@@ -73,6 +73,8 @@ export function App() {
     return (
       <Routes>
         <Route path="/staff" element={<Login />} />
+        {/* دخول الحسابات الشخصية من زر «دخول» في شريط الصفحة العامة. */}
+        <Route path="/login" element={<Login />} />
         {/* A visitor books without an account; the card and the ticket stay public. */}
         <Route path="/book" element={<Book />} />
         <Route path="/ticket/:code" element={<Ticket />} />

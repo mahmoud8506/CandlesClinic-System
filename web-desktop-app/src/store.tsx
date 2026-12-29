@@ -24,7 +24,7 @@ interface Store {
   seed: Seed;
   actor: Actor | null;
   theme: string;
-  signIn: (username: string, password: string) => { ok: boolean; error?: string };
+  signIn: (username: string, password: string, remember?: boolean) => { ok: boolean; error?: string };
   signInAsPatient: () => void;
   setStaffPassword: (staffId: string, password: string) => void;
   /** The manager gives one account its own capabilities, independent of its role. */
@@ -68,6 +68,8 @@ interface Store {
   removeFromWaitlist: (id: string) => void;
   /** صورة غلاف صفحة البداية: نص الصورة أو null لما تتشال. */
   setHomeCover: (url: string | null) => void;
+  /** تقييم الزيارة بعد ما تخلص: خدمة وطبيبة، ويظهر للإدارة. */
+  addReview: (input: { appointmentId: string; doctorId: string; serviceId: string; patientNameAr: string; rating: number; commentAr: string }) => void;
   /** تصفية الحساب آخر اليوم: تخفي إيراد اليوم عن السكرتيرة، والمدير بس يرجّعه. */
   toggleRevenueHidden: (date: string) => void;
   /** The month view's long press: close a day or mark it a holiday. */
@@ -405,7 +407,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     notify(`تم تطبيق الثيم: ${rules.themes.find((t) => t.id === id)?.nameAr ?? id}`);
   }, [notify]);
 
-  const signIn = useCallback<Store["signIn"]>((username, password) => {
+  const signIn = useCallback<Store["signIn"]>((username, password, remember = true) => {
     const login = username.trim();
     const user = seed.staff.find((s) => s.username.toLowerCase() === login.toLowerCase());
     // Two different failures, said differently: the account itself, or the password.
@@ -431,7 +433,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       permissions: user.permissions, rights: user.rights,
     };
     setActor(actor);
-    try { localStorage.setItem(ACTOR_KEY, JSON.stringify({ staffId: user.id })); } catch {}
+    /* «تذكرني» مقفولة = الجلسة دي بس، وأول ما الصفحة تتقفل الدخول يروح. */
+    try {
+      if (remember) localStorage.setItem(ACTOR_KEY, JSON.stringify({ staffId: user.id }));
+      else localStorage.removeItem(ACTOR_KEY);
+    } catch {}
     return { ok: true };
   }, [seed]);
 
@@ -864,6 +870,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }));
     notify("تم حذف الطلب من قائمة الانتظار");
   }, [notify]);
+
+  const addReview = useCallback<Store["addReview"]>((input) => {
+    const review = {
+      id: `rev-${Date.now().toString(36)}`,
+      doctorId: input.doctorId,
+      serviceId: input.serviceId,
+      patientId: null,
+      patientNameAr: input.patientNameAr,
+      rating: input.rating,
+      commentAr: input.commentAr,
+      isVerified: true,
+      at: new Date().toISOString(),
+    };
+    setSeed((prev) => ({ ...prev, reviews: [...((prev.reviews ?? []) as unknown[]), review] as Seed["reviews"] }));
+    log({ action: "ADD", entity: "تقييم", entityName: input.patientNameAr, note: `${input.rating} من ٥` });
+    notify("تم إرسال تقييمك — شكراً لك");
+  }, [log, notify]);
 
   const setHomeCover = useCallback<Store["setHomeCover"]>((url) => {
     setSeed((prev) => ({ ...prev, homeCover: url ?? undefined }));
@@ -1328,7 +1351,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     renameDepartment,
     moveService,
     slotsFor, dayIsFull, alternativesFor, waitlist, addToWaitlist, setWaitlistContact, moveWaitlist, promoteFromWaitlist, removeFromWaitlist,
-    toggleClosedDay, toggleHoliday, toggleRevenueHidden, setHomeCover, viewMode, setViewMode,
+    toggleClosedDay, toggleHoliday, toggleRevenueHidden, setHomeCover, addReview, viewMode, setViewMode,
     doctorSchedule: (doctorId) => seed.doctorSchedules.find((s) => s.doctorId === doctorId && s.isActive),
     serviceName: (serviceId) => seed.services.find((s) => s.id === serviceId)?.nameAr ?? "",
     price: (serviceId) => servicePrice(seed, serviceId),

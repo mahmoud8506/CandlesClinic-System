@@ -2,7 +2,8 @@ import { Avatar } from "../components/Avatar";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useStore } from "../store";
-import { toArabicDate, toArabicTime, todayIso, WEEKDAYS_AR } from "../../../core/src";
+import { toArabicDate, toArabicTime, todayIso, WEEKDAYS_AR, toArabicNumber } from "../../../core/src";
+import { waLink } from "../lib/format";
 import { Confirm, Modal } from "../components/Modal";
 import { nextWorkingDays, workingDaySet } from "../lib/schedule";
 
@@ -17,6 +18,10 @@ export default function MyAppointments() {
   const [moveDate, setMoveDate] = useState("");
   const [moveSlot, setMoveSlot] = useState("");
   const [cancelling, setCancelling] = useState<string | null>(null);
+  const [rating, setRating] = useState<string | null>(null);
+  const [stars, setStars] = useState(5);
+  const [note, setNote] = useState("");
+  const clinicPhone = store.seed.branches[0]?.phone ?? "";
 
   // A cancelled booking stays on her page marked «ملغي», but it is never part of
   // the upcoming list again.
@@ -54,6 +59,22 @@ export default function MyAppointments() {
     <>
       <div className="topbar"><div><h1>مواعيدي وحجوزاتي</h1></div><div className="grow" /><Link className="btn gold" to="/book">حجز جديد</Link></div>
       <div className="content">
+        {upcoming.filter((a) => {
+          const when = new Date(`${a.appointmentDate}T${a.slotTime}:00`).getTime() - Date.now();
+          return when > 0 && when <= 24 * 3600 * 1000;
+        }).map((a) => (
+          <div className="card soft" key={`soon-${a.id}`} style={{ borderColor: "#EBD9AE", background: "#FDF6E7" }}>
+            <b style={{ fontSize: 13 }}>موعدك خلال ٢٤ ساعة</b>
+            <div className="tiny" style={{ marginTop: 4 }}>
+              {toArabicDate(a.appointmentDate)} · {toArabicTime(a.slotTime)} · {store.doctorName(a.doctorId)}
+            </div>
+            <a className="btn sm gold" style={{ marginTop: 8, display: "inline-block" }} target="_blank" rel="noreferrer"
+              href={waLink(clinicPhone, store.whatsappMessage("tpl-reminder", {
+                PatientName: a.patientNameAr, DoctorName: store.doctorName(a.doctorId),
+                Date: toArabicDate(a.appointmentDate), Time: toArabicTime(a.slotTime),
+              }))}>تذكير واتساب</a>
+          </div>
+        ))}
         <div className="seg">
           {TABS.map((t) => (
             <button key={t.id} className={tab === t.id ? "on" : ""} onClick={() => setTab(t.id)}>{t.label}</button>
@@ -93,7 +114,17 @@ export default function MyAppointments() {
                     </div>
                   </>
                 ) : (
-                  <Link className="btn" style={{ marginTop: 10, width: "100%" }} to={`/ticket/${a.bookingCode}`}>▦ عرض كارت QR</Link>
+                  <>
+                    <Link className="btn" style={{ marginTop: 10, width: "100%" }} to={`/ticket/${a.bookingCode}`}>▦ عرض كارت QR</Link>
+                    <div className="row" style={{ marginTop: 8, gap: 8, flexWrap: "wrap" }}>
+                      <Link className="btn half" to={`/book?service=${a.serviceId}&doctor=${a.doctorId}`}>احجزي تاني</Link>
+                      {a.status === "COMPLETED" ? (
+                        <button className="btn half gold" onClick={() => { setRating(a.id); setStars(5); setNote(""); }}>قيّم الزيارة</button>
+                      ) : null}
+                      <a className="btn half" target="_blank" rel="noreferrer"
+                        href={waLink(clinicPhone, `شكراً ${store.rules.clinic.nameAr} على الزيارة — ${store.serviceName(a.serviceId)} مع ${store.doctorName(a.doctorId)}.`)}>رسالة شكر واتساب</a>
+                    </div>
+                  </>
                 )}
               </div>
               <div className="tiny" style={{ textAlign: "center", marginTop: 4 }}>
@@ -103,6 +134,25 @@ export default function MyAppointments() {
           );
         })}
       </div>
+
+      <Modal open={!!rating} title="قيّم الزيارة" sub="رأيك يوصل للإدارة ويطوّر الخدمة" onClose={() => setRating(null)}
+        footer={<><button className="btn" onClick={() => setRating(null)}>إلغاء</button>
+          <button className="btn gold" onClick={() => {
+            const a = mine.find((x) => x.id === rating);
+            if (!a) return;
+            store.addReview({ appointmentId: a.id, doctorId: a.doctorId, serviceId: a.serviceId, patientNameAr: a.patientNameAr, rating: stars, commentAr: note.trim() });
+            setRating(null);
+          }}>إرسال التقييم</button></>}>
+        <div className="row" style={{ gap: 6, justifyContent: "center" }}>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <button key={n} className="chip" onClick={() => setStars(n)}
+              style={{ fontSize: 20, padding: "4px 10px", background: n <= stars ? "var(--accent)" : "#fff", color: n <= stars ? "#fff" : "var(--muted)" }}>★</button>
+          ))}
+        </div>
+        <div className="tiny" style={{ textAlign: "center", marginTop: 6 }}>{toArabicNumber(stars)} من ٥</div>
+        <div className="label" style={{ marginTop: 12 }}>ملاحظتك (اختياري)</div>
+        <div className="field"><input value={note} onChange={(e) => setNote(e.target.value)} placeholder="اكتبي رأيك في الخدمة والطبيبة" /></div>
+      </Modal>
 
       <Modal open={!!movingAppt} title="تعديل الموعد" sub={movingAppt ? `${store.serviceName(movingAppt.serviceId)} · ${store.doctorName(movingAppt.doctorId)}` : ""} onClose={() => setMoving(null)}
         footer={<><button className="btn" onClick={() => setMoving(null)}>إلغاء</button><button className="btn gold" onClick={saveMove}>حفظ الموعد</button></>}>

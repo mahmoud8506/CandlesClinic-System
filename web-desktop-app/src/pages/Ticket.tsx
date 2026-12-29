@@ -31,12 +31,12 @@ export default function Ticket() {
   ];
 
   /** Draws the visit card itself (not just the QR) so «تنزيل الكارت» saves a real card. */
-  const download = async () => {
+  const buildCard = async (): Promise<string | null> => {
     const W = 760, H = 1120;
     const c = document.createElement("canvas");
     c.width = W; c.height = H;
     const g = c.getContext("2d");
-    if (!g) return;
+    if (!g) return null;
     g.direction = "rtl";
     g.textAlign = "center";
     g.fillStyle = "#FBF7EF"; g.fillRect(0, 0, W, H);
@@ -72,10 +72,29 @@ export default function Ticket() {
     g.textAlign = "center"; g.fillStyle = "#8A8275"; g.font = "21px Tahoma";
     g.fillText("برجاء الحضور قبل الموعد بربع ساعة", W / 2, 1080);
 
+    return c.toDataURL("image/png");
+  };
+
+  const download = async () => {
+    const url = await buildCard();
+    if (!url) return;
     const a = document.createElement("a");
-    a.href = c.toDataURL("image/png");
+    a.href = url;
     a.download = `Candles-${appointment.bookingCode}.png`;
     a.click();
+  };
+
+  /* PDF بيطلع من ورقة الطباعة نفسها: صورة الكارت على مقاس A5، وبعدها «حفظ كـ PDF». */
+  const downloadPdf = async () => {
+    const url = await buildCard();
+    if (!url) return;
+    const w = window.open("", "_blank");
+    if (!w) return;
+    w.document.write(`<!doctype html><html dir="rtl"><head><title>Candles-${appointment.bookingCode}</title>
+      <style>@page{size:A5;margin:8mm} body{margin:0;display:grid;place-items:center;background:#fff}
+      img{width:100%;max-height:190mm;object-fit:contain}</style></head>
+      <body onload="window.print()"><img src="${url}" alt=""></body></html>`);
+    w.document.close();
   };
 
   const share = () => {
@@ -130,8 +149,11 @@ export default function Ticket() {
         <button className="btn gold" style={{ width: "100%", padding: "13px", background: "#C9A227", borderColor: "#C9A227", fontWeight: 800 }} onClick={share}>
           إضافة للتقويم وتذكير واتساب
         </button>
+        <button className="btn" style={{ width: "100%", background: "#fff", borderColor: "#EFE6D4", color: "#3A2E1C" }} onClick={downloadPdf}>
+          تنزيل كارت الزيارة PDF
+        </button>
         <button className="btn" style={{ width: "100%", background: "#fff", borderColor: "#EFE6D4", color: "#3A2E1C" }} onClick={download}>
-          تنزيل كارت الزيارة
+          تنزيل الكارت صورة
         </button>
         <Link className="btn" style={{ width: "100%", background: "#fff", borderColor: "#EFE6D4", color: "#3A2E1C" }} to="/">
           الرجوع للرئيسية

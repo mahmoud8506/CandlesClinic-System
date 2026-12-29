@@ -743,6 +743,22 @@
       "notes": "",
       "createdAt": "2026-12-29T09:30:00Z",
       "updatedAt": "2026-12-29T09:30:00Z"
+    },
+    {
+      "id": "apt-past-demo",
+      "bookingCode": "CC-84802",
+      "patientId": "pat-demo",
+      "patientNameAr": "مريم أحمد",
+      "patientPhone": "01000000001",
+      "doctorId": "doc-omar",
+      "serviceId": "srv-carbon-laser",
+      "branchId": "br-mansoura",
+      "appointmentDate": "2026-12-15",
+      "slotTime": "13:00",
+      "durationMinutes": 45,
+      "status": "COMPLETED",
+      "source": "APP",
+      "notes": ""
     }
   ],
   "staff": [
@@ -907,6 +923,11 @@
       "id": "tpl-cancel",
       "nameAr": "إلغاء موعد",
       "bodyAr": "مرحباً {PatientName}، تم إلغاء موعدك يوم {Date} الساعة {Time}. يمكنك الحجز من جديد في أي وقت."
+    },
+    {
+      "id": "tpl-forgot",
+      "nameAr": "طلب إعادة تعيين كلمة المرور",
+      "bodyAr": "مرحباً، نسيت كلمة المرور لحسابي في {ClinicName}. رقم الموبايل: {Mobile}. برجاء مساعدتي في تعيين كلمة مرور جديدة."
     },
     {
       "id": "tpl-waitlist-open",

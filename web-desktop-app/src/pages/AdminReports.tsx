@@ -19,6 +19,8 @@ export default function AdminReports() {
     [store.seed.appointments, month],
   );
   const done = inMonth.filter((a) => a.status === "COMPLETED");
+  const reviews = [...((store.seed.reviews ?? []) as Record<string, unknown>[])]
+    .sort((a, b) => String(b.at ?? "").localeCompare(String(a.at ?? "")));
   const cancelledRows = inMonth.filter((a) => a.status === "CANCELLED");
   const revenue = done.reduce((s, a) => s + store.price(a.serviceId), 0);
   const avgTicket = done.length ? Math.round(revenue / done.length) : 0;
@@ -176,6 +178,27 @@ export default function AdminReports() {
             </div>
           )}
         </div>
+        <div className="card">
+          <div className="card-head"><h2>تقييمات الزيارات</h2><div className="grow" />
+            <span className="badge gold">{toArabicNumber(reviews.length)} تقييم</span></div>
+          {reviews.length === 0 ? <div className="empty-cell">لسه مفيش تقييمات.</div> : null}
+          <div className="svc-list">
+            {reviews.map((r) => (
+              <div className="svc-row" key={String(r.id)}>
+                <div className="svc-main">
+                  <div className="svc-name">{String(r.patientNameAr ?? "")} · {store.doctorName(String(r.doctorId ?? ""))}</div>
+                  <div className="svc-meta">
+                    <span style={{ color: "var(--accent-deep)" }}>{"★".repeat(Number(r.rating ?? 0))}{"☆".repeat(Math.max(0, 5 - Number(r.rating ?? 0)))}</span>
+                    {" · "}{String(r.commentAr ?? "")}
+                  </div>
+                </div>
+                <span className="badge gold">{toArabicNumber(Number(r.rating ?? 0))} / ٥</span>
+              </div>
+            ))}
+          </div>
+          <p className="note">التقييمات دي بترسلها الزائرة بعد الزيارة من شاشة «مواعيدي». تظهر للمدير فقط.</p>
+        </div>
+
         <p className="note no-print">التقارير تظهر لمدير النظام فقط. السكرتيرة ترى سعر الزيارة والتحصيل، والطبيب لا يرى أي مبالغ. نسبة الإلغاء = المواعيد الملغاة ÷ كل مواعيد الشهر.</p>
       </div>
     </>

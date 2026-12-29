@@ -2,6 +2,8 @@ import { PlatformGlyph } from "../components/Icon";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useStore } from "../store";
+import { waLink } from "../lib/format";
+import { Modal } from "../components/Modal";
 
 export default function Login() {
   const store = useStore();
@@ -9,13 +11,23 @@ export default function Login() {
   const [password, setPassword] = useState("");
   // The owner asked to see what he types. Visible by default, with a way to hide it again.
   const [show, setShow] = useState(true);
+  const [remember, setRemember] = useState(true);
+  const [forgot, setForgot] = useState(false);
+  const [forgotPhone, setForgotPhone] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const forgotNumber = String((store.seed.settings as { whatsapp?: string } | undefined)?.whatsapp
+    ?? (store.seed.branches ?? [])[0]?.phone ?? "");
+  const forgotBody = ((store.seed.whatsappTemplates ?? []).find((w) => w.id === "tpl-forgot")?.bodyAr ?? "")
+    .split("{ClinicName}").join(store.rules.clinic.productName)
+    .split("{Mobile}").join(forgotPhone.trim());
+  const forgotHref = waLink(forgotNumber, forgotBody);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
-    const result = store.signIn(username, password);
+    const result = store.signIn(username, password, remember);
     setBusy(false);
     if (!result.ok) {
       setError(result.error ?? "تعذر الدخول");
@@ -78,6 +90,15 @@ export default function Login() {
             <span className="tiny">الدخول مباشر بكلمة المرور — مفيش كود تحقق</span>
           </div>
 
+          <div className="between" style={{ marginTop: 8 }}>
+            <label className="tiny" style={{ display: "flex", alignItems: "center", gap: 7 }}>
+              <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+              تذكرني على هذا الجهاز
+            </label>
+            <button type="button" className="tiny" style={{ background: "none", border: 0, color: "var(--accent-deep)", fontWeight: 700, cursor: "pointer" }}
+              onClick={() => setForgot(true)}>نسيت كلمة المرور؟</button>
+          </div>
+
           {error ? <div className="login-error" role="alert">{error}</div> : null}
 
           <button className="btn gold login-submit" type="submit" disabled={busy || !username.trim() || !password}>
@@ -119,6 +140,21 @@ export default function Login() {
           }}>مسح بيانات المتصفح وإعادة التهيئة</button>
         </div>
       </form>
+
+      <Modal open={forgot} title="نسيت كلمة المرور؟" sub="تعيين كلمة مرور جديدة برقم الموبايل" onClose={() => setForgot(false)}
+        footer={<>
+          <button type="button" className="btn" onClick={() => setForgot(false)}>إلغاء</button>
+          <a className="btn gold" style={{ opacity: forgotPhone.trim().length < 10 ? 0.5 : 1,
+              pointerEvents: forgotPhone.trim().length < 10 ? "none" : "auto" }}
+            href={forgotHref}
+            target="_blank" rel="noreferrer">إرسال الطلب على واتساب</a>
+        </>}>
+        <p className="tiny" style={{ lineHeight: 1.9, marginBottom: 10 }}>
+          اكتبي رقم الموبايل المسجّل في الحساب، وهنبعتلك على واتساب العيادة رابط تعيين كلمة مرور جديدة.
+        </p>
+        <div className="field"><input dir="ltr" inputMode="tel" placeholder="01xxxxxxxxx" value={forgotPhone}
+          onChange={(e) => setForgotPhone(e.target.value)} /></div>
+      </Modal>
     </div>
   );
 }
