@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useStore } from "../store";
-import { toArabicDate, toArabicTime, WEEKDAYS_AR } from "../../../core/src";
+import { toArabicDate, toArabicTime, toArabicDigits, WEEKDAYS_AR } from "../../../core/src";
 import { nextWorkingDays, workingDaySet } from "../lib/schedule";
 
 export default function Book() {
@@ -153,7 +153,7 @@ export default function Book() {
                           <b style={{ fontSize: 12.5 }}>{alt.doctor.fullNameAr}</b>
                           <div className="tiny">أقرب يوم فيه مكان: {toArabicDate(alt.date)} · {toArabicTime(alt.slotTime)}</div>
                         </span>
-                        <span className="badge sky">{alt.freeSlots} متاح</span>
+                        <span className="badge sky">{toArabicDigits(alt.freeSlots)} متاح</span>
                       </button>
                     ))}
                   </div>
@@ -210,7 +210,7 @@ export default function Book() {
             {showPrice ? (
               <div style={{ textAlign: "left" }}>
                 <div className="tiny">السعر</div>
-                <b style={{ fontSize: 18, color: "var(--accent-deep)" }}>{chosenService?.priceEgp ?? 0} ج.م</b>
+                <b style={{ fontSize: 18, color: "var(--accent-deep)" }}>{toArabicDigits(chosenService?.priceEgp ?? 0)} ج.م</b>
               </div>
             ) : null}
             <button className="btn gold" disabled={!slot} onClick={confirm}>تأكيد الحجز</button>
