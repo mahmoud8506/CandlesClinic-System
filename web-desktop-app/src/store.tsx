@@ -152,7 +152,7 @@ export interface AuditEntry {
   at: string;            // ISO timestamp
   actor: string;         // who did it
   action: "ADD" | "EDIT" | "DELETE" | "ARCHIVE" | "CANCEL" | "STATUS";
-  entity: string;        // القسم / الخدمة / الطبيب / الباقة / العميلة / الموعد
+  entity: string;        // القسم / الخدمة / الطبيب / الباقة / الحساب / الموعد
   entityName: string;
   note?: string;
 }
@@ -533,8 +533,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       patients: prev.patients.map((p) => (p.id === patientId ? { ...p, passwordHash: sha256Hex(password) } : p)),
     }));
     const p = seed.patients.find((x) => x.id === patientId);
-    log({ action: "EDIT", entity: "عميلة", entityName: p?.fullNameAr ?? patientId, note: "كلمة مرور حساب العميلة" });
-    notify("تم تحديث كلمة مرور العميلة");
+    log({ action: "EDIT", entity: "حساب", entityName: p?.fullNameAr ?? patientId, note: "كلمة مرور الحساب" });
+    notify("تم تحديث كلمة مرور الحساب");
   }, [seed, log, notify]);
 
   const logout = useCallback(() => {
@@ -1023,7 +1023,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const deleteOffer = useCallback<Store["deleteOffer"]>((id) => {
     const used = seed.purchasedPackages.filter((p) => p.offerId === id).length;
-    if (used) return { ok: false, reason: `الباقة متباعة لـ${used} عميلة — لا يمكن حذفها` };
+    if (used) return { ok: false, reason: `الباقة متباعة لـ${used} حساب — لا يمكن حذفها` };
     const off = seed.offers.find((o) => o.id === id);
     setSeed((prev) => ({ ...prev, offers: prev.offers.filter((o) => o.id !== id) }));
     log({ action: "DELETE", entity: "الباقة", entityName: off?.titleAr ?? id });
@@ -1046,8 +1046,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         id, fullNameAr: input.fullNameAr, phone: input.phone, age: undefined, preferredBranchId: undefined,
       } as Seed["patients"][number]],
     }));
-    log({ action: "ADD", entity: "عميلة", entityName: input.fullNameAr });
-    notify(`تمت إضافة العميلة: ${input.fullNameAr}`);
+    log({ action: "ADD", entity: "حساب", entityName: input.fullNameAr });
+    notify(`تمت إضافة الحساب: ${input.fullNameAr}`);
     return id;
   }, [notify]);
 
@@ -1056,8 +1056,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (used) return { ok: false, reason: `عندها ${used} مواعيد — لا يمكن حذفها` };
     const pat = seed.patients.find((p) => p.id === id);
     setSeed((prev) => ({ ...prev, patients: prev.patients.filter((p) => p.id !== id) }));
-    log({ action: "DELETE", entity: "عميلة", entityName: pat?.fullNameAr ?? id });
-    notify(`تم حذف العميلة: ${pat?.fullNameAr ?? ""}`);
+    log({ action: "DELETE", entity: "حساب", entityName: pat?.fullNameAr ?? id });
+    notify(`تم حذف الحساب: ${pat?.fullNameAr ?? ""}`);
     return { ok: true };
   }, [seed, notify]);
 
@@ -1181,8 +1181,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const updatePatient = useCallback<Store["updatePatient"]>((id, patch) => {
     setSeed((prev) => ({ ...prev, patients: prev.patients.map((p) => (p.id === id ? { ...p, ...patch } : p)) }));
     const p = seed.patients.find((x) => x.id === id);
-    log({ action: "EDIT", entity: "عميلة", entityName: p?.fullNameAr ?? id });
-    notify("تم حفظ بيانات العميلة");
+    log({ action: "EDIT", entity: "حساب", entityName: p?.fullNameAr ?? id });
+    notify("تم حفظ بيانات الحساب");
   }, [seed, log, notify]);
 
   const upsertSchedule = useCallback<Store["upsertSchedule"]>((doctorId, patch) => {

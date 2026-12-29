@@ -53,7 +53,7 @@ export default function AdminOffers() {
             );
           })}
         </div>
-        <p className="note">الباقة اللي اتباعت لعميلة مش بتتحذف — عشان جلساتها تفضل محفوظة.</p>
+        <p className="note">الباقة اللي اتباعت مش بتتحذف — عشان جلساتها تفضل محفوظة.</p>
       </div>
 
       <Modal open={adding} title="إضافة باقة" sub="السعر قبل وبعد الخصم وعدد الجلسات" onClose={() => setAdding(false)}
@@ -113,7 +113,7 @@ export default function AdminOffers() {
 
       <Confirm open={!!toDelete} title="حذف الباقة" danger confirmLabel="احذف الباقة"
         message={toDelete ? (
-          <>سيتم حذف باقة <b>{toDelete.name}</b>. متباعة لـ<b>{soldTo(toDelete.id)}</b> عميلة.
+          <>سيتم حذف باقة <b>{toDelete.name}</b>. متباعة لـ<b>{soldTo(toDelete.id)}</b> حساب.
             {soldTo(toDelete.id) > 0 ? " الحذف سيتوقف عشان الجلسات متضيعش." : " لم يشترها أحد، فالحذف نهائي."}</>
         ) : null}
         onConfirm={() => {

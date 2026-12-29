@@ -23,8 +23,8 @@ export default function AdminPatients() {
   return (
     <>
       <div className="topbar">
-        <div><h1>العملاء</h1>
-          <div className="sub">{patients.length} عميلة مسجّلة · {store.seed.appointments.filter((a) => a.patientId).length} حجز مرتبط بحساب</div></div>
+        <div><h1>الحسابات</h1>
+          <div className="sub">{patients.length} حساب مسجّل · {store.seed.appointments.filter((a) => a.patientId).length} حجز مرتبط بحساب</div></div>
         <div className="grow" />
 
       </div>
@@ -41,7 +41,7 @@ export default function AdminPatients() {
                     <div className="svc-meta" dir="auto">{p.phone} · {rows.length} موعد · آخر زيارة: {rows[0] ? toArabicDate(rows[0].appointmentDate) : "—"}</div>
                   </div>
                   <div className="row-actions">
-                    <button className="btn sm" onClick={() => setFileFor(p.id)}>ملف العميلة</button>
+                    <button className="btn sm" onClick={() => setFileFor(p.id)}>الملف</button>
                     <button className="btn sm" onClick={() => { setPwd(""); setPwdFor({ id: p.id, name: p.fullNameAr }); }}>حساب الدخول</button>
                     <button className="btn sm" disabled={!store.canAction("patients.view", "edit")} onClick={() => setEditing(p.id)}>تعديل</button>
                     <button className="btn sm danger-outline" disabled={!store.canAction("patients.view", "delete")} onClick={() => setToDelete({ id: p.id, name: p.fullNameAr })}>حذف</button>
@@ -51,10 +51,10 @@ export default function AdminPatients() {
             })}
           </div>
         </div>
-        <p className="note">العميلة اللي عليها حجوزات مش بتتحذف — عشان تاريخها يفضل موجود.</p>
+        <p className="note">الحساب اللي عليه حجوزات مش بيتحذف — عشان تاريخه يفضل موجود.</p>
       </div>
 
-      <Modal open={adding} title="إضافة عميلة" onClose={() => setAdding(false)}
+      <Modal open={adding} title="إضافة حساب" onClose={() => setAdding(false)}
         footer={<><button className="btn" onClick={() => setAdding(false)}>إلغاء</button>
           <button className="btn gold" disabled={!form.fullNameAr.trim() || !form.phone.trim()} onClick={() => {
             store.addPatient({ fullNameAr: form.fullNameAr.trim(), phone: form.phone.trim() });
@@ -67,7 +67,7 @@ export default function AdminPatients() {
         </div>
       </Modal>
 
-      <Modal open={!!editingPatient} title="تعديل بيانات العميلة" onClose={() => setEditing(null)}
+      <Modal open={!!editingPatient} title="تعديل البيانات" onClose={() => setEditing(null)}
         footer={<button className="btn gold" onClick={() => setEditing(null)}>تمام</button>}>
         {editingPatient ? (
           <>
@@ -78,7 +78,7 @@ export default function AdminPatients() {
         ) : null}
       </Modal>
 
-      <Modal open={!!filePatient} wide title="ملف العميلة" sub={filePatient?.fullNameAr} onClose={() => setFileFor(null)}
+      <Modal open={!!filePatient} wide title="الملف" sub={filePatient?.fullNameAr} onClose={() => setFileFor(null)}
         footer={<button className="btn gold" onClick={() => setFileFor(null)}>تمام</button>}>
         {filePatient ? (
           <>
@@ -106,7 +106,7 @@ export default function AdminPatients() {
         ) : null}
       </Modal>
 
-      <Confirm open={!!toDelete} title="حذف العميلة" danger confirmLabel="احذف العميلة"
+      <Confirm open={!!toDelete} title="حذف الحساب" danger confirmLabel="احذف الحساب"
         message={toDelete ? (
           <>سيتم حذف <b>{toDelete.name}</b>. عندها <b>{appointmentsOf(toDelete.id).length}</b> حجز.
             {appointmentsOf(toDelete.id).length > 0 ? " الحذف سيتوقف — تاريخها لازم يفضل." : " لا توجد حجوزات، فالحذف نهائي."}</>
@@ -123,7 +123,7 @@ export default function AdminPatients() {
         <div className="confirm-body">{blocked}</div>
       </Modal>
 
-      <Modal open={!!pwdFor} title="حساب دخول العميلة" sub="بتدخل برقم الموبايل وكلمة المرور دي"
+      <Modal open={!!pwdFor} title="حساب الدخول" sub="بتدخل برقم الموبايل وكلمة المرور دي"
         onClose={() => setPwdFor(null)}
         footer={<><button className="btn" onClick={() => setPwdFor(null)}>إلغاء</button>
           <button className="btn gold" disabled={pwd.trim().length < 6} onClick={() => {
@@ -142,7 +142,7 @@ export default function AdminPatients() {
         </Field>
       </Modal>
 
-      <Fab label="إضافة عميلة" onClick={() => { setForm({ fullNameAr: "", phone: "", age: "" }); setAdding(true); }} />
+      <Fab label="إضافة حساب" onClick={() => { setForm({ fullNameAr: "", phone: "", age: "" }); setAdding(true); }} />
 
     </>
   );

@@ -839,7 +839,7 @@ html.native {
 }
 
 /* ── Printing a report: the page prints the numbers, not the chrome ── */
-/* شريط أفقي للخدمات: العميلة تسحب بالعرض وتختار. */
+/* شريط أفقي للخدمات: يُسحب بالعرض ويُختار منه. */
 .hstrip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .hstrip::-webkit-scrollbar { display: none; }
 .hstrip .chip { flex: 0 0 auto; white-space: nowrap; }

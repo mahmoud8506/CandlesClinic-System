@@ -280,7 +280,7 @@ export default function Book() {
 
             {step === 1 && slot ? (
               <div className="card" style={{ background: "#fff", border: "1px solid #EFE6D4" }}>
-                <div style={{ fontSize: 13, fontWeight: 800, color: INK }}>بيانات العميلة</div>
+                <div style={{ fontSize: 13, fontWeight: 800, color: INK }}>بيانات الحجز</div>
                 <div className="grid g2" style={{ marginTop: 10 }}>
                   <div><div className="label">الاسم بالكامل</div><div className="field"><input value={name} onChange={(e) => setName(e.target.value)} /></div></div>
                   <div><div className="label">رقم الموبايل</div><div className="field"><input value={phone} onChange={(e) => setPhone(e.target.value)} dir="ltr" /></div></div>

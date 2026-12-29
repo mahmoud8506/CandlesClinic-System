@@ -131,7 +131,7 @@ export default function DoctorPortal() {
       </Modal>
 
       <Confirm open={!!cancelling} title="إلغاء الموعد" danger confirmLabel="ألغِ الموعد"
-        message={cancelling ? <>سيتم إلغاء موعد <b>{cancelling.name}</b> ({cancelling.code}). يبقى في «الملغاة» ويصل تنبيه للعميلة.</> : null}
+        message={cancelling ? <>سيتم إلغاء موعد <b>{cancelling.name}</b> ({cancelling.code}). يبقى في «الملغاة» ويوصل تنبيه.</> : null}
         onConfirm={() => { if (cancelling) store.setStatus(cancelling.id, "CANCELLED"); }}
         onClose={() => setCancelling(null)} />
     </>

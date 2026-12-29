@@ -30,7 +30,7 @@ export function AddServiceDialog({ open, departmentId, onClose }: {
   };
 
   return (
-    <Modal open={open} title="إضافة خدمة" sub="السعر والمدة بيظهروا للعميلة في الحجز" onClose={onClose}
+    <Modal open={open} title="إضافة خدمة" sub="السعر والمدة بيظهروا في شاشة الحجز" onClose={onClose}
       footer={<><button className="btn" onClick={onClose}>إلغاء</button>
         <button className="btn gold" disabled={!form.nameAr.trim() || !form.priceEgp} onClick={submit}>حفظ الخدمة</button></>}>
       <Field label="اسم الخدمة"><input value={form.nameAr} onChange={(e) => setForm({ ...form, nameAr: e.target.value })} placeholder="مثال: جلسة ليزر إزالة الشعر" /></Field>
@@ -251,13 +251,13 @@ export function AppointmentDialog({ open, appointment, onClose }: {
   };
 
   return (
-    <Modal open={open} title={appointment ? "تعديل الموعد" : "موعد جديد"} sub="الحجز من الاستقبال بيتسجل باسم العميلة وبيظهر في مواعيد اليوم"
+    <Modal open={open} title={appointment ? "تعديل الموعد" : "موعد جديد"} sub="الحجز من الاستقبال بيتسجل بالاسم وبيظهر في مواعيد اليوم"
       onClose={onClose}
       footer={<><button className="btn" onClick={onClose}>إلغاء</button>
         <button className="btn gold" disabled={!form.patientNameAr.trim() || !form.serviceId || !form.doctorId || !form.slotTime} onClick={save}>
           {appointment ? "حفظ الموعد" : "احجز الموعد"}
         </button></>}>
-      <Field label="اسم العميلة"><input value={form.patientNameAr} onChange={(e) => setForm({ ...form, patientNameAr: e.target.value })} placeholder="مثال: سارة محمد" /></Field>
+      <Field label="الاسم بالكامل"><input value={form.patientNameAr} onChange={(e) => setForm({ ...form, patientNameAr: e.target.value })} placeholder="مثال: سارة محمد" /></Field>
       <Field label="الهاتف"><input dir="ltr" value={form.patientPhone} onChange={(e) => setForm({ ...form, patientPhone: e.target.value })} placeholder="+2010..." /></Field>
       <Field label="القسم">
         <select value={form.departmentId} onChange={(e) => {

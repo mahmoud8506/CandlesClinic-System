@@ -14,7 +14,7 @@ const CAPABILITY_AR: Record<string, string> = {
   "appointments.book": "الحجز",
   "appointments.cancelOwn": "إلغاء موعده",
   "waitlist.manage": "قائمة الانتظار",
-  "patients.view": "بيانات العملاء",
+  "patients.view": "بيانات الحسابات",
   "departments.manage": "الأقسام",
   "services.manage": "الخدمات والأسعار",
   "doctors.manage": "الأطباء والموظفون",
@@ -32,7 +32,7 @@ const ACTIONS_AR: { key: ActionRight; label: string }[] = [
   { key: "delete", label: "حذف" },
   { key: "hide", label: "إخفاء" },
 ];
-const ROLE_AR: Record<string, string> = { ADMIN: "مدير النظام", SECRETARY: "سكرتيرة", DOCTOR: "طبيب", PATIENT: "عميلة" };
+const ROLE_AR: Record<string, string> = { ADMIN: "مدير النظام", SECRETARY: "سكرتيرة", DOCTOR: "طبيب", PATIENT: "حساب شخصي" };
 /* قوالب جاهزة: تختار القالب فيمتلئ الحساب بصلاحيات الدور، وبعدها تعدّل عليه. */
 const TEMPLATES: { key: Role; label: string }[] = [
   { key: "SECRETARY", label: "سكرتيرة استقبال" },
@@ -82,20 +82,20 @@ export default function AdminSettings() {
       </div>
       <div className="content">
         <div className="card">
-          <div className="card-head"><h2>ما يظهر للعميلة</h2><div className="grow" />
+          <div className="card-head"><h2>ما يظهر في شاشة الحجز</h2><div className="grow" />
             <span className="tiny">الاتنين مقفولين افتراضيًا · السعر والمدة ظاهرين للموظفين دايمًا</span>
           </div>
           <div className="between" style={{ padding: "9px 0" }}>
-            <div><b style={{ fontSize: 12.5 }}>إظهار السعر للعميلة</b>
-              <div className="tiny">لما يتقفل، العميلة تشوف اسم الخدمة والقسم والأطباء فقط.</div></div>
+            <div><b style={{ fontSize: 12.5 }}>إظهار السعر في الحجز</b>
+              <div className="tiny">لما يتقفل، شاشة الحجز تعرض اسم الخدمة والقسم والأطباء فقط.</div></div>
             <button className={`chip${store.settings.showPriceToPatient ? " on" : ""}`}
               onClick={() => store.updateSettings({ showPriceToPatient: !store.settings.showPriceToPatient })}>
               {store.settings.showPriceToPatient ? "مفتوح" : "مقفول"}
             </button>
           </div>
           <div className="between" style={{ padding: "9px 0", borderTop: "1px solid var(--line)" }}>
-            <div><b style={{ fontSize: 12.5 }}>إظهار المدة للعميلة</b>
-              <div className="tiny">لما يتقفل، مدة الجلسة مش بتظهر في شاشات العميلة.</div></div>
+            <div><b style={{ fontSize: 12.5 }}>إظهار المدة في الحجز</b>
+              <div className="tiny">لما يتقفل، مدة الجلسة مش بتظهر في شاشات الحجز.</div></div>
             <button className={`chip${store.settings.showDurationToPatient ? " on" : ""}`}
               onClick={() => store.updateSettings({ showDurationToPatient: !store.settings.showDurationToPatient })}>
               {store.settings.showDurationToPatient ? "مفتوح" : "مقفول"}
@@ -379,7 +379,7 @@ export default function AdminSettings() {
           <p style={{ margin: 0 }}>هيتم مسح:</p>
           <ul style={{ margin: "6px 0 0", paddingInlineStart: 18 }}>
             <li>{store.seed.appointments.length} موعد</li>
-            <li>{store.seed.patients.length} عميلة</li>
+            <li>{store.seed.patients.length} حساب</li>
             <li>{store.seed.doctors.length} طبيب · {store.seed.staff.length - 1} حساب موظف</li>
             <li>{store.seed.departments.length} قسم · {store.seed.services.length} خدمة</li>
             <li>{store.seed.offers.length} باقة · {store.seed.purchasedPackages.length} باقة متباعة</li>

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useStore } from "../store";
 import { toArabicTime } from "../../../core/src";
 
-/** تنبيهاتي: حالة كل حجز من حجوزات العميلة نفسها — تأكيد، تعديل، إلغاء، زيارة تمت. */
+/** تنبيهاتي: حالة كل حجز في حسابك نفسه — تأكيد، تعديل، إلغاء، زيارة تمت. */
 export default function Notifications() {
   const store = useStore();
   useEffect(() => { store.markNoticesRead(); }, []);
