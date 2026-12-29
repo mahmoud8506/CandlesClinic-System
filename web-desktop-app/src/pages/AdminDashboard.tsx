@@ -66,6 +66,17 @@ export default function AdminDashboard() {
           </div>
         </div>
 
+        {store.lowStock.length > 0 ? (
+          <Link to="/admin/stock" className="card soft between" style={{ alignItems: "center" }}>
+            <div>
+              <div className="tiny">مخزون ناقص</div>
+              <b style={{ fontSize: 13.5 }}>{store.lowStock[0].nameAr}{store.lowStock.length > 1 ? ` و${toArabicNumber(store.lowStock.length - 1)} صنف آخر` : ""}</b>
+              <div className="tiny" style={{ marginTop: 4 }}>{toArabicNumber(store.lowStock[0].quantity)} {store.lowStock[0].unitAr} · الحد الأدنى {toArabicNumber(store.lowStock[0].minQuantity)}</div>
+            </div>
+            <span className="badge amber">{toArabicNumber(store.lowStock.length)} ناقص</span>
+          </Link>
+        ) : null}
+
         {campaign ? (
           <div className="card soft between">
             <div>

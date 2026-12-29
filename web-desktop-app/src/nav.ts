@@ -29,6 +29,7 @@ export const NAV: Record<Role, { to: string; label: string; icon: string }[]> = 
     { to: "/reminders", label: "تذكيرات الغد", icon: "gift" },
     { to: "/admin/patients", label: "المرضى", icon: "user" },
     { to: "/admin/reports", label: "التقارير", icon: "chart" },
+    { to: "/admin/stock", label: "المخزون", icon: "box" },
     { to: "/admin/log", label: "سجل التغييرات", icon: "list" },
     { to: "/admin/settings", label: "الإعدادات", icon: "gear" },
   ],

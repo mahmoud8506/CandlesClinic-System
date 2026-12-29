@@ -35,15 +35,20 @@ export default function AdminAppointments() {
     <div className="svc-list">
       {items.length === 0 ? <div className="empty-cell">{empty}</div> : null}
       {items.map((a) => (
-        <div className="svc-row" key={a.id}>
-          <div className="svc-main">
-            <div className="svc-name">{a.patientNameAr} · <span className="mono" dir="ltr">{a.bookingCode}</span></div>
-            <div className="svc-meta">
-              {toArabicDate(a.appointmentDate)} · {toArabicTime(a.slotTime)} · {store.doctorName(a.doctorId)} · {store.serviceName(a.serviceId)} · {store.price(a.serviceId)} ج.م · {store.seed.branches.find((b) => b.id === a.branchId)?.nameAr}
+        <div className="svc-row appt-card" key={a.id}>
+          <div className="appt-head">
+            <span className="appt-time">{toArabicTime(a.slotTime)}</span>
+            <div className="svc-main">
+              <div className="svc-name">{a.patientNameAr}</div>
+              <div className="svc-meta">{store.serviceName(a.serviceId)} · {store.doctorName(a.doctorId)}</div>
             </div>
+            <span className={`badge ${a.status === "COMPLETED" ? "green" : a.status === "CANCELLED" ? "grey" : "sky"}`}>{store.statusLabel(a.status)}</span>
           </div>
-          <span className={`badge ${a.status === "COMPLETED" ? "green" : a.status === "CANCELLED" ? "grey" : "sky"}`}>{store.statusLabel(a.status)}</span>
-          <div className="row-actions">
+          <div className="appt-foot">
+            <span className="tiny mono" dir="ltr">{a.bookingCode}</span>
+            <span className="tiny">{toArabicNumber(store.price(a.serviceId))} ج.م</span>
+            <span className="tiny">{store.seed.branches.find((b) => b.id === a.branchId)?.nameAr}</span>
+            <div className="row-actions">
             <button className="icon-btn" onClick={() => setEditing({ id: a.id })} aria-label="تعديل الموعد" title="تعديل الموعد">
               <PlatformGlyph name="edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16v4zM14 6l4 4" /></svg></PlatformGlyph>
             </button>
@@ -53,6 +58,7 @@ export default function AdminAppointments() {
             <button className="icon-btn danger" onClick={() => setDeleteFor({ id: a.id, label: `${a.bookingCode} — ${a.patientNameAr}` })} aria-label="حذف الموعد" title="حذف الموعد">
               <PlatformGlyph name="trash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13M10 11v6M14 11v6" /></svg></PlatformGlyph>
             </button>
+            </div>
           </div>
         </div>
       ))}
@@ -104,8 +110,8 @@ export default function AdminAppointments() {
         {store.viewMode === "week" ? <WeekPanel appointments={all} today={store.rules.demoDay} selected={selectedDate} onPick={setSelectedDate} closedDays={store.seed.closedDays} holidays={store.seed.holidays} /> : null}
         {store.viewMode === "month" ? <MonthPanel appointments={all} today={store.rules.demoDay} selected={selectedDate} onPick={setSelectedDate} closedDays={store.seed.closedDays} holidays={store.seed.holidays} onToggleClosed={store.toggleClosedDay} onToggleHoliday={store.toggleHoliday} /> : null}
         <div className="grid g3" style={{ display: store.viewMode === "day" ? undefined : "none" }}>
-          <div className="kpi"><div className="t">عدد المواعيد المعروضة</div><div className="v">{list.length}</div></div>
-          <div className="kpi"><div className="t">مكتملة</div><div className="v">{list.filter((a) => a.status === "COMPLETED").length}</div></div>
+          <div className="kpi"><div className="t">عدد المواعيد المعروضة</div><div className="v">{toArabicNumber(list.length)}</div></div>
+          <div className="kpi"><div className="t">مكتملة</div><div className="v">{toArabicNumber(list.filter((a) => a.status === "COMPLETED").length)}</div></div>
           <div className="kpi"><div className="t">إيراد الزيارات المكتملة</div><div className="v">{toArabicNumber(revenue)} <small>ج.م</small></div></div>
         </div>
 

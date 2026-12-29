@@ -144,6 +144,17 @@ export interface WhatsAppTemplate {
   bodyAr: string;
 }
 
+/** A consumable the clinic burns through: counted per item, per branch, with a minimum. */
+export interface StockItem {
+  id: string;
+  nameAr: string;
+  unitAr: string;
+  quantity: number;
+  minQuantity: number;
+  branchId: string;
+  noteAr?: string;
+}
+
 export interface Seed {
   branches: Branch[];
   departments: Department[];
@@ -162,6 +173,8 @@ export interface Seed {
   doctorServices: { doctorId: string; serviceId: string }[];
   /** A full day does not refuse the patient; she waits here for a freed slot. */
   waitlist?: import("./waitlist").WaitlistEntry[];
+  /** The clinic's consumables, with the low ones flagged on the dashboard. */
+  stock?: StockItem[];
   /** Days closed or marked a holiday from the month view. */
   closedDays?: string[];
   holidays?: string[];

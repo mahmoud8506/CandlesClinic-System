@@ -353,6 +353,10 @@ html { scroll-behavior: smooth; }
   font-size: 13px; font-family: inherit; background: #FFFFFF; color: #2C2C2C; width: 100%; }
 .fld input:focus, .fld select:focus, .fld textarea:focus { outline: 2px solid rgba(197,160,89,.35); border-color: #C26480; }
 .row-actions { display: flex; gap: 6px; justify-content: flex-start; }
+/* The appointment card's two bands are transparent on the web and the exe, so their row
+   keeps the flow it has; the phone app lays the card out in bands (see the polish layer). */
+.appt-head, .appt-foot { display: contents; }
+.appt-time { font-weight: 800; }
 .daychip { border: 1px solid rgba(197,160,89,.25); background: #fff; border-radius: 10px; padding: 6px 10px;
   font-size: 11px; cursor: pointer; font-family: inherit; }
 .daychip.on { background: linear-gradient(135deg,#D9BC7A,#C26480); color: #fff; border-color: transparent; }
@@ -682,6 +686,67 @@ html.native {
     background: #FFFFFF; border: 1px solid var(--line); color: #4E1730;
   }
   html.native .btn.gold { box-shadow: 0 6px 14px -6px rgba(107, 33, 69, .5); }
+
+  /* the bar's title fills what is left between the logo and the controls */
+  html.native .topbar { justify-content: flex-start; }
+  html.native .topbar > div:first-child { width: auto; flex: 1; min-width: 0; text-align: center; }
+  html.native .topbar > .btn, html.native .topbar > .icon-btn { flex: 0 0 auto; }
+
+  /* four counters: two by two, compact, never four full-width boxes */
+  html.native .grid.g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  html.native .grid.g4 .kpi { padding: 11px 12px; }
+  html.native .grid.g4 .kpi .t { font-size: 10.5px; }
+  html.native .grid.g4 .kpi .v { font-size: 15px; margin-top: 2px; }
+
+  /* three counters read as one strip, not three tall boxes */
+  html.native .grid.g3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0;
+    border: 1px solid #EFE3E8; border-radius: 14px; background: #fff; overflow: hidden;
+    box-shadow: 0 6px 16px rgba(107, 33, 69, .05);
+  }
+  html.native .grid.g3 .kpi {
+    border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+    padding: 10px 6px; text-align: center; background: transparent;
+  }
+  html.native .grid.g3 .kpi + .kpi { border-inline-start: 1px solid #F1E5EA !important; }
+  html.native .grid.g3 .kpi .t { font-size: 10px; line-height: 1.4; }
+  html.native .grid.g3 .kpi .v { font-size: 15px; margin-top: 2px; }
+
+  /* the appointment card, in bands: time and patient first, then a quiet line,
+     the state as one badge, and the controls grouped on the card's own line */
+  html.native .appt-card { display: block; }
+  html.native .appt-head { display: flex; align-items: center; gap: 10px; }
+  html.native .appt-head .svc-main { flex: 1; min-width: 0; }
+  html.native .appt-time {
+    font-size: 13px; font-weight: 800; color: var(--accent-deep); letter-spacing: .2px;
+    white-space: nowrap; padding: 4px 9px; border-radius: 9px; background: #FBF0F4; border: 1px solid #F3DCE4;
+  }
+  html.native .appt-head .badge { flex: 0 0 auto; }
+  html.native .appt-foot {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-top: 10px; padding-top: 9px; border-top: 1px solid #F6ECEF;
+  }
+  html.native .appt-foot .row-actions { margin-inline-start: auto; }
+  html.native .appt-foot .tiny { white-space: nowrap; }
+
+  /* action controls: a compact glyph inside a comfortable tap target */
+  html.native .row-actions { gap: 6px; }
+  html.native .icon-btn { width: 40px; height: 40px; border-radius: 12px; }
+  html.native .icon-btn svg { width: 16px; height: 16px; }
+  html.native .row-actions .btn.sm { font-size: 11px; padding: 6px 9px; min-height: 30px; }
+
+  /* lists read as separate cards, each with its own boundary and its own space */
+  html.native .svc-list { gap: 10px; }
+  html.native .svc-row {
+    border: 1px solid #EFE3E8 !important; border-radius: 14px; padding: 12px 13px;
+    background: #FFFFFF; box-shadow: 0 4px 12px rgba(107, 33, 69, .05);
+  }
+  /* a card that holds cards is a frame, not a second box */
+  html.native .card:has(> .svc-list), html.native .card:has(> * > .svc-list) {
+    background: transparent; border: 0; box-shadow: none; padding: 0;
+  }
+  html.native .card:has(> .svc-list) .card-head,
+  html.native .card:has(> * > .svc-list) .card-head { padding-inline: 2px; border-bottom: 0; }
 
   /* badges and pills: one size */
   html.native .badge { font-size: 10.5px; padding: 3px 9px; border-radius: 99px; }

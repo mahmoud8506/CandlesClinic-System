@@ -91,16 +91,19 @@ export default function AdminReports() {
           <div className="sub">أرقام محسوبة من المواعيد — ليست مُدخلة يدويًا</div>
         </div>
         <div className="grow" />
-        <button className="btn sm" onClick={exportExcel}>تصدير Excel</button>
-        <button className="btn sm gold" onClick={exportPdf}>تصدير PDF</button>
       </div>
       <div className="content">
         <div className="card no-print">
-          <div className="card-head"><h2>الشهر</h2></div>
+          <div className="card-head">
+            <h2>الشهر</h2>
+            <div className="grow" />
+            <button className="btn sm" onClick={exportExcel}>تصدير Excel</button>
+            <button className="btn sm gold" onClick={exportPdf}>تصدير PDF</button>
+          </div>
           <div className="filters open" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {months.map((m) => (
               <button key={m} className={`chip${month === m ? " on" : ""}`} onClick={() => setMonth(m)}>
-                {toArabicDate(`${m}-01`).split(" ").slice(1).join(" ")}
+                {toArabicDigits(toArabicDate(`${m}-01`).split(" ").slice(1).join(" "))}
               </button>
             ))}
           </div>

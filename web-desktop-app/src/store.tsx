@@ -6,7 +6,7 @@ import {
   configure, can, servicePrice, toArabicTime, buildSlots, STATUS_LABEL_AR, sha256Hex,
   alternativeDoctors, nextFreeSlot, waitlistFor, noticesFor, messageFromTemplate, type PatientNotice, type TemplateFacts,
   type AlternativeOffer, type WaitlistEntry,
-  type Appointment, type AppointmentStatus, type ClinicRules, type Seed, type Role,
+  type Appointment, type AppointmentStatus, type ClinicRules, type Seed, type Role, type StockItem,
 } from "../../core/src";
 import { applyTheme } from "./theme";
 
@@ -92,6 +92,11 @@ interface Store {
   notices: PatientNotice[];
   unreadNotices: number;
   markNoticesRead: () => void;
+  /** Consumables, the low ones, and the two moves a clinic actually makes on them. */
+  stock: StockItem[];
+  lowStock: StockItem[];
+  useStock: (id: string, amount?: number) => void;
+  restock: (id: string, amount: number) => void;
   /** A ready WhatsApp message from the clinic's template table. */
   whatsappMessage: (templateId: string, facts: Partial<TemplateFacts>) => string;
   templates: Seed["whatsappTemplates"];
@@ -146,7 +151,7 @@ const ACTOR_KEY = "candles.actor.v1";
  * copy it keeps checking a password against an older seed forever, which is how a
  * correct password gets refused after a deploy.
  */
-export const SEED_VERSION = 4;
+export const SEED_VERSION = 5;
 
 const BUNDLE = seedJson as unknown as Seed;
 
@@ -575,6 +580,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       });
     }
   }, [seed, log]);
+
+  const stock: StockItem[] = useMemo(
+    () => ((seed.stock ?? []) as StockItem[]).slice().sort((a, b) => (a.quantity - a.minQuantity) - (b.quantity - b.minQuantity)),
+    [seed.stock],
+  );
+  const lowStock = useMemo(() => stock.filter((x) => x.quantity <= x.minQuantity), [stock]);
+
+  const moveStock = useCallback((id: string, delta: number) => {
+    const item = ((seed.stock ?? []) as StockItem[]).find((x) => x.id === id);
+    if (!item) return;
+    const next = Math.max(0, item.quantity + delta);
+    setSeed((prev) => ({
+      ...prev,
+      stock: ((prev.stock ?? []) as StockItem[]).map((x) => (x.id === id ? { ...x, quantity: next } : x)),
+    }));
+    log({
+      action: "EDIT",
+      entity: "المخزون",
+      entityName: item.nameAr,
+      note: `${item.quantity} → ${next} ${item.unitAr}`,
+    });
+  }, [seed.stock, log]);
+  const useStock = useCallback((id: string, amount = 1) => moveStock(id, -Math.abs(amount)), [moveStock]);
+  const restock = useCallback((id: string, amount: number) => moveStock(id, Math.abs(amount)), [moveStock]);
 
   const toggleDepartment = useCallback((id: string) => {
     setSeed((prev) => ({
@@ -1148,6 +1177,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     addDepartment, deleteDepartment, addService, updateService, deleteService, updateAppointment, bookByStaff,
     addDoctor, deleteDoctor, addOffer, deleteOffer, updateOffer, addPatient, deletePatient, deleteAppointment,
     audit, notices, unreadNotices, markNoticesRead, whatsappMessage, templates: seed.whatsappTemplates,
+    stock, lowStock, useStock, restock,
     updateDepartment, updateDoctor, addStaff, updateStaff, deleteStaff, updatePatient,
     upsertSchedule, doctorServicesFor, setDoctorServices,
     mode, exportBackup, startCleanDatabase, clearBrowserData,

@@ -23,6 +23,7 @@ import AdminOffers from "./pages/AdminOffers";
 import AdminAppointments from "./pages/AdminAppointments";
 import AdminReports from "./pages/AdminReports";
 import AdminLog from "./pages/AdminLog";
+import AdminStock from "./pages/AdminStock";
 import AdminSettings from "./pages/AdminSettings";
 import AdminPatients from "./pages/AdminPatients";
 import Landing from "./pages/Landing";
@@ -141,6 +142,7 @@ export function App() {
           <Route path="/admin/patients" element={adminOnly(<AdminPatients />)} />
           <Route path="/admin/reports" element={adminOnly(<AdminReports />)} />
           <Route path="/admin/log" element={adminOnly(<AdminLog />)} />
+          <Route path="/admin/stock" element={adminOnly(<AdminStock />)} />
           <Route path="/admin/settings" element={adminOnly(<AdminSettings />)} />
           <Route path="/more" element={<MoreMenu />} />
           <Route path="*" element={<Navigate to={nav[0].to} />} />
