@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useStore } from "../store";
-import { toArabicDate, toArabicTime } from "../../../core/src";
+import { toArabicDate, toArabicTime, toArabicNumber } from "../../../core/src";
 
 const img = (name: string) => `${import.meta.env.BASE_URL}img/${name}`;
 // The clinic logo sits at the root of public/, so it needs its own path.
@@ -182,8 +182,8 @@ export default function Landing() {
                     <span className="badge gold" style={{ fontSize: 10 }}>خصم {off}%</span>
                   </div>
                   <div className="row" style={{ gap: 7, marginTop: 4, lineHeight: 1.2 }}>
-                    <b style={{ fontSize: 13, color: "#A8853F" }}>{o.priceEgp.toLocaleString("en-US")} ج.م</b>
-                    <span className="tiny" style={{ textDecoration: "line-through" }}>{was.toLocaleString("en-US")} ج.م</span>
+                    <b style={{ fontSize: 13, color: "#A8853F" }}>{toArabicNumber(o.priceEgp)} ج.م</b>
+                    <span className="tiny" style={{ textDecoration: "line-through" }}>{toArabicNumber(was)} ج.م</span>
                   </div>
                   <button className="btn outline" style={{ marginTop: 6, padding: "5px 6px", fontSize: 10.5, width: "100%", lineHeight: 1.2 }} onClick={() => startBooking()}>احجزي الباقة</button>
                 </div>

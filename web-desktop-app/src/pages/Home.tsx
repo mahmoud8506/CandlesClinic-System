@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useStore } from "../store";
 import { NavIcon } from "../components/Icon";
-import { toArabicDate, toArabicDigits, toArabicTime, todayIso } from "../../../core/src";
+import { toArabicDate, toArabicDigits, toArabicTime, todayIso, toArabicNumber } from "../../../core/src";
 
 export default function Home() {
   const store = useStore();
@@ -84,8 +84,8 @@ export default function Home() {
                 <Link className="card" key={o.id} to={`/offers/${o.id}`}>
                   <div className="between"><b style={{ fontSize: 13 }}>{o.titleAr}</b><span className="badge gold">خصم {off}%</span></div>
                   <div className="row" style={{ marginTop: 10 }}>
-                    <b style={{ fontSize: 18, color: "var(--accent-deep)" }}>{o.priceEgp.toLocaleString("en-US")} ج.م</b>
-                    <span className="tiny" style={{ textDecoration: "line-through" }}>{was.toLocaleString("en-US")} ج.م</span>
+                    <b style={{ fontSize: 18, color: "var(--accent-deep)" }}>{toArabicNumber(o.priceEgp)} ج.م</b>
+                    <span className="tiny" style={{ textDecoration: "line-through" }}>{toArabicNumber(was)} ج.م</span>
                   </div>
                   <div className="tiny" style={{ marginTop: 6 }}>{o.sessionsCount} جلسات</div>
                 </Link>

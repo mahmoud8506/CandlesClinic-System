@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useStore } from "../store";
 import { Confirm, Field, Modal } from "../components/Modal";
 import { Fab } from "../components/Fab";
-import { toArabicDate } from "../../../core/src";
+import { toArabicDate, toArabicNumber } from "../../../core/src";
 
 export default function AdminOffers() {
   const store = useStore();
@@ -38,8 +38,8 @@ export default function AdminOffers() {
                 </div>
                 <div className="tiny" style={{ marginTop: 6 }}>{o.descriptionAr}</div>
                 <div className="row" style={{ marginTop: 10 }}>
-                  <b style={{ fontSize: 18, color: "var(--accent-deep)" }}>{o.priceEgp.toLocaleString("en-US")} ج.م</b>
-                  <span className="tiny" style={{ textDecoration: "line-through" }}>{was.toLocaleString("en-US")} ج.م</span>
+                  <b style={{ fontSize: 18, color: "var(--accent-deep)" }}>{toArabicNumber(o.priceEgp)} ج.م</b>
+                  <span className="tiny" style={{ textDecoration: "line-through" }}>{toArabicNumber(was)} ج.م</span>
                 </div>
                 <div className="tiny" style={{ marginTop: 6 }}>{o.sessionsCount} جلسات · ساري حتى {toArabicDate(o.validUntil ?? "")}</div>
                 <div className="between" style={{ marginTop: 10 }}>

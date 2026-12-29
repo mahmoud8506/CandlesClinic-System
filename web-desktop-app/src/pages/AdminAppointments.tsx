@@ -1,7 +1,7 @@
 import { PlatformGlyph } from "../components/Icon";
 import { useState } from "react";
 import { useStore } from "../store";
-import { toArabicDate, toArabicTime, todayIso, summariseDay, summariseRange, weekDates, monthDates, MARK_LABEL_AR, toArabicDigits, averageLabelAr } from "../../../core/src";
+import { toArabicDate, toArabicTime, todayIso, summariseDay, summariseRange, weekDates, monthDates, MARK_LABEL_AR, toArabicDigits, averageLabelAr, toArabicNumber } from "../../../core/src";
 import { Confirm } from "../components/Modal";
 import { AppointmentDialog } from "../components/AdminDialogs";
 import { Fab } from "../components/Fab";
@@ -106,7 +106,7 @@ export default function AdminAppointments() {
         <div className="grid g3" style={{ display: store.viewMode === "day" ? undefined : "none" }}>
           <div className="kpi"><div className="t">عدد المواعيد المعروضة</div><div className="v">{list.length}</div></div>
           <div className="kpi"><div className="t">مكتملة</div><div className="v">{list.filter((a) => a.status === "COMPLETED").length}</div></div>
-          <div className="kpi"><div className="t">إيراد الزيارات المكتملة</div><div className="v">{revenue.toLocaleString("en-US")} <small>ج.م</small></div></div>
+          <div className="kpi"><div className="t">إيراد الزيارات المكتملة</div><div className="v">{toArabicNumber(revenue)} <small>ج.م</small></div></div>
         </div>
 
         <div className="card" style={{ display: store.viewMode === "day" ? undefined : "none" }}>

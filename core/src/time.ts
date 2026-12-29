@@ -5,6 +5,11 @@ export function toArabicDigits(value: string | number): string {
   return String(value).replace(/[0-9]/g, (d) => AR_DIGITS[Number(d)]);
 }
 
+/** A displayed number with Arabic-Indic digits, grouping kept: 2100 -> "٢,١٠٠". */
+export function toArabicNumber(value: number): string {
+  return toArabicDigits(Math.round(value).toLocaleString("en-US"));
+}
+
 /** Arabic 12-hour label for a 24h "HH:MM" string: "13:30" -> "٠١:٣٠ م". */
 export function toArabicTime(hhmm: string): string {
   const [h, m] = hhmm.split(":").map(Number);

@@ -1,4 +1,5 @@
 import { useStore } from "../store";
+import { toArabicNumber } from "../../../core/src";
 
 export default function AdminReports() {
   const store = useStore();
@@ -29,8 +30,8 @@ export default function AdminReports() {
       </div>
       <div className="content">
         <div className="grid g4">
-          <div className="kpi"><div className="t">إيراد الزيارات المكتملة</div><div className="v">{revenue.toLocaleString("en-US")} <small>ج.م</small></div></div>
-          <div className="kpi"><div className="t">متوسط قيمة الزيارة</div><div className="v">{avgTicket.toLocaleString("en-US")} <small>ج.م</small></div></div>
+          <div className="kpi"><div className="t">إيراد الزيارات المكتملة</div><div className="v">{toArabicNumber(revenue)} <small>ج.م</small></div></div>
+          <div className="kpi"><div className="t">متوسط قيمة الزيارة</div><div className="v">{toArabicNumber(avgTicket)} <small>ج.م</small></div></div>
           <div className="kpi"><div className="t">زيارات مكتملة</div><div className="v">{done.length}</div></div>
           <div className="kpi"><div className="t">مواعيد ملغاة</div><div className="v">{cancelled}</div></div>
         </div>
@@ -42,7 +43,7 @@ export default function AdminReports() {
               <thead><tr><th>الفرع</th><th>زيارات</th><th>الإيراد</th></tr></thead>
               <tbody>
                 {byBranch.map((b) => (
-                  <tr key={b.name}><td>{b.name}</td><td className="mono">{b.count}</td><td className="mono">{b.revenue.toLocaleString("en-US")} ج.م</td></tr>
+                  <tr key={b.name}><td>{b.name}</td><td className="mono">{b.count}</td><td className="mono">{toArabicNumber(b.revenue)} ج.م</td></tr>
                 ))}
               </tbody>
             </table>
@@ -53,7 +54,7 @@ export default function AdminReports() {
               <thead><tr><th>الطبيب</th><th>زيارات</th><th>الإيراد</th></tr></thead>
               <tbody>
                 {byDoctor.map((d) => (
-                  <tr key={d.name}><td>{d.name}</td><td className="mono">{d.count}</td><td className="mono">{d.revenue.toLocaleString("en-US")} ج.م</td></tr>
+                  <tr key={d.name}><td>{d.name}</td><td className="mono">{d.count}</td><td className="mono">{toArabicNumber(d.revenue)} ج.م</td></tr>
                 ))}
               </tbody>
             </table>
@@ -67,7 +68,7 @@ export default function AdminReports() {
               <div key={s.name}>
                 <div className="between" style={{ marginBottom: 4 }}>
                   <span className="tiny">{s.name} · {s.count} زيارة</span>
-                  <span className="tiny mono">{s.revenue.toLocaleString("en-US")} ج.م</span>
+                  <span className="tiny mono">{toArabicNumber(s.revenue)} ج.م</span>
                 </div>
                 <div style={{ height: 8, borderRadius: 99, background: "var(--line, #eee)", overflow: "hidden" }}>
                   <div style={{ height: "100%", width: `${Math.round((s.revenue / maxRevenue) * 100)}%`, background: "var(--accent-deep, #b08a3e)", borderRadius: 99 }} />

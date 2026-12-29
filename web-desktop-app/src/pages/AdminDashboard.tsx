@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useStore } from "../store";
-import { toArabicDate, todayIso } from "../../../core/src";
+import { toArabicDate, todayIso, toArabicNumber } from "../../../core/src";
 import { NavIcon } from "../components/Icon";
 
 /** The admin home, laid out like the approved android mock-up: a pair of KPI cards,
@@ -19,11 +19,11 @@ export default function AdminDashboard() {
   const campaign = store.seed.offers.find((o) => o.isActive);
 
   const sections = [
-    { to: "/admin/departments", icon: "folder", title: "إدارة الأقسام والخدمات", sub: `${departments.length} أقسام · ${store.seed.services.length} خدمة` },
-    { to: "/admin/doctors", icon: "stethoscope", title: "إدارة الأطباء والموظفين", sub: `${store.seed.doctors.length} أطباء · ${store.seed.staff.length - 1} حساب موظف` },
-    { to: "/admin/appointments", icon: "calendar", title: "إدارة المواعيد والجدول", sub: `مواعيد اليوم ${today.length}` },
+    { to: "/admin/departments", icon: "folder", title: "إدارة الأقسام والخدمات", sub: `${toArabicNumber(departments.length)} أقسام · ${toArabicNumber(store.seed.services.length)} خدمة` },
+    { to: "/admin/doctors", icon: "stethoscope", title: "إدارة الأطباء والموظفين", sub: `${toArabicNumber(store.seed.doctors.length)} أطباء · ${toArabicNumber(store.seed.staff.length - 1)} حساب موظف` },
+    { to: "/admin/appointments", icon: "calendar", title: "إدارة المواعيد والجدول", sub: `مواعيد اليوم ${toArabicNumber(today.length)}` },
     { to: "/admin/reports", icon: "chart", title: "التقارير والإحصائيات", sub: "إيرادات · حضور · أفضل خدمة" },
-    { to: "/admin/settings", icon: "gear", title: "إعدادات النظام", sub: `${store.seed.branches.length} فروع · ${store.rules.themes.length} ثيم` },
+    { to: "/admin/settings", icon: "gear", title: "إعدادات النظام", sub: `${toArabicNumber(store.seed.branches.length)} فروع · ${toArabicNumber(store.rules.themes.length)} ثيم` },
   ];
 
   const perService = store.seed.services
@@ -44,25 +44,25 @@ export default function AdminDashboard() {
         <div className="row2">
           <div>
             <div className="lbl">إيراد الزيارات المكتملة</div>
-            <span className="n">{revenue.toLocaleString("en-US")}</span><span className="c">ج.م</span>
-            <div className="l">{completed.length} زيارة مكتملة · متوسط {completed.length ? Math.round(revenue / completed.length) : 0} ج.م</div>
+            <span className="n">{toArabicNumber(revenue)}</span><span className="c">ج.م</span>
+            <div className="l">{toArabicNumber(completed.length)} زيارة مكتملة · متوسط {toArabicNumber(completed.length ? Math.round(revenue / completed.length) : 0)} ج.م</div>
           </div>
         </div>
       </div>
       <div className="content">
         <div className="mrow">
-          <div className="mblock"><div className="k">حجوزات اليوم</div><div className="v">{today.length}</div></div>
-          <div className="mblock"><div className="k">في الانتظار</div><div className="v">{waiting}</div></div>
-          <div className="mblock"><div className="k">مكتملة</div><div className="v">{completed.filter((a) => a.appointmentDate === store.rules.demoDay).length}</div></div>
+          <div className="mblock"><div className="k">حجوزات اليوم</div><div className="v">{toArabicNumber(today.length)}</div></div>
+          <div className="mblock"><div className="k">في الانتظار</div><div className="v">{toArabicNumber(waiting)}</div></div>
+          <div className="mblock"><div className="k">مكتملة</div><div className="v">{toArabicNumber(completed.filter((a) => a.appointmentDate === store.rules.demoDay).length)}</div></div>
         </div>
         <div className="kpi-pair">
           <div className="kpi">
             <div className="t">الأقسام المفعّلة</div>
-            <div className="v">{activeDepartments} <small>من {departments.length}</small></div>
+            <div className="v">{toArabicNumber(activeDepartments)} <small>من {toArabicNumber(departments.length)}</small></div>
           </div>
           <div className="kpi">
             <div className="t">الأطباء</div>
-            <div className="v">{store.seed.doctors.length}</div>
+            <div className="v">{toArabicNumber(store.seed.doctors.length)}</div>
           </div>
         </div>
 
@@ -71,7 +71,7 @@ export default function AdminDashboard() {
             <div>
               <div className="tiny">الحملة الحالية</div>
               <b style={{ fontSize: 15 }}>{campaign.titleAr}</b>
-              <div className="tiny" style={{ marginTop: 4 }}>{campaign.sessionsCount} جلسات · {campaign.priceEgp.toLocaleString("en-US")} ج.م</div>
+              <div className="tiny" style={{ marginTop: 4 }}>{toArabicNumber(campaign.sessionsCount)} جلسات · {toArabicNumber(campaign.priceEgp)} ج.م</div>
             </div>
             <div className="row" style={{ gap: 8 }}>
               <span className="badge green">نشطة</span>
@@ -107,7 +107,7 @@ export default function AdminDashboard() {
                 <div className="svc-row" key={s.name}>
                   <div className="svc-main">
                     <div className="svc-name">{s.name}</div>
-                    <div className="svc-meta">{s.count} حجز · {s.price} ج.م</div>
+                    <div className="svc-meta">{toArabicNumber(s.count)} حجز · {toArabicNumber(s.price)} ج.م</div>
                   </div>
                 </div>
               ))}
