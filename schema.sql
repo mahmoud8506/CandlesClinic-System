@@ -143,8 +143,23 @@ CREATE TABLE IF NOT EXISTS appointments (
   source          TEXT NOT NULL DEFAULT 'APP'
                     CHECK (source IN ('APP','WEB','RECEPTION','PHONE')),
   notes           TEXT NOT NULL DEFAULT '',
+  -- سعر الخدمة وقت الحجز: تعديل السعر بعد كده ما بيغيّرش فواتير ولا إيراد قديم.
+  price_egp       INTEGER,
+  -- جلسة اتخصمت من باقة عند إنهاء الزيارة (مرة واحدة للموعد).
+  package_session_used INTEGER NOT NULL DEFAULT 0,
+  -- الباقة اللي غطّت الزيارة وقيمة الجلسة اللي بتتحسب في الإيراد.
+  package_id      TEXT REFERENCES purchased_packages(id),
+  package_session_value INTEGER,
   created_at      TEXT NOT NULL,
   updated_at      TEXT NOT NULL
+);
+
+-- الخدمة بتستهلك من المخزون: صف لكل صنف بتاخده الجلسة.
+CREATE TABLE IF NOT EXISTS service_consumables (
+  service_id      TEXT NOT NULL REFERENCES services(id),
+  stock_item_id   TEXT NOT NULL,
+  quantity        REAL NOT NULL DEFAULT 1,
+  PRIMARY KEY (service_id, stock_item_id)
 );
 
 CREATE INDEX IF NOT EXISTS idx_appointments_doctor_date

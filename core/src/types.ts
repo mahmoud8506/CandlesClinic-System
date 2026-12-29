@@ -40,6 +40,8 @@ export interface Service {
   priceEgp: number;
   durationMinutes: number;
   isActive: boolean;
+  /** اللي الجلسة بتستهلكه من المخزون: صنف وكمية، وتتخصم عند إنهاء الزيارة. */
+  consumes?: { stockItemId: string; quantity: number }[];
 }
 
 export interface Doctor {
@@ -93,6 +95,9 @@ export interface Appointment {
   priceEgp?: number;
   /** اتخصمت جلسة من باقة عند إنهاء الزيارة — عشان ما تتخصمش مرتين. */
   packageSessionUsed?: boolean;
+  /** الباقة اللي غطّت الزيارة، وقيمة الجلسة اللي بتتحسب في الإيراد. */
+  packageId?: string;
+  packageSessionValue?: number;
   status: AppointmentStatus;
   source: AppointmentSource;
   notes: string;

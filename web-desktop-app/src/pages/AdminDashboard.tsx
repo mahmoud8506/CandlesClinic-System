@@ -12,7 +12,7 @@ export default function AdminDashboard() {
   }
   const today = store.seed.appointments.filter((a) => a.appointmentDate === store.rules.demoDay);
   const completed = store.seed.appointments.filter((a) => a.status === "COMPLETED");
-  const revenue = completed.reduce((sum, a) => sum + store.appointmentPrice(a), 0);
+  const revenue = completed.reduce((sum, a) => sum + store.appointmentRevenue(a), 0);
   const departments = store.seed.departments;
   const activeDepartments = departments.filter((d) => d.isActive).length;
   const waiting = today.filter((a) => a.status === "WAITING").length;

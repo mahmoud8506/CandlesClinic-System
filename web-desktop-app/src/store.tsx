@@ -83,6 +83,8 @@ interface Store {
   price: (serviceId: string) => number;
   /** سعر الموعد كما اتسجل وقت الحجز، ولو قديم يرجع لسعر الخدمة الحالي. */
   appointmentPrice: (a: { serviceId: string; priceEgp?: number }) => number;
+  /** الإيراد المعترف به للموعد: قيمة جلسة الباقة لو مغطّى بباقة، وإلا سعره. */
+  appointmentRevenue: (a: { serviceId: string; priceEgp?: number; packageSessionValue?: number }) => number;
   doctorName: (doctorId: string) => string;
   statusLabel: (status: AppointmentStatus) => string;
   toast: string | null;
@@ -715,9 +717,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           && pk.sessionsUsed < pk.sessionsTotal;
       });
       if (covered) {
+        const covering = ((seed.purchasedPackages ?? []) as unknown as PurchasedPackage[]).find((pk) => {
+          const offer = seed.offers.find((o) => o.id === pk.offerId);
+          return pk.patientId === a.patientId && pk.status === "ACTIVE" && offer?.serviceId === a.serviceId
+            && pk.sessionsUsed < pk.sessionsTotal;
+        });
+        const coveringOffer = covering ? seed.offers.find((o) => o.id === covering.offerId) : undefined;
+        /* الباقة بتتحسب جلسة بجلسة: قيمة الجلسة = سعر الباقة ÷ عدد جلساتها. */
+        const perSession = coveringOffer && coveringOffer.sessionsCount > 0
+          ? Math.round(coveringOffer.priceEgp / coveringOffer.sessionsCount) : undefined;
         setSeed((prev) => ({
           ...prev,
-          appointments: prev.appointments.map((x) => (x.id === id ? { ...x, packageSessionUsed: true } : x)),
+          appointments: prev.appointments.map((x) => (x.id === id
+            ? { ...x, packageSessionUsed: true, packageId: covering?.id, packageSessionValue: perSession } : x)),
           purchasedPackages: (prev.purchasedPackages as unknown as PurchasedPackage[]).map((pk) => {
             const offer = prev.offers.find((o) => o.id === pk.offerId);
             if (pk.patientId !== a.patientId || pk.status !== "ACTIVE" || offer?.serviceId !== a.serviceId) return pk;
@@ -726,6 +738,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             return { ...pk, sessionsUsed: used, status: used >= pk.sessionsTotal ? "COMPLETED" : pk.status };
           }) as unknown as typeof prev.purchasedPackages,
         }));
+      }
+    }
+    /* إنهاء زيارة بيستهلك من المخزون اللي الخدمة محتاجاه. */
+    if (a && status === "COMPLETED" && a.status !== "COMPLETED") {
+      const svc = seed.services.find((x) => x.id === a.serviceId);
+      const items = svc?.consumes ?? [];
+      if (items.length) {
+        setSeed((prev) => ({
+          ...prev,
+          stock: ((prev.stock ?? []) as StockItem[]).map((it) => {
+            const use = items.find((c) => c.stockItemId === it.id);
+            return use ? { ...it, quantity: Math.max(0, it.quantity - use.quantity) } : it;
+          }),
+        }));
+        log({ action: "EDIT", entity: "المخزون", entityName: svc?.nameAr ?? a.serviceId,
+          note: items.map((c) => `${((seed.stock ?? []) as StockItem[]).find((x) => x.id === c.stockItemId)?.nameAr ?? c.stockItemId} −${c.quantity}`).join(" · ") });
       }
     }
     if (a && a.status !== status) {
@@ -1421,6 +1449,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     serviceName: (serviceId) => seed.services.find((s) => s.id === serviceId)?.nameAr ?? "",
     price: (serviceId) => servicePrice(seed, serviceId),
     appointmentPrice: (a) => a.priceEgp ?? servicePrice(seed, a.serviceId),
+    appointmentRevenue: (a) => a.packageSessionValue ?? a.priceEgp ?? servicePrice(seed, a.serviceId),
     doctorName: (doctorId) => seed.doctors.find((d) => d.id === doctorId)?.fullNameAr ?? "",
     statusLabel: (status) => STATUS_LABEL_AR[status] ?? status,
     toast,

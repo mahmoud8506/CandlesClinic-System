@@ -60,7 +60,7 @@ export default function AdminAppointments() {
   /* عدد مواعيد اليوم جنب اسم كل طبيب. */
   const dayCount = (doctorId: string) => all.filter((a) => a.appointmentDate === store.rules.demoDay && (doctorId === "all" || a.doctorId === doctorId)).length;
   const doctorLabel = doctor === "all" ? "كل الأطباء" : store.doctorName(doctor);
-  const revenue = list.filter((a) => a.status === "COMPLETED").reduce((s, a) => s + store.appointmentPrice(a), 0);
+  const revenue = list.filter((a) => a.status === "COMPLETED").reduce((s, a) => s + store.appointmentRevenue(a), 0);
 
   const renderList = (items: typeof list, empty: string) => (
     <div className="svc-list">

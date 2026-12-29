@@ -57,7 +57,17 @@
       "priceEgp": 900,
       "durationMinutes": 45,
       "prepInstructionsAr": "عدم استخدام الشمع أو الحلاقة قبل الجلسة بيومين، وتجنب الشمس 48 ساعة قبلها.",
-      "isActive": true
+      "isActive": true,
+      "consumes": [
+        {
+          "stockItemId": "stk-1",
+          "quantity": 1
+        },
+        {
+          "stockItemId": "stk-3",
+          "quantity": 1
+        }
+      ]
     },
     {
       "id": "srv-facial",
@@ -67,7 +77,17 @@
       "priceEgp": 600,
       "durationMinutes": 45,
       "prepInstructionsAr": "إبلاغ الطبيب بأي حساسية أو أدوية جلدية حالية.",
-      "isActive": true
+      "isActive": true,
+      "consumes": [
+        {
+          "stockItemId": "stk-2",
+          "quantity": 1
+        },
+        {
+          "stockItemId": "stk-3",
+          "quantity": 1
+        }
+      ]
     },
     {
       "id": "srv-acne",
@@ -97,7 +117,13 @@
       "priceEgp": 400,
       "durationMinutes": 45,
       "prepInstructionsAr": "تجنب التعرض للشمس 48 ساعة قبل الجلسة.",
-      "isActive": true
+      "isActive": true,
+      "consumes": [
+        {
+          "stockItemId": "stk-3",
+          "quantity": 1
+        }
+      ]
     },
     {
       "id": "srv-nutrition-first",

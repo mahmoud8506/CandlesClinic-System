@@ -28,8 +28,8 @@ export default function Revenue() {
   const day = store.seed.appointments.filter((a) => a.appointmentDate === today);
   const done = day.filter((a) => a.status === "COMPLETED");
   const expected = day.filter((a) => a.status === "CONFIRMED" || a.status === "WAITING" || a.status === "IN_PROGRESS");
-  const collected = done.reduce((s, a) => s + store.appointmentPrice(a), 0);
-  const pending = expected.reduce((s, a) => s + store.appointmentPrice(a), 0);
+  const collected = done.reduce((s, a) => s + store.appointmentRevenue(a), 0);
+  const pending = expected.reduce((s, a) => s + store.appointmentRevenue(a), 0);
   const cancelled = day.filter((a) => a.status === "CANCELLED").length;
 
   return (
@@ -67,7 +67,7 @@ export default function Revenue() {
                     <div className="svc-name">{a.patientNameAr}</div>
                     <div className="svc-meta">{store.serviceName(a.serviceId)} · {store.doctorName(a.doctorId)}</div>
                   </div>
-                  <b style={{ fontSize: 13, whiteSpace: "nowrap" }}>{toArabicNumber(store.appointmentPrice(a))} ج.م</b>
+                  <b style={{ fontSize: 13, whiteSpace: "nowrap" }}>{toArabicNumber(store.appointmentRevenue(a))} ج.م</b>
                 </div>
                 <div className="appt-foot">
                   <span className="tiny mono" dir="ltr">{a.bookingCode}</span>
@@ -95,7 +95,7 @@ export default function Revenue() {
                     <div className="svc-name">{a.patientNameAr}</div>
                     <div className="svc-meta">{store.serviceName(a.serviceId)} · {store.doctorName(a.doctorId)}</div>
                   </div>
-                  <b style={{ fontSize: 13, whiteSpace: "nowrap" }}>{toArabicNumber(store.appointmentPrice(a))} ج.م</b>
+                  <b style={{ fontSize: 13, whiteSpace: "nowrap" }}>{toArabicNumber(store.appointmentRevenue(a))} ج.م</b>
                 </div>
                 <div className="appt-foot">
                   <span className={`badge ${a.status === "IN_PROGRESS" ? "sky" : a.status === "WAITING" ? "amber" : "green"}`}>{store.statusLabel(a.status)}</span>
