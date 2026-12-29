@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { useStore } from "../store";
 import { servicePrice, toArabicNumber } from "../../../core/src";
+import { Back } from "../components/Back";
 
 /** صفحة القسم: خدماته وأطباؤه، ومنها للحجز مباشرة. */
 export default function Department() {
@@ -22,7 +23,7 @@ export default function Department() {
           <div className="sub">الخدمات والأطباء</div>
         </div>
         <div className="grow" />
-        <Link className="btn sm" to="/">‹ رجوع</Link>
+        <Back to="/" />
       </div>
       <div className="content">
 

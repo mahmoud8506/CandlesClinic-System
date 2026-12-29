@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Navigate, Route, Routes, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useStore } from "./store";
 import { NavIcon } from "./components/Icon";
@@ -66,10 +67,51 @@ const ROLE_LABEL: Record<Role, string> = {
   ADMIN: "مدير النظام",
 };
 
+
+/**
+ * الأرقام في الشاشات كلها عربية-هندية. التحويل بيحصل مرة واحدة على النص المعروض،
+ * وبيسيب الحقول وأكواد الحجز والأرقام اللاتينية المقصودة (dir=ltr / mono) زي ما هي.
+ */
+function useArabicDigitsEverywhere() {
+  useEffect(() => {
+    const AR = "٠١٢٣٤٥٦٧٨٩";
+    const SKIP = 'input,textarea,script,style,select,code,[dir="ltr"],.mono';
+    const convert = (node: Text) => {
+      const v = node.nodeValue;
+      if (!v || !/[0-9]/.test(v)) return;
+      const next = v.replace(/[0-9]/g, (d) => AR[Number(d)]);
+      if (next !== v) node.nodeValue = next;
+    };
+    const walk = (root: Node) => {
+      if (root.nodeType === Node.TEXT_NODE) {
+        if (!(root.parentElement?.closest(SKIP))) convert(root as Text);
+        return;
+      }
+      const el = root as Element;
+      if (el.closest && el.closest(SKIP)) return;
+      el.childNodes.forEach(walk);
+    };
+    walk(document.body);
+    const mo = new MutationObserver((muts) => {
+      for (const m of muts) {
+        if (m.type === "characterData") {
+          const t = m.target as Text;
+          if (!t.parentElement?.closest(SKIP)) convert(t);
+        } else {
+          m.addedNodes.forEach(walk);
+        }
+      }
+    });
+    mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+    return () => mo.disconnect();
+  }, []);
+}
+
 export function App() {
   const store = useStore();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  useArabicDigitsEverywhere();
 
   if (!store.actor) {
     // The public landing page is what a visitor sees first; the role screen for

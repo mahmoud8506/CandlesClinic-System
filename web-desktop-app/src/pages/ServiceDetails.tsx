@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import { useStore } from "../store";
+import { Back } from "../components/Back";
 
 /** تفاصيل الخدمة — the approved design: name, price/duration chips, description, instructions, doctors. */
 export default function ServiceDetails() {
@@ -24,7 +25,7 @@ export default function ServiceDetails() {
 
   return (
     <>
-      <div className="topbar"><div><Link className="lnk tiny" to="/doctors">‹ الأطباء</Link><h1>تفاصيل الخدمة</h1></div></div>
+      <div className="topbar"><Back to="/doctors" /><div><h1>تفاصيل الخدمة</h1></div></div>
       <div className="content">
         <div className="b" style={{ fontSize: 15, textAlign: "center" }}>{service.nameAr}</div>
         <div style={{ textAlign: "center" }}>

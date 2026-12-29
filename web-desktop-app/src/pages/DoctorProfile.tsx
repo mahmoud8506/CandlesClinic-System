@@ -2,6 +2,7 @@ import { Avatar } from "../components/Avatar";
 import { Link, useParams } from "react-router-dom";
 import { useStore } from "../store";
 import { toArabicTime, WEEKDAYS_AR } from "../../../core/src";
+import { Back } from "../components/Back";
 
 /** ملف الطبيب — the approved design: centred profile, stat strip, working days, services, reviews. */
 export default function DoctorProfile() {
@@ -9,7 +10,12 @@ export default function DoctorProfile() {
   const { id = "" } = useParams();
   const doctor = store.seed.doctors.find((d) => d.id === id);
   if (!doctor) {
-    return <div className="content"><div className="card">الطبيب غير موجود. <Link className="lnk" to="/doctors">كل الأطباء</Link></div></div>;
+    return (
+      <>
+        <div className="topbar"><Back to="/doctors" /><div><h1>ملف الطبيب</h1></div></div>
+        <div className="content"><div className="card">الطبيب غير موجود. <Link className="lnk" to="/doctors">كل الأطباء</Link></div></div>
+      </>
+    );
   }
   const schedule = store.seed.doctorSchedules.find((s) => s.doctorId === doctor.id && s.isActive);
   const services = store.seed.doctorServices
@@ -23,7 +29,7 @@ export default function DoctorProfile() {
 
   return (
     <>
-      <div className="topbar"><div><Link className="lnk tiny" to="/doctors">‹ كل الأطباء</Link><h1>ملف الطبيب</h1></div></div>
+      <div className="topbar"><Back to="/doctors" /><div><h1>ملف الطبيب</h1></div></div>
       <div className="content">
         <div style={{ textAlign: "center", padding: "4px 0 2px" }}>
           <Avatar name={doctor.fullNameAr} photo={doctor.photoUrl} size={58} style={{ margin: "0 auto 8px" }} />

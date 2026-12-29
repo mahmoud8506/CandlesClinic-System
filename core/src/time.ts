@@ -55,5 +55,6 @@ export const MONTHS_AR = [
 /** "2026-12-29" -> "الثلاثاء 29 ديسمبر 2026" */
 export function toArabicDate(dateIso: string): string {
   const [y, m, d] = dateIso.split("-").map(Number);
-  return `${WEEKDAYS_AR[weekdayOf(dateIso)]} ${d} ${MONTHS_AR[m - 1]} ${y}`;
+  // الأرقام عربية-هندية زي باقي الشاشات: «٢٩ ديسمبر ٢٠٢٦».
+  return toArabicDigits(`${WEEKDAYS_AR[weekdayOf(dateIso)]} ${d} ${MONTHS_AR[m - 1]} ${y}`);
 }

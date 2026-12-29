@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useStore, toArabicTime } from "../store";
 import { nextWorkingDays, workingDaySet } from "../lib/schedule";
+import { Back } from "../components/Back";
 
 /** حجز الباقة والموعد — the approved sheet: branch, doctor, date chips, times, payment. */
 export default function OfferBooking() {
@@ -49,7 +50,7 @@ export default function OfferBooking() {
 
   return (
     <>
-      <div className="topbar"><div><Link className="lnk tiny" to={`/offers/${offer.id}`}>‹ تفاصيل الباقة</Link><h1>حجز الباقة والموعد</h1></div></div>
+      <div className="topbar"><Back to={`/offers/${offer.id}`} /><div><h1>حجز الباقة والموعد</h1></div></div>
       <div className="content">
         <div className="card"><div className="row" style={{ justifyContent: "space-between" }}>
           <b style={{ fontSize: 13 }}>{offer.titleAr}</b><b style={{ fontSize: 13 }}>{offer.priceEgp} ج.م</b>

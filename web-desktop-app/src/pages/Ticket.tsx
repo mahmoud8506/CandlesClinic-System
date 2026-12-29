@@ -4,6 +4,7 @@ import QRCode from "qrcode";
 import { useStore } from "../store";
 import { toArabicDate, toArabicTime, toArabicNumber } from "../../../core/src";
 import { NavIcon } from "../components/Icon";
+import { Back } from "../components/Back";
 
 /** زيارتك — the approved design: confirmed mark, QR card, visit rows, download and WhatsApp. */
 export default function Ticket() {
@@ -19,7 +20,16 @@ export default function Ticket() {
   }, [appointment]);
 
   if (!appointment) {
-    return <div className="content"><div className="card">الحجز غير موجود.</div></div>;
+    return (
+      <>
+        <div className="topbar" style={{ background: "#FBF7EF", borderBottom: "1px solid #EFE6D4" }}>
+          <Back to="/" /><div><h1 style={{ color: "#3A2E1C" }}>تأكيد الحجز</h1></div>
+        </div>
+        <div className="content" style={{ background: "#FBF7EF" }}>
+          <div className="card">الحجز غير موجود. <Link className="lnk" to="/book">احجزي موعد جديد</Link></div>
+        </div>
+      </>
+    );
   }
 
   const branch = store.seed.branches.find((b) => b.id === appointment.branchId);
@@ -107,7 +117,7 @@ export default function Ticket() {
       <div className="topbar" style={{ background: "#FBF7EF", borderBottom: "1px solid #EFE6D4" }}>
         <div><h1 style={{ color: "#3A2E1C" }}>تأكيد الحجز</h1></div>
         <div className="grow" />
-        <Link className="icon-btn" to="/" aria-label="رجوع">→</Link>
+        <Back to="/" />
       </div>
       <div className="content" style={{ background: "#FBF7EF" }}>
         <div className="card" style={{ background: "#EAF5E9", border: "1px solid #CFE6CC", textAlign: "center" }}>

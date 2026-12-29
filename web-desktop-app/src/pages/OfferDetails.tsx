@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import { useStore } from "../store";
+import { Back } from "../components/Back";
 
 /** تفاصيل الباقة العلاجية — the approved design: name cover, saving badge, package details card. */
 export default function OfferDetails() {
@@ -16,7 +17,7 @@ export default function OfferDetails() {
 
   return (
     <>
-      <div className="topbar"><div><Link className="lnk tiny" to="/">‹ الرئيسية</Link><h1>تفاصيل الباقة العلاجية</h1></div></div>
+      <div className="topbar"><Back to="/" /><div><h1>تفاصيل الباقة العلاجية</h1></div></div>
       <div className="content">
         {/* The cover carries the package's own name — never an empty picture band. */}
         <div className="offer-hero">

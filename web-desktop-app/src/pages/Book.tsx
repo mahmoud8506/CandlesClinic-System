@@ -4,6 +4,7 @@ import { useStore } from "../store";
 import { NavIcon } from "../components/Icon";
 import { toArabicDate, toArabicTime, toArabicDigits, toArabicNumber, WEEKDAYS_AR } from "../../../core/src";
 import { nextWorkingDays, workingDaySet } from "../lib/schedule";
+import { Back } from "../components/Back";
 
 const GOLD = "#C9A227";
 const GOLD_DEEP = "#A8853F";
@@ -117,7 +118,7 @@ export default function Book() {
           <div className="sub" style={{ color: MUTED }}>خطوة {toArabicDigits(step)} من ٣</div>
         </div>
         <div className="grow" />
-        <button className="icon-btn" aria-label="رجوع" onClick={() => navigate(-1)}>→</button>
+        <Back />
       </div>
 
       <div className="content" style={{ background: CREAM }}>
