@@ -2,7 +2,8 @@ import { useEffect, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
 import QRCode from "qrcode";
 import { useStore } from "../store";
-import { toArabicDate, toArabicTime } from "../../../core/src";
+import { toArabicDate, toArabicTime, toArabicNumber } from "../../../core/src";
+import { NavIcon } from "../components/Icon";
 
 /** زيارتك — the approved design: confirmed mark, QR card, visit rows, download and WhatsApp. */
 export default function Ticket() {
@@ -83,34 +84,59 @@ export default function Ticket() {
   };
 
   return (
-    <>
-      <div className="topbar"><div><h1>زيارتك</h1><div className="sub">{store.rules.clinic.nameAr}</div></div></div>
-      <div className="content">
-        <div style={{ textAlign: "center" }}>
-          <div className="ok-dot" aria-hidden>✓</div>
-          <div className="b" style={{ fontSize: 15 }}>تم تأكيد حجزك</div>
-          <div className="tiny">امسحي الكود في الاستقبال عند الوصول</div>
+    <div style={{ background: "#FBF7EF", minHeight: "100%" }}>
+      <div className="topbar" style={{ background: "#FBF7EF", borderBottom: "1px solid #EFE6D4" }}>
+        <div><h1 style={{ color: "#3A2E1C" }}>تأكيد الحجز</h1></div>
+        <div className="grow" />
+        <Link className="icon-btn" to="/" aria-label="رجوع">→</Link>
+      </div>
+      <div className="content" style={{ background: "#FBF7EF" }}>
+        <div className="card" style={{ background: "#EAF5E9", border: "1px solid #CFE6CC", textAlign: "center" }}>
+          <div style={{ display: "inline-grid", placeItems: "center", width: 30, height: 30, borderRadius: 99, background: "#3C7A38", color: "#fff", fontSize: 16 }}>✓</div>
+          <div style={{ fontSize: 15, fontWeight: 800, color: "#2F6B2C", marginTop: 6 }}>تم الحجز بنجاح</div>
+          <div className="tiny" style={{ color: "#4B7A48", marginTop: 3 }}>رقم الحجز: <span className="mono" dir="ltr">{appointment.bookingCode}</span></div>
         </div>
 
-        <div className="card" style={{ textAlign: "center" }}>
-          <div className="qr-frame"><canvas ref={canvas} /></div>
-          <div className="tiny">رقم الحجز</div>
-          <b className="mono" style={{ fontSize: 15, letterSpacing: 1 }}>{appointment.bookingCode}</b>
-          <div className="hr-line" />
+        <div className="card" style={{ background: "#fff", border: "1px solid #EFE6D4", textAlign: "center" }}>
+          <div style={{ display: "inline-grid", placeItems: "center", padding: 10, background: "#FBF7EF", borderRadius: 14 }}>
+            <canvas ref={canvas} />
+          </div>
+          <div className="tiny" style={{ marginTop: 8, color: "#8A8275" }}>امسحي الكود في الاستقبال عند الوصول</div>
+        </div>
+
+        <div className="card" style={{ background: "#fff", border: "1px solid #EFE6D4" }}>
+          <div className="row" style={{ gap: 10, alignItems: "center" }}>
+            <div style={{ width: 40, height: 40, borderRadius: 99, background: "#FBF1DC", display: "grid", placeItems: "center", color: "#A8853F" }}>
+              <NavIcon name="stethoscope" />
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <b style={{ fontSize: 13, color: "#3A2E1C" }}>{store.doctorName(appointment.doctorId)}</b>
+              <div className="tiny" style={{ color: "#8A8275" }}>{store.seed.doctors.find((d) => d.id === appointment.doctorId)?.titleAr ?? ""}</div>
+            </div>
+          </div>
+          <div className="hr-line" style={{ margin: "10px 0", borderColor: "#EFE6D4" }} />
           {rows.map(([k, v]) => (
             <div className="between" key={k} style={{ marginTop: 6 }}>
-              <span className="tiny">{k}</span><b style={{ fontSize: 12.5 }}>{v}</b>
+              <span className="tiny" style={{ color: "#8A8275" }}>{k}</span>
+              <b style={{ fontSize: 12.5, color: "#3A2E1C" }}>{v}</b>
             </div>
           ))}
-          <div className="tiny" style={{ marginTop: 10 }}>برجاء الحضور قبل الموعد بربع ساعة</div>
+          <div className="between" style={{ marginTop: 10, paddingTop: 10, borderTop: "1px dashed #EFE6D4" }}>
+            <span className="tiny" style={{ color: "#8A8275" }}>المبلغ</span>
+            <b style={{ fontSize: 14, color: "#A8853F" }}>{toArabicNumber(store.price(appointment.serviceId))} ج.م <span className="tiny" style={{ color: "#8A8275", fontWeight: 600 }}>الدفع في العيادة</span></b>
+          </div>
         </div>
 
-        <div className="row" style={{ gap: 8 }}>
-          <button className="btn half" onClick={download}>تنزيل الكارت</button>
-          <button className="btn green half" onClick={share}>إرسال واتساب</button>
-        </div>
-        <Link className="btn ghost" style={{ width: "100%" }} to={store.actor ? "/appointments" : "/"}>رجوع</Link>
+        <button className="btn gold" style={{ width: "100%", padding: "13px", background: "#C9A227", borderColor: "#C9A227", fontWeight: 800 }} onClick={share}>
+          إضافة للتقويم وتذكير واتساب
+        </button>
+        <button className="btn" style={{ width: "100%", background: "#fff", borderColor: "#EFE6D4", color: "#3A2E1C" }} onClick={download}>
+          تنزيل كارت الزيارة
+        </button>
+        <Link className="btn" style={{ width: "100%", background: "#fff", borderColor: "#EFE6D4", color: "#3A2E1C" }} to="/">
+          الرجوع للرئيسية
+        </Link>
       </div>
-    </>
+    </div>
   );
 }

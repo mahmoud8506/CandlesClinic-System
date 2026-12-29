@@ -839,6 +839,11 @@ html.native {
 }
 
 /* ── Printing a report: the page prints the numbers, not the chrome ── */
+/* شريط أفقي للخدمات: المريضة تسحب بالعرض وتختار. */
+.hstrip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.hstrip::-webkit-scrollbar { display: none; }
+.hstrip .chip { flex: 0 0 auto; white-space: nowrap; }
+
 /* عدّاد صغير على بند القائمة وأيقونة التاب. */
 .nav-count { margin-inline-start: auto; background: var(--plum, #6B2145); color: #fff; border-radius: 999px; min-width: 20px; padding: 1px 6px; font-size: 10.5px; line-height: 17px; text-align: center; }
 .tab-count { position: absolute; top: -4px; inset-inline-end: -8px; background: var(--plum, #6B2145); color: #fff; border-radius: 999px; min-width: 17px; padding: 0 4px; font-size: 10px; line-height: 16px; text-align: center; }
