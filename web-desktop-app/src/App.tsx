@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useStore } from "./store";
 import { NavIcon } from "./components/Icon";
+import { toArabicDigits } from "../../core/src";
 import type { Role } from "../../core/src";
 import Login from "./pages/Login";
 import Home from "./pages/Home";
@@ -99,6 +100,7 @@ export function App() {
           <NavLink key={item.to} to={item.to} end={item.to === "/admin" || item.to === "/doctor"} className={({ isActive }) => `nav-item${isActive ? " active" : ""}`}>
             <NavIcon name={item.icon} />
             {item.label}
+            {item.to === "/waitlist" && store.waitlist.length > 0 ? <span className="nav-count">{toArabicDigits(store.waitlist.length)}</span> : null}
           </NavLink>
         ))}
         {store.actor.role !== "PATIENT" && nav.length > 4 ? (
@@ -135,7 +137,7 @@ export function App() {
           <Route path="/doctor" element={allow(["DOCTOR", "ADMIN"], <DoctorPortal />)} />
           <Route path="/doctor/schedule" element={allow(["DOCTOR", "ADMIN"], <DoctorSchedule />)} />
           <Route path="/queue" element={allow(["SECRETARY", "ADMIN"], <Queue />)} />
-          <Route path="/waitlist" element={allow(["SECRETARY", "ADMIN"], <Waitlist />)} />
+          <Route path="/waitlist" element={allow(["SECRETARY", "ADMIN"], store.can("waitlist.manage") ? <Waitlist /> : <Navigate to={nav[0].to} replace />)} />
           <Route path="/admin" element={adminOnly(<AdminDashboard />)} />
           <Route path="/admin/departments" element={adminOnly(<AdminDepartments />)} />
           <Route path="/admin/departments/:id" element={adminOnly(<AdminDepartmentDetail />)} />
@@ -156,7 +158,10 @@ export function App() {
       <nav className="tabbar" aria-label="التنقل">
         {(store.actor.role === "PATIENT" ? nav.slice(0, 4) : nav.slice(0, 4)).map((item) => (
           <NavLink key={item.to} to={item.to} end={item.to === "/admin"} className={() => (tabSection(pathname) === item.to ? "active" : "")}>
-            <span className="tab-ico"><NavIcon name={item.icon} /></span>
+            <span className="tab-ico">
+              <NavIcon name={item.icon} />
+              {item.to === "/waitlist" && store.waitlist.length > 0 ? <span className="tab-count">{toArabicDigits(store.waitlist.length)}</span> : null}
+            </span>
             {item.label}
           </NavLink>
         ))}

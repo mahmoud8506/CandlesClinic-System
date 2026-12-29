@@ -907,6 +907,10 @@
       "id": "tpl-cancel",
       "nameAr": "إلغاء موعد",
       "bodyAr": "مرحباً {PatientName}، تم إلغاء موعدك يوم {Date} الساعة {Time}. يمكنك الحجز من جديد في أي وقت."
+    },
+    {
+      "id": "tpl-waitlist-open",
+      "bodyAr": "مرحباً {PatientName}، فيه موعد فاضٍ مع {DoctorName} يوم {Date} الساعة {Time}. تحبي نحجزه لك؟"
     }
   ],
   "waitlist": [
@@ -917,8 +921,10 @@
       "serviceId": "srv-carbon-laser",
       "doctorId": "doc-omar",
       "date": "2026-12-29",
-      "addedAt": "2026-12-29T11:25:00.000Z",
-      "status": "WAITING"
+      "addedAt": "2026-12-18T09:20:00.000Z",
+      "status": "WAITING",
+      "order": 1,
+      "contactStatus": "NEW"
     },
     {
       "id": "wl-demo-2",
@@ -928,7 +934,10 @@
       "doctorId": "doc-omar",
       "date": "2026-12-29",
       "addedAt": "2026-12-29T11:40:00.000Z",
-      "status": "WAITING"
+      "status": "WAITING",
+      "order": 2,
+      "contactStatus": "NEW",
+      "preferredTime": "MORNING"
     },
     {
       "id": "wl-demo-3",
@@ -938,7 +947,10 @@
       "doctorId": "doc-mona",
       "date": "2026-12-29",
       "addedAt": "2026-12-29T12:05:00.000Z",
-      "status": "WAITING"
+      "status": "WAITING",
+      "order": 3,
+      "contactStatus": "NEW",
+      "preferredTime": "EVENING"
     }
   ],
   "stock": [

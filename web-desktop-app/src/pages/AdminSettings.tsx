@@ -13,6 +13,7 @@ const CAPABILITY_AR: Record<string, string> = {
   "appointments.editOwn": "تعديل مواعيده وإلغاؤها",
   "appointments.book": "الحجز",
   "appointments.cancelOwn": "إلغاء موعده",
+  "waitlist.manage": "قائمة الانتظار",
   "patients.view": "بيانات المرضى",
   "departments.manage": "الأقسام",
   "services.manage": "الخدمات والأسعار",

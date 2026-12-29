@@ -16,7 +16,7 @@ export const NAV: Record<Role, { to: string; label: string; icon: string; cap?: 
   ],
   SECRETARY: [
     { to: "/queue", cap: "appointments.viewAll", label: "مواعيد اليوم", icon: "list" },
-    { to: "/waitlist", cap: "appointments.viewAll", label: "قائمة الانتظار", icon: "clock" },
+    { to: "/waitlist", cap: "waitlist.manage", label: "قائمة الانتظار", icon: "clock" },
     { to: "/reminders", cap: "appointments.viewAll", label: "تذكيرات الغد", icon: "gift" },
   ],
   ADMIN: [
@@ -25,7 +25,7 @@ export const NAV: Record<Role, { to: string; label: string; icon: string; cap?: 
     { to: "/admin/doctors", cap: "doctors.manage", label: "الأطباء والموظفون", icon: "stethoscope" },
     { to: "/admin/offers", cap: "services.manage", label: "العروض والباقات", icon: "gift" },
     { to: "/admin/appointments", cap: "appointments.viewAll", label: "المواعيد", icon: "calendar" },
-    { to: "/waitlist", cap: "appointments.viewAll", label: "قائمة الانتظار", icon: "clock" },
+    { to: "/waitlist", cap: "waitlist.manage", label: "قائمة الانتظار", icon: "clock" },
     { to: "/reminders", cap: "appointments.viewAll", label: "تذكيرات الغد", icon: "gift" },
     { to: "/admin/patients", cap: "patients.view", label: "المرضى", icon: "user" },
     { to: "/admin/reports", cap: "money.reports", label: "التقارير", icon: "chart" },

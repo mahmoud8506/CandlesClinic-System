@@ -14,9 +14,15 @@ export interface WaitlistEntry {
   doctorId: string;
   /** YYYY-MM-DD she wants */
   date: string;
-  /** ISO timestamp she was added — the queue is ordered by this. */
+  /** ISO timestamp she was added — the queue is ordered by this unless a manual order is set. */
   addedAt: string;
   status: "WAITING" | "PLACED" | "REMOVED";
+  /** ترتيب يدوي: الأصغر أول. الاستقبال بيقدّم ويأخّر بيها من غير ما يغيّر وقت الإضافة. */
+  order?: number;
+  /** الوقت اللي يناسبها. */
+  preferredTime?: "MORNING" | "EVENING";
+  /** حالة المتابعة معاها. */
+  contactStatus?: "NEW" | "CALLED" | "REPLIED" | "NO_ANSWER";
 }
 
 export function waitlistFor(seed: Seed, opts: { date?: string; doctorId?: string } = {}): WaitlistEntry[] {
@@ -24,7 +30,7 @@ export function waitlistFor(seed: Seed, opts: { date?: string; doctorId?: string
   return all
     .filter((w) => (opts.date ? w.date === opts.date : true))
     .filter((w) => (opts.doctorId ? w.doctorId === opts.doctorId : true))
-    .sort((a, b) => a.addedAt.localeCompare(b.addedAt));
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.addedAt.localeCompare(b.addedAt));
 }
 
 /** The first slot the doctor still has free that day, or null when the day is full. */

@@ -59,7 +59,11 @@ interface Store {
   /** Doctors who give the same service and their earliest day with room. */
   alternativesFor: (serviceId: string, doctorId: string, fromDate: string) => AlternativeOffer[];
   waitlist: WaitlistEntry[];
-  addToWaitlist: (input: { patientNameAr: string; patientPhone: string; serviceId: string; doctorId: string; date: string }) => WaitlistEntry;
+  addToWaitlist: (input: { patientNameAr: string; patientPhone: string; serviceId: string; doctorId: string; date: string; preferredTime?: "MORNING" | "EVENING" }) => WaitlistEntry;
+  /** حالة المتابعة: منتظرة / اتصلناها / ردت / ماردتش. */
+  setWaitlistContact: (id: string, status: "NEW" | "CALLED" | "REPLIED" | "NO_ANSWER") => void;
+  /** تقديم وتأخير يدوي في القائمة. */
+  moveWaitlist: (id: string, dir: -1 | 1) => void;
   promoteFromWaitlist: (id: string) => { ok: boolean; reason?: string };
   removeFromWaitlist: (id: string) => void;
   /** The month view's long press: close a day or mark it a holiday. */
@@ -614,7 +618,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       source: "WEB",
       notes: "",
     };
-    setSeed((prev) => ({ ...prev, appointments: [...prev.appointments, appointment] }));
+    setSeed((prev) => ({
+      ...prev,
+      appointments: [...prev.appointments, appointment],
+      /* حجزت فعلاً — تخرج من قائمة الانتظار لوحدها. */
+      waitlist: ((prev.waitlist ?? []) as WaitlistEntry[]).map((w) =>
+        w.status === "WAITING" && key && phoneKey(w.patientPhone) === key ? { ...w, status: "PLACED" as const } : w),
+    }));
     return appointment;
   }, [actor, seed]);
 
@@ -773,11 +783,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       date: input.date,
       addedAt: new Date().toISOString(),
       status: "WAITING",
+      order: Math.max(0, ...((seed.waitlist ?? []) as WaitlistEntry[]).map((w) => w.order ?? 0)) + 1,
+      preferredTime: input.preferredTime,
+      contactStatus: "NEW",
     };
     setSeed((prev) => ({ ...prev, waitlist: [...((prev.waitlist ?? []) as WaitlistEntry[]), entry] }));
     notify(`تمت إضافة ${input.patientNameAr} إلى قائمة الانتظار`);
     return entry;
-  }, [notify]);
+  }, [seed.waitlist, notify]);
 
   const promoteFromWaitlist = useCallback<Store["promoteFromWaitlist"]>((id) => {
     const entry = ((seed.waitlist ?? []) as WaitlistEntry[]).find((w) => w.id === id);
@@ -814,6 +827,31 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     notify(`تم تحويل ${entry.patientNameAr} إلى موعد`);
     return { ok: true };
   }, [seed, log, notify]);
+
+  const setWaitlistContact = useCallback<Store["setWaitlistContact"]>((id, status) => {
+    const label = { NEW: "منتظرة", CALLED: "اتصلناها", REPLIED: "ردت", NO_ANSWER: "ماردتش" }[status];
+    setSeed((prev) => ({
+      ...prev,
+      waitlist: ((prev.waitlist ?? []) as WaitlistEntry[]).map((w) => (w.id === id ? { ...w, contactStatus: status } : w)),
+    }));
+    const w = ((seed.waitlist ?? []) as WaitlistEntry[]).find((x) => x.id === id);
+    log({ action: "EDIT", entity: "قائمة الانتظار", entityName: w?.patientNameAr ?? id, note: label });
+    notify(`تم تحديث المتابعة: ${label}`);
+  }, [seed.waitlist, log, notify]);
+
+  const moveWaitlist = useCallback<Store["moveWaitlist"]>((id, dir) => {
+    const list = waitlistFor(seed);
+    const i = list.findIndex((w) => w.id === id);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= list.length) return;
+    const a = list[i];
+    const b = list[j];
+    setSeed((prev) => ({
+      ...prev,
+      waitlist: ((prev.waitlist ?? []) as WaitlistEntry[]).map((w) =>
+        w.id === a.id ? { ...w, order: b.order ?? j + 1 } : w.id === b.id ? { ...w, order: a.order ?? i + 1 } : w),
+    }));
+  }, [seed]);
 
   const removeFromWaitlist = useCallback<Store["removeFromWaitlist"]>((id) => {
     setSeed((prev) => ({
@@ -1269,7 +1307,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     moveDepartment,
     renameDepartment,
     moveService,
-    slotsFor, dayIsFull, alternativesFor, waitlist, addToWaitlist, promoteFromWaitlist, removeFromWaitlist,
+    slotsFor, dayIsFull, alternativesFor, waitlist, addToWaitlist, setWaitlistContact, moveWaitlist, promoteFromWaitlist, removeFromWaitlist,
     toggleClosedDay, toggleHoliday, viewMode, setViewMode,
     doctorSchedule: (doctorId) => seed.doctorSchedules.find((s) => s.doctorId === doctorId && s.isActive),
     serviceName: (serviceId) => seed.services.find((s) => s.id === serviceId)?.nameAr ?? "",

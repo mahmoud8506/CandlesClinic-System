@@ -16,6 +16,7 @@
     "ADMIN": [
       "appointments.viewAll",
       "appointments.manage",
+      "waitlist.manage",
       "patients.view",
       "departments.manage",
       "services.manage",
@@ -30,6 +31,7 @@
     "SECRETARY": [
       "appointments.viewAll",
       "appointments.manage",
+      "waitlist.manage",
       "patients.view",
       "money.view",
       "money.collect"
