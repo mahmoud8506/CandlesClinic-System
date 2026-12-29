@@ -1038,5 +1038,28 @@
       "branchId": "br-cairo",
       "noteAr": ""
     }
+  ],
+  "preSessionInstructions": [
+    {
+      "id": "psi-general",
+      "serviceIds": [],
+      "bodyAr": "احضري قبل الموعد بربع ساعة، وجيبي معاك أي تحاليل أو روشتات قديمة."
+    },
+    {
+      "id": "psi-laser",
+      "serviceIds": [
+        "srv-laser",
+        "srv-carbon-laser"
+      ],
+      "bodyAr": "امتنعي عن الشمس والمقشرات أسبوع قبل الجلسة، ومتحطيش مكياج أو كريم على المنطقة يوم الجلسة."
+    },
+    {
+      "id": "psi-facial",
+      "serviceIds": [
+        "srv-facial",
+        "srv-acne"
+      ],
+      "bodyAr": "نضّفي البشرة قبل الجلسة، وامتنعي عن أي كريم يحتوي على فيتامين أ أو أحماض ٣ أيام قبلها."
+    }
   ]
 }

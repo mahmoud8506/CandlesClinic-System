@@ -139,6 +139,7 @@ export default function Landing() {
                 <div className="dept-body">
                   <b style={{ fontSize: 12.5 }}>{d.nameAr}</b>
                   <div className="tiny" style={{ marginTop: 3, lineHeight: 1.55 }}>{d.descriptionAr}</div>
+                  <Link className="dept-cta" to={`/department/${d.id}`}>تفاصيل القسم ‹</Link>
                   <button className="dept-cta" onClick={() => startBooking()}>احجزي في هذا القسم ‹</button>
                 </div>
               </div>

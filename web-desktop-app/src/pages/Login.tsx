@@ -108,6 +108,9 @@ export default function Login() {
 
         <div className="login-or"><span>أو</span></div>
         <Link className="btn login-guest" to="/book">الحجز كزائرة بدون حساب</Link>
+        <div className="tiny" style={{ marginTop: 10, textAlign: "center" }}>
+          لسه معندكيش حساب؟ <Link className="lnk" to="/register">تسجيل حساب جديد</Link>
+        </div>
 
         {store.mode === "demo" ? (
           <div className="login-demo">

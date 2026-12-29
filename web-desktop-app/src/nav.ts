@@ -5,6 +5,7 @@ export const NAV: Record<Role, { to: string; label: string; icon: string; cap?: 
   // باقاتي and الدعم live inside the profile screen, so the bar stays at four.
   PATIENT: [
     { to: "/", label: "الرئيسية", icon: "home" },
+    { to: "/my-file", label: "ملفي الطبي", icon: "user" },
     { to: "/doctors", label: "الأطباء", icon: "stethoscope" },
     { to: "/appointments", label: "حجوزاتي", icon: "calendar" },
     { to: "/account", label: "الملف الشخصي", icon: "user" },

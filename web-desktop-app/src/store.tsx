@@ -106,6 +106,8 @@ interface Store {
   deleteOffer: (id: string) => { ok: boolean; reason?: string };
   updateOffer: (id: string, patch: Partial<Seed["offers"][number]>) => void;
   addPatient: (input: { fullNameAr: string; phone: string }) => string;
+  /** تسجيل حساب شخصي جديد: الاسم والموبايل والسن وكلمة المرور. */
+  registerPatient: (input: { fullNameAr: string; phone: string; age?: number; password: string }) => { ok: boolean; error?: string };
   deletePatient: (id: string) => { ok: boolean; reason?: string };
   deleteAppointment: (id: string) => void;
   updateAppointment: (id: string, patch: Partial<Appointment>) => { ok: boolean; reason?: string };
@@ -1074,6 +1076,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return id;
   }, [notify]);
 
+  const registerPatient = useCallback<Store["registerPatient"]>((input) => {
+    const name = input.fullNameAr.trim();
+    const phone = input.phone.trim();
+    if (name.length < 3) return { ok: false, error: "اكتبي الاسم بالكامل" };
+    if (phone.replace(/\D/g, "").length < 10) return { ok: false, error: "رقم الموبايل مش كامل" };
+    if (input.password.length < 6) return { ok: false, error: "كلمة المرور ٦ حروف على الأقل" };
+    if (patientAccount(seed, phone)) return { ok: false, error: "الرقم ده مسجّل بالفعل — سجّلي الدخول" };
+    const id = nextId("pat");
+    const account = { id, fullNameAr: name, phone, age: input.age, passwordHash: sha256Hex(input.password) };
+    setSeed((prev) => ({ ...prev, patients: [...prev.patients, account as Seed["patients"][number]] }));
+    setActor({ id, role: "PATIENT", displayNameAr: name });
+    try { localStorage.setItem(ACTOR_KEY, JSON.stringify({ patientId: id })); } catch {}
+    log({ action: "ADD", entity: "حساب", entityName: name });
+    return { ok: true };
+  }, [seed, log]);
+
   const deletePatient = useCallback<Store["deletePatient"]>((id) => {
     const used = seed.appointments.filter((a) => a.patientId === id).length;
     if (used) return { ok: false, reason: `عندها ${used} مواعيد — لا يمكن حذفها` };
@@ -1337,6 +1355,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     theme,
     signIn,
     signInAsPatient,
+    registerPatient,
     setStaffPassword, setPatientPassword,
     logout,
     setTheme,

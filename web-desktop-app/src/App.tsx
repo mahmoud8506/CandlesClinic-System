@@ -32,6 +32,9 @@ import AdminStock from "./pages/AdminStock";
 import AdminSettings from "./pages/AdminSettings";
 import AdminPatients from "./pages/AdminPatients";
 import Landing from "./pages/Landing";
+import Register from "./pages/Register";
+import MyFile from "./pages/MyFile";
+import Department from "./pages/Department";
 import MoreMenu from "./pages/MoreMenu";
 import { NAV } from "./nav";
 import Doctors from "./pages/Doctors";
@@ -75,6 +78,8 @@ export function App() {
         <Route path="/staff" element={<Login />} />
         {/* دخول الحسابات الشخصية من زر «دخول» في شريط الصفحة العامة. */}
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/department/:id" element={<Department />} />
         {/* A visitor books without an account; the card and the ticket stay public. */}
         <Route path="/book" element={<Book />} />
         <Route path="/ticket/:code" element={<Ticket />} />
@@ -129,6 +134,8 @@ export function App() {
           <Route path="/" element={store.actor.role === "PATIENT" ? <Home /> : <Navigate to={nav[0].to} />} />
           <Route path="/book" element={<Book />} />
           <Route path="/ticket/:code" element={<Ticket />} />
+          <Route path="/my-file" element={<MyFile />} />
+          <Route path="/department/:id" element={<Department />} />
           <Route path="/appointments" element={<MyAppointments />} />
           <Route path="/doctors" element={<Doctors />} />
           <Route path="/doctors/:id" element={<DoctorProfilePage />} />
