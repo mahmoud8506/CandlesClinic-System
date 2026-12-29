@@ -15,6 +15,8 @@ export default function AdminAppointments() {
   const [adding, setAdding] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [editing, setEditing] = useState<{ id: string } | null>(null);
+  // الأسبوع والشهر: اليوم المختار، ومواعيده تتحط تحته.
+  const [selectedDate, setSelectedDate] = useState<string>(store.rules.demoDay);
   const all = store.seed.appointments;
   const todayCount = all.filter((a) => a.appointmentDate === store.rules.demoDay).length;
   const list = all
@@ -22,7 +24,40 @@ export default function AdminAppointments() {
     .filter((a) => status === "all" || a.status === status)
     .sort((a, b) => a.appointmentDate.localeCompare(b.appointmentDate) || a.slotTime.localeCompare(b.slotTime));
   const statuses = Array.from(new Set(all.map((a) => a.status)));
+  const selectedList = all
+    .filter((a) => a.appointmentDate === selectedDate)
+    .filter((a) => branch === "all" || a.branchId === branch)
+    .filter((a) => status === "all" || a.status === status)
+    .sort((a, b) => a.slotTime.localeCompare(b.slotTime));
   const revenue = list.filter((a) => a.status === "COMPLETED").reduce((s, a) => s + store.price(a.serviceId), 0);
+
+  const renderList = (items: typeof list, empty: string) => (
+    <div className="svc-list">
+      {items.length === 0 ? <div className="empty-cell">{empty}</div> : null}
+      {items.map((a) => (
+        <div className="svc-row" key={a.id}>
+          <div className="svc-main">
+            <div className="svc-name">{a.patientNameAr} · <span className="mono" dir="ltr">{a.bookingCode}</span></div>
+            <div className="svc-meta">
+              {toArabicDate(a.appointmentDate)} · {toArabicTime(a.slotTime)} · {store.doctorName(a.doctorId)} · {store.serviceName(a.serviceId)} · {store.price(a.serviceId)} ج.م · {store.seed.branches.find((b) => b.id === a.branchId)?.nameAr}
+            </div>
+          </div>
+          <span className={`badge ${a.status === "COMPLETED" ? "green" : a.status === "CANCELLED" ? "grey" : "sky"}`}>{store.statusLabel(a.status)}</span>
+          <div className="row-actions">
+            <button className="icon-btn" onClick={() => setEditing({ id: a.id })} aria-label="تعديل الموعد" title="تعديل الموعد">
+              <PlatformGlyph name="edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16v4zM14 6l4 4" /></svg></PlatformGlyph>
+            </button>
+            <button className="icon-btn" disabled={a.status === "CANCELLED"} onClick={() => setCancelFor({ id: a.id, label: `${a.bookingCode} — ${a.patientNameAr}` })} aria-label="إلغاء الموعد" title="إلغاء الموعد">
+              <PlatformGlyph name="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M9 9l6 6M15 9l-6 6" /></svg></PlatformGlyph>
+            </button>
+            <button className="icon-btn danger" onClick={() => setDeleteFor({ id: a.id, label: `${a.bookingCode} — ${a.patientNameAr}` })} aria-label="حذف الموعد" title="حذف الموعد">
+              <PlatformGlyph name="trash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13M10 11v6M14 11v6" /></svg></PlatformGlyph>
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 
   return (
     <>
@@ -66,8 +101,8 @@ export default function AdminAppointments() {
           </div>
         </div>
 
-        {store.viewMode === "week" ? <WeekPanel appointments={all} today={store.rules.demoDay} closedDays={store.seed.closedDays} holidays={store.seed.holidays} /> : null}
-        {store.viewMode === "month" ? <MonthPanel appointments={all} today={store.rules.demoDay} closedDays={store.seed.closedDays} holidays={store.seed.holidays} onToggleClosed={store.toggleClosedDay} onToggleHoliday={store.toggleHoliday} /> : null}
+        {store.viewMode === "week" ? <WeekPanel appointments={all} today={store.rules.demoDay} selected={selectedDate} onPick={setSelectedDate} closedDays={store.seed.closedDays} holidays={store.seed.holidays} /> : null}
+        {store.viewMode === "month" ? <MonthPanel appointments={all} today={store.rules.demoDay} selected={selectedDate} onPick={setSelectedDate} closedDays={store.seed.closedDays} holidays={store.seed.holidays} onToggleClosed={store.toggleClosedDay} onToggleHoliday={store.toggleHoliday} /> : null}
         <div className="grid g3" style={{ display: store.viewMode === "day" ? undefined : "none" }}>
           <div className="kpi"><div className="t">عدد المواعيد المعروضة</div><div className="v">{list.length}</div></div>
           <div className="kpi"><div className="t">مكتملة</div><div className="v">{list.filter((a) => a.status === "COMPLETED").length}</div></div>
@@ -75,32 +110,17 @@ export default function AdminAppointments() {
         </div>
 
         <div className="card" style={{ display: store.viewMode === "day" ? undefined : "none" }}>
-          <div className="svc-list">
-            {list.length === 0 ? <div className="empty-cell">لا توجد مواعيد بهذا الفلتر.</div> : null}
-            {list.map((a) => (
-              <div className="svc-row" key={a.id}>
-                <div className="svc-main">
-                  <div className="svc-name">{a.patientNameAr} · <span className="mono" dir="ltr">{a.bookingCode}</span></div>
-                  <div className="svc-meta">
-                    {toArabicDate(a.appointmentDate)} · {toArabicTime(a.slotTime)} · {store.doctorName(a.doctorId)} · {store.serviceName(a.serviceId)} · {store.price(a.serviceId)} ج.م · {store.seed.branches.find((b) => b.id === a.branchId)?.nameAr}
-                  </div>
-                </div>
-                <span className={`badge ${a.status === "COMPLETED" ? "green" : a.status === "CANCELLED" ? "grey" : "sky"}`}>{store.statusLabel(a.status)}</span>
-                <div className="row-actions">
-                  <button className="icon-btn" onClick={() => setEditing({ id: a.id })} aria-label="تعديل الموعد" title="تعديل الموعد">
-                    <PlatformGlyph name="edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16v4zM14 6l4 4" /></svg></PlatformGlyph>
-                  </button>
-                  <button className="icon-btn" disabled={a.status === "CANCELLED"} onClick={() => setCancelFor({ id: a.id, label: `${a.bookingCode} — ${a.patientNameAr}` })} aria-label="إلغاء الموعد" title="إلغاء الموعد">
-                    <PlatformGlyph name="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M9 9l6 6M15 9l-6 6" /></svg></PlatformGlyph>
-                  </button>
-                  <button className="icon-btn danger" onClick={() => setDeleteFor({ id: a.id, label: `${a.bookingCode} — ${a.patientNameAr}` })} aria-label="حذف الموعد" title="حذف الموعد">
-                    <PlatformGlyph name="trash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13M10 11v6M14 11v6" /></svg></PlatformGlyph>
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
+          {renderList(list, "لا توجد مواعيد بهذا الفلتر.")}
         </div>
+        {store.viewMode === "day" ? null : (
+          <div className="card">
+            <div className="between">
+              <div><div className="tiny">مواعيد اليوم المختار</div><b style={{ fontSize: 15 }}>{toArabicDate(selectedDate)}</b></div>
+              <span className="tiny">{selectedList.length} موعد</span>
+            </div>
+            <div style={{ marginTop: 8 }}>{renderList(selectedList, "لا توجد مواعيد في هذا اليوم.")}</div>
+          </div>
+        )}
       </div>
 
       <Fab label="موعد جديد" onClick={() => setAdding(true)} />
@@ -121,8 +141,9 @@ export default function AdminAppointments() {
 }
 
 /** The week: one row per day, every count from the same data as the day view. */
-function WeekPanel({ appointments, today, closedDays, holidays }: {
-  appointments: Parameters<typeof summariseDay>[0]; today: string; closedDays?: string[]; holidays?: string[];
+function WeekPanel({ appointments, today, selected, onPick, closedDays, holidays }: {
+  appointments: Parameters<typeof summariseDay>[0]; today: string; selected: string;
+  onPick: (date: string) => void; closedDays?: string[]; holidays?: string[];
 }) {
   const dates = weekDates(today);
   const summary = summariseRange(appointments, dates, today, { closedDays, holidays });
@@ -134,9 +155,11 @@ function WeekPanel({ appointments, today, closedDays, holidays }: {
       </div>
       <div style={{ display: "grid", gap: 6, marginTop: 10 }}>
         {summary.days.map((d) => (
-          <div key={d.date} className="card flat" style={{ padding: "7px 10px", opacity: d.isPast ? 0.5 : 1,
-            borderColor: d.isToday ? "var(--accent)" : undefined, display: "flex", alignItems: "center",
-            justifyContent: "space-between", gap: 6, flexWrap: "nowrap", overflow: "hidden" }}>
+          <button key={d.date} onClick={() => onPick(d.date)} className="card flat" style={{ padding: "7px 10px", opacity: d.isPast ? 0.5 : 1,
+            borderColor: d.isToday || d.date === selected ? "var(--accent)" : undefined,
+            background: d.date === selected ? "#FBF1F5" : undefined,
+            display: "flex", alignItems: "center",
+            justifyContent: "space-between", gap: 6, flexWrap: "nowrap", overflow: "hidden", width: "100%", textAlign: "right", cursor: "pointer" }}>
             <b style={{ fontSize: 11.5, whiteSpace: "nowrap" }}>{toArabicDate(d.date)}</b>
             <span style={{ display: "flex", alignItems: "center", gap: 5, flex: "0 0 auto" }}>
               {d.marks.map((m) => (
@@ -147,7 +170,7 @@ function WeekPanel({ appointments, today, closedDays, holidays }: {
                 {d.total ? toArabicDigits(d.total) : "—"}
               </b>
             </span>
-          </div>
+          </button>
         ))}
       </div>
     </div>
@@ -155,8 +178,9 @@ function WeekPanel({ appointments, today, closedDays, holidays }: {
 }
 
 /** The month: a cell per day, today pinned, past days faded, long press closes a day or marks it a holiday. */
-function MonthPanel({ appointments, today, closedDays, holidays, onToggleClosed, onToggleHoliday }: {
-  appointments: Parameters<typeof summariseDay>[0]; today: string; closedDays?: string[]; holidays?: string[];
+function MonthPanel({ appointments, today, selected, onPick, closedDays, holidays, onToggleClosed, onToggleHoliday }: {
+  appointments: Parameters<typeof summariseDay>[0]; today: string; selected: string;
+  onPick: (date: string) => void; closedDays?: string[]; holidays?: string[];
   onToggleClosed: (date: string) => void; onToggleHoliday: (date: string) => void;
 }) {
   const { grid, dates } = monthDates(today);
@@ -177,9 +201,10 @@ function MonthPanel({ appointments, today, closedDays, holidays, onToggleClosed,
             <button key={date} className="card flat"
               style={{ padding: "5px 3px", display: "flex", flexDirection: "column", alignItems: "center", gap: 1,
                 minHeight: 46, opacity: d.isPast ? 0.5 : 1, borderRadius: 11,
-                background: d.isToday ? "var(--accent)" : undefined, color: d.isToday ? "#fff" : undefined,
-                borderColor: d.isToday ? "var(--accent)" : undefined }}
-              onClick={() => { if (d.isToday) onToggleHoliday(date); }}
+                background: d.isToday ? "var(--accent)" : date === selected ? "#FBF1F5" : undefined,
+                color: d.isToday ? "#fff" : undefined,
+                borderColor: d.isToday || date === selected ? "var(--accent)" : undefined }}
+              onClick={() => onPick(date)}
               onContextMenu={(e) => { e.preventDefault(); onToggleClosed(date); }}
               onPointerDown={(e) => {
                 const timer = window.setTimeout(() => { onToggleClosed(date); }, 500);
@@ -187,7 +212,7 @@ function MonthPanel({ appointments, today, closedDays, holidays, onToggleClosed,
                 window.addEventListener("pointerup", clear);
                 e.currentTarget.addEventListener("pointerleave", clear, { once: true });
               }}
-              title={`${toArabicDate(date)} — ${MARK_LABEL_AR.CLOSED}: كليك يمين · ${MARK_LABEL_AR.HOLIDAY}: ضغط على النهارده`}>
+              title={`${toArabicDate(date)} — اضغط تختار اليوم · ضغط طويل: ${MARK_LABEL_AR.CLOSED}`}>
               <b style={{ fontSize: 12.5 }}>{toArabicDigits(Number(date.slice(-2)))}</b>
               <span style={{ fontSize: 9, color: d.isToday ? "rgba(255,255,255,.9)" : "var(--muted)" }}>
                 {d.total ? toArabicDigits(d.total) : "—"}
@@ -197,8 +222,17 @@ function MonthPanel({ appointments, today, closedDays, holidays, onToggleClosed,
           );
         })}
       </div>
+      <div className="row wrap" style={{ gap: 8, marginTop: 10, alignItems: "center" }}>
+        <span className="tiny">اليوم المختار: <b>{toArabicDate(selected)}</b></span>
+        <button className="chip" onClick={() => onToggleClosed(selected)}>
+          {(closedDays ?? []).includes(selected) ? "إلغاء الغلق" : "غلق اليوم"}
+        </button>
+        <button className="chip" onClick={() => onToggleHoliday(selected)}>
+          {(holidays ?? []).includes(selected) ? "إلغاء الإجازة" : "إجازة"}
+        </button>
+      </div>
       <div className="tiny" style={{ marginTop: 8 }}>
-        الضغط بالزر اليمين على أي يوم يعلّمه مغلقاً أو يرجّعه. علامة الإجازة من الضغط على يوم النهارده.
+        اضغط على أي يوم تختاره وتشوف مواعيده تحت. الضغط الطويل أو الزر الأيمن يعلّم اليوم مغلقاً.
       </div>
     </div>
   );

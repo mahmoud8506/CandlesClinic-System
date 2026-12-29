@@ -84,7 +84,7 @@ export function App() {
       <aside className="side">
         {/* The mark alone: the clinic's name is not written beside the logo. */}
         <div className="brand">
-          <div className="brand-mark"><img src={`${import.meta.env.BASE_URL}logo-mark.png`} alt="" /></div>
+          <div className="brand-mark"><img src={`${import.meta.env.BASE_URL}logo.png`} alt="" /></div>
         </div>
         {nav.map((item) => (
           <NavLink key={item.to} to={item.to} end={item.to === "/admin" || item.to === "/doctor"} className={({ isActive }) => `nav-item${isActive ? " active" : ""}`}>

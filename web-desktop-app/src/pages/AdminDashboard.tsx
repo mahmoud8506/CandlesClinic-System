@@ -35,7 +35,7 @@ export default function AdminDashboard() {
     <>
       <div className="band">
         <div className="top">
-          <div className="em"><img src={`${import.meta.env.BASE_URL}logo-mark.png`} alt="" /></div>
+          <div className="em"><img src={`${import.meta.env.BASE_URL}logo.png`} alt="" /></div>
           <div style={{ flex: 1 }}>
             <div className="hi">أهلاً يا {store.actor?.displayNameAr ?? "مدير النظام"}</div>
             <div className="dt">{toArabicDate(todayIso())} · كل الفروع</div>

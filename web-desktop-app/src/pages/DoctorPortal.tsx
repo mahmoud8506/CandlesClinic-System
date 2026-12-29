@@ -21,7 +21,7 @@ export default function DoctorPortal() {
       <div className="topbar">
         <div className="row" style={{ gap: 10, alignItems: "center" }}>
           <Avatar name={me?.fullNameAr ?? ""} photo={me?.photoUrl} size={42} />
-          <div>
+          <div style={{ minWidth: 0 }}>
             <h1>مواعيدي — {me?.fullNameAr}</h1>
             <div className="sub">{me?.titleAr} · {toArabicDate(todayIso())} · بيانات {toArabicDate(store.rules.demoDay)} · مواعيدك فقط، بدون أي بيانات مالية</div>
           </div>
