@@ -1,126 +1,127 @@
 {
- "clinic": {
-  "nameAr": "Candles Clinics",
-  "nameEn": "Candles Clinics",
-  "productName": "Candles Appointment"
- },
- "timezone": "Africa/Cairo",
- "currency": "EGP",
- "demoDay": "2026-12-29",
- "consultFees": {
-  "newVisit": 250,
-  "followUp": 150,
-  "online": 200
- },
- "permissions": {
-  "ADMIN": [
-   "appointments.viewAll",
-   "appointments.manage",
-   "patients.view",
-   "departments.manage",
-   "services.manage",
-   "doctors.manage",
-   "themes.manage",
-   "settings.manage",
-   "money.view",
-   "money.collect",
-   "money.reports",
-   "accounts.view"
-  ],
-  "SECRETARY": [
-   "appointments.viewAll",
-   "appointments.manage",
-   "patients.view",
-   "money.view",
-   "money.collect"
-  ],
-  "DOCTOR": [
-   "appointments.viewOwn",
-   "patients.view"
-  ],
-  "PATIENT": [
-   "appointments.book",
-   "appointments.viewOwn",
-   "appointments.cancelOwn"
+  "clinic": {
+    "nameAr": "Candles Clinics",
+    "nameEn": "Candles Clinics",
+    "productName": "Candles Appointment"
+  },
+  "timezone": "Africa/Cairo",
+  "currency": "EGP",
+  "demoDay": "2026-12-29",
+  "consultFees": {
+    "newVisit": 250,
+    "followUp": 150,
+    "online": 200
+  },
+  "permissions": {
+    "ADMIN": [
+      "appointments.viewAll",
+      "appointments.manage",
+      "patients.view",
+      "departments.manage",
+      "services.manage",
+      "doctors.manage",
+      "themes.manage",
+      "settings.manage",
+      "money.view",
+      "money.collect",
+      "money.reports",
+      "accounts.view"
+    ],
+    "SECRETARY": [
+      "appointments.viewAll",
+      "appointments.manage",
+      "patients.view",
+      "money.view",
+      "money.collect"
+    ],
+    "DOCTOR": [
+      "appointments.viewOwn",
+      "patients.view",
+      "appointments.editOwn"
+    ],
+    "PATIENT": [
+      "appointments.book",
+      "appointments.viewOwn",
+      "appointments.cancelOwn"
+    ]
+  },
+  "money": {
+    "seeVisitPrice": [
+      "ADMIN",
+      "SECRETARY"
+    ],
+    "seeAccounts": [
+      "ADMIN"
+    ],
+    "seeReports": [
+      "ADMIN"
+    ]
+  },
+  "themes": [
+    {
+      "id": "base",
+      "nameAr": "الأساسي — كريمي ووردي ومارون",
+      "dark": false
+    },
+    {
+      "id": "pink-gold",
+      "nameAr": "وردي غامق وذهبي",
+      "dark": false
+    },
+    {
+      "id": "mint",
+      "nameAr": "نعناعي هادي",
+      "dark": false
+    },
+    {
+      "id": "mauve",
+      "nameAr": "موف",
+      "dark": false
+    },
+    {
+      "id": "black-gold",
+      "nameAr": "ذهبي على أسود",
+      "dark": true
+    },
+    {
+      "id": "midnight",
+      "nameAr": "أزرق ليلي",
+      "dark": true
+    },
+    {
+      "id": "lavender-silver",
+      "nameAr": "لافندر وفضي",
+      "dark": false
+    },
+    {
+      "id": "turquoise-cream",
+      "nameAr": "تركواز وكريمي",
+      "dark": false
+    },
+    {
+      "id": "nude-beige",
+      "nameAr": "بيج نود",
+      "dark": false
+    },
+    {
+      "id": "berry-cream",
+      "nameAr": "روج غامق على كريمي",
+      "dark": false
+    },
+    {
+      "id": "olive",
+      "nameAr": "زيتي",
+      "dark": false
+    },
+    {
+      "id": "grey-blush",
+      "nameAr": "رمادي ووردي",
+      "dark": false
+    },
+    {
+      "id": "mono",
+      "nameAr": "أبيض وأسود",
+      "dark": false
+    }
   ]
- },
- "money": {
-  "seeVisitPrice": [
-   "ADMIN",
-   "SECRETARY"
-  ],
-  "seeAccounts": [
-   "ADMIN"
-  ],
-  "seeReports": [
-   "ADMIN"
-  ]
- },
- "themes": [
-  {
-   "id": "base",
-   "nameAr": "الأساسي — كريمي ووردي ومارون",
-   "dark": false
-  },
-  {
-   "id": "pink-gold",
-   "nameAr": "وردي غامق وذهبي",
-   "dark": false
-  },
-  {
-   "id": "mint",
-   "nameAr": "نعناعي هادي",
-   "dark": false
-  },
-  {
-   "id": "mauve",
-   "nameAr": "موف",
-   "dark": false
-  },
-  {
-   "id": "black-gold",
-   "nameAr": "ذهبي على أسود",
-   "dark": true
-  },
-  {
-   "id": "midnight",
-   "nameAr": "أزرق ليلي",
-   "dark": true
-  },
-  {
-   "id": "lavender-silver",
-   "nameAr": "لافندر وفضي",
-   "dark": false
-  },
-  {
-   "id": "turquoise-cream",
-   "nameAr": "تركواز وكريمي",
-   "dark": false
-  },
-  {
-   "id": "nude-beige",
-   "nameAr": "بيج نود",
-   "dark": false
-  },
-  {
-   "id": "berry-cream",
-   "nameAr": "روج غامق على كريمي",
-   "dark": false
-  },
-  {
-   "id": "olive",
-   "nameAr": "زيتي",
-   "dark": false
-  },
-  {
-   "id": "grey-blush",
-   "nameAr": "رمادي ووردي",
-   "dark": false
-  },
-  {
-   "id": "mono",
-   "nameAr": "أبيض وأسود",
-   "dark": false
-  }
- ]
 }

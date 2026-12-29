@@ -8,6 +8,7 @@ const CAPABILITY_AR: Record<string, string> = {
   "appointments.viewAll": "كل المواعيد",
   "appointments.viewOwn": "مواعيده فقط",
   "appointments.manage": "إدارة المواعيد",
+  "appointments.editOwn": "تعديل مواعيده وإلغاؤها",
   "appointments.book": "الحجز",
   "appointments.cancelOwn": "إلغاء موعده",
   "patients.view": "بيانات المرضى",

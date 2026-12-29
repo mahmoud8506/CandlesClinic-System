@@ -566,6 +566,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   /** Changing a booking's state is a logged act, and it stamps updatedAt so the patient's notice fires. */
   const setStatus = useCallback((id: string, status: AppointmentStatus) => {
     const a = seed.appointments.find((x) => x.id === id);
+    /* A doctor may only change the state of her own bookings. */
+    if (actor?.role === "DOCTOR" && (!a || a.doctorId !== actor.doctorId)) {
+      notify("يمكنك تعديل مواعيدك أنت فقط");
+      return;
+    }
     const at = new Date().toISOString();
     setSeed((prev) => ({
       ...prev,
@@ -910,6 +915,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const doctorId = patch.doctorId ?? current?.doctorId ?? "";
     const date = patch.appointmentDate ?? current?.appointmentDate ?? "";
     const slotTime = patch.slotTime ?? current?.slotTime ?? "";
+    /* A doctor may edit her own bookings only; admin and secretary keep everything. */
+    if (actor?.role === "DOCTOR") {
+      if (!current || current.doctorId !== actor.doctorId || !canDo("appointments.editOwn")) {
+        notify("يمكنك تعديل مواعيدك أنت فقط");
+        return { ok: false, reason: "ليس من مواعيدك" };
+      }
+    }
     if (current && slotTaken(doctorId, date, slotTime, id)) {
       notify("الوقت ده اتحجز بالفعل — اختار وقت تاني");
       return { ok: false, reason: "الوقت الجديد محجوز لموعد تاني" };
@@ -919,7 +931,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       appointments: prev.appointments.map((a) => (a.id === id ? { ...a, ...patch } : a)),
     }));
     const a = seed.appointments.find((x) => x.id === id);
-    log({ action: "EDIT", entity: "الموعد", entityName: patch.bookingCode ?? a?.bookingCode ?? id, note: patch.slotTime && a ? `${a.slotTime} → ${patch.slotTime}` : undefined });
+    log({ action: "EDIT", entity: "الموعد", entityName: patch.bookingCode ?? a?.bookingCode ?? id, note: patch.slotTime && a ? `${toArabicTime(a.slotTime)} → ${toArabicTime(patch.slotTime)}` : undefined });
     notify("تم حفظ الموعد");
     return { ok: true };
   }, [seed, log, notify]);

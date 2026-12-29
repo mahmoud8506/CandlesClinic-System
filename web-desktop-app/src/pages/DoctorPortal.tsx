@@ -1,10 +1,16 @@
+import { useState } from "react";
 import { useStore } from "../store";
+import { Modal, Confirm } from "../components/Modal";
 import { Avatar } from "../components/Avatar";
 import { toArabicDate, toArabicDigits, toArabicTime, todayIso } from "../../../core/src";
 
 /** مواعيدي: صفحة الطبيب الأولى — حجوزاته هو فقط، بلا أي بيانات مالية. */
 export default function DoctorPortal() {
   const store = useStore();
+  const [editing, setEditing] = useState<{ id: string; code: string } | null>(null);
+  const [cancelling, setCancelling] = useState<{ id: string; code: string; name: string } | null>(null);
+  const [newDate, setNewDate] = useState("");
+  const [newSlot, setNewSlot] = useState("");
   const day = store.appointmentsFor({ date: store.rules.demoDay });
   // كل حجوزاته هو (الخادم بيرشّحها على الطبيب صاحب الجلسة) بعد يوم العرض.
   const upcoming = store.appointmentsFor()
@@ -59,6 +65,12 @@ export default function DoctorPortal() {
                         {a.status === "IN_PROGRESS" ? "إنهاء الكشف" : "بدء الكشف"}
                       </button>
                     ) : null}
+                    {a.status !== "CANCELLED" ? (
+                      <>
+                        <button className="btn sm ghost" onClick={() => { setEditing({ id: a.id, code: a.bookingCode }); setNewDate(a.appointmentDate); setNewSlot(a.slotTime); }}>تعديل</button>
+                        <button className="btn sm ghost" onClick={() => setCancelling({ id: a.id, code: a.bookingCode, name: a.patientNameAr })}>إلغاء</button>
+                      </>
+                    ) : null}
                   </div>
                 </div>
               </div>
@@ -85,6 +97,10 @@ export default function DoctorPortal() {
                     <span className="tiny mono" dir="ltr">{a.bookingCode}</span>
                     <span className="tiny">{toArabicDate(a.appointmentDate)}</span>
                     <span className="tiny">{store.seed.branches.find((b) => b.id === a.branchId)?.nameAr}</span>
+                    <div className="row-actions">
+                      <button className="btn sm ghost" onClick={() => { setEditing({ id: a.id, code: a.bookingCode }); setNewDate(a.appointmentDate); setNewSlot(a.slotTime); }}>تعديل</button>
+                      <button className="btn sm ghost" onClick={() => setCancelling({ id: a.id, code: a.bookingCode, name: a.patientNameAr })}>إلغاء</button>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -94,6 +110,30 @@ export default function DoctorPortal() {
           )}
         </div>
       </div>
+
+      <Modal open={!!editing} title="تعديل الموعد" sub={editing ? `كود الحجز ${editing.code}` : ""} onClose={() => setEditing(null)}
+        footer={<><button className="btn" onClick={() => setEditing(null)}>إلغاء</button>
+          <button className="btn gold" disabled={!newSlot} onClick={() => {
+            if (editing && newSlot) store.updateAppointment(editing.id, { appointmentDate: newDate, slotTime: newSlot });
+            setEditing(null);
+          }}>حفظ الموعد</button></>}>
+        <div className="field" style={{ marginBottom: 10 }}>
+          <input type="date" value={newDate} onChange={(e) => { setNewDate(e.target.value); setNewSlot(""); }} />
+        </div>
+        <div className="row wrap" style={{ gap: 7 }}>
+          {(me ? store.slotsFor(me.id, newDate) : []).map((s) => (
+            <button key={s.slotTime} disabled={!s.available && s.slotTime !== newSlot}
+              className={`chip${s.slotTime === newSlot ? " on" : ""}`} style={{ padding: "6px 9px", fontSize: 11, opacity: s.available || s.slotTime === newSlot ? 1 : .4 }}
+              onClick={() => setNewSlot(s.slotTime)}>{toArabicTime(s.slotTime)}</button>
+          ))}
+        </div>
+        <p className="note" style={{ marginTop: 8 }}>المواعيد المتاحة في جدولك أنت فقط. الوقت المشغول يظهر باهتًا.</p>
+      </Modal>
+
+      <Confirm open={!!cancelling} title="إلغاء الموعد" danger confirmLabel="ألغِ الموعد"
+        message={cancelling ? <>سيتم إلغاء موعد <b>{cancelling.name}</b> ({cancelling.code}). يبقى في «الملغاة» ويصل تنبيه للمريضة.</> : null}
+        onConfirm={() => { if (cancelling) store.setStatus(cancelling.id, "CANCELLED"); }}
+        onClose={() => setCancelling(null)} />
     </>
   );
 }
