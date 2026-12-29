@@ -80,6 +80,13 @@ export default function AdminAppointments() {
             <span className="tiny">{toArabicNumber(store.price(a.serviceId))} ج.م</span>
             <span className="tiny">{store.seed.branches.find((b) => b.id === a.branchId)?.nameAr}</span>
             <div className="row-actions">
+            {a.status === "CONFIRMED" || a.status === "WAITING" ? (
+              <button className="btn sm gold" disabled={!store.canAction("appointments.manage", "edit")}
+                onClick={() => store.setStatus(a.id, "IN_PROGRESS")} aria-label="بدء الكشف" title="بدء الكشف">بدء الكشف</button>
+            ) : a.status === "IN_PROGRESS" ? (
+              <button className="btn sm" disabled={!store.canAction("appointments.manage", "edit")}
+                onClick={() => store.setStatus(a.id, "COMPLETED")} aria-label="إنهاء الكشف" title="إنهاء الكشف">إنهاء الكشف</button>
+            ) : null}
             <button className="icon-btn" disabled={!store.canAction("appointments.manage", "edit")} onClick={() => setEditing({ id: a.id })} aria-label="تعديل الموعد" title="تعديل الموعد">
               <PlatformGlyph name="edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16v4zM14 6l4 4" /></svg></PlatformGlyph>
             </button>

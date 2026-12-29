@@ -35,6 +35,7 @@ import Landing from "./pages/Landing";
 import Register from "./pages/Register";
 import MyFile from "./pages/MyFile";
 import Department from "./pages/Department";
+import DoctorAccount from "./pages/DoctorAccount";
 import MoreMenu from "./pages/MoreMenu";
 import { NAV } from "./nav";
 import Doctors from "./pages/Doctors";
@@ -149,6 +150,7 @@ export function App() {
           <Route path="/support" element={<Support />} />
           <Route path="/doctor" element={allow(["DOCTOR", "ADMIN"], <DoctorPortal />)} />
           <Route path="/doctor/schedule" element={allow(["DOCTOR", "ADMIN"], <DoctorSchedule />)} />
+          <Route path="/doctor/account" element={allow(["DOCTOR", "ADMIN"], <DoctorAccount />)} />
           <Route path="/queue" element={allow(["SECRETARY", "ADMIN"], <Queue />)} />
           <Route path="/waitlist" element={allow(["SECRETARY", "ADMIN"], store.can("waitlist.manage") ? <Waitlist /> : <Navigate to={nav[0].to} replace />)} />
           <Route path="/upcoming" element={allow(["SECRETARY", "ADMIN"], store.can("appointments.viewAll") ? <Upcoming /> : <Navigate to={nav[0].to} replace />)} />

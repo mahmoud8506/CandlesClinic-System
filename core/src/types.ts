@@ -135,6 +135,8 @@ export interface StaffMember {
   permissions?: string[];
   /** Per-capability action rights for this account. */
   rights?: Record<string, CapabilityRights>;
+  /** نسخة مقروءة يحفظها صاحب الحساب بنفسه — يطلبها في «حسابي»؛ قرار صاحبه، لا تُشال. */
+  passwordPlain?: string;
 }
 
 export interface PurchasedPackage {

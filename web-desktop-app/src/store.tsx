@@ -310,6 +310,19 @@ function ensureDemoPatient(seed: Seed): Seed {
   };
 }
 
+/** نسخة مقروءة من كلمة المرور: بتتنسخ من الحزمة لما الحساب لسه على كلمة المرور الأصلية. */
+function ensureStaffPlainPasswords(seed: Seed): Seed {
+  let changed = false;
+  const staff = seed.staff.map((s) => {
+    if (s.passwordPlain) return s;
+    const bundled = BUNDLE.staff.find((b) => b.id === s.id);
+    if (!bundled?.passwordPlain || bundled.passwordHash !== s.passwordHash) return s;
+    changed = true;
+    return { ...s, passwordPlain: bundled.passwordPlain };
+  });
+  return changed ? { ...seed, staff } : seed;
+}
+
 function loadSeedLocal(): Seed {
   let raw: string | null = null;
   try { raw = localStorage.getItem(SEED_KEY); } catch { return freshBundle(); }
@@ -333,10 +346,10 @@ function loadSeedLocal(): Seed {
     // A copy from a deploy that stored no version: there is no telling how old it is.
     // Demo data is replaced; a database the clinic started itself is kept, with the
     // bundled admin account put back if its own accounts have none.
-    return ensureDemoPatient(readMode() === "live" ? ensureAdmin(stored) : freshBundle());
+    return ensureStaffPlainPasswords(ensureDemoPatient(readMode() === "live" ? ensureAdmin(stored) : freshBundle()));
   }
-  if (version < SEED_VERSION || fingerprint !== bundleFingerprint()) return ensureDemoPatient(reseedFromBundle(stored));
-  return ensureDemoPatient(stored);
+  if (version < SEED_VERSION || fingerprint !== bundleFingerprint()) return ensureStaffPlainPasswords(ensureDemoPatient(reseedFromBundle(stored)));
+  return ensureStaffPlainPasswords(ensureDemoPatient(stored));
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -529,7 +542,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const setStaffPassword = useCallback<Store["setStaffPassword"]>((staffId, password) => {
     setSeed((prev) => ({
       ...prev,
-      staff: prev.staff.map((s) => (s.id === staffId ? { ...s, passwordHash: sha256Hex(password) } : s)),
+      staff: prev.staff.map((s) => (s.id === staffId ? { ...s, passwordHash: sha256Hex(password), passwordPlain: password } : s)),
     }));
     const s = seed.staff.find((x) => x.id === staffId);
     log({ action: "EDIT", entity: "موظف", entityName: s?.fullNameAr ?? staffId, note: "إعادة تعيين كلمة المرور" });
@@ -1189,7 +1202,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ...prev,
       staff: [...prev.staff, {
         id, fullNameAr: input.fullNameAr, role: input.role, phone: input.phone,
-        username: input.username.trim(), passwordHash: sha256Hex(input.password),
+        username: input.username.trim(), passwordHash: sha256Hex(input.password), passwordPlain: input.password,
         doctorId: input.doctorId ?? null,
         branchId: input.branchId, isActive: true,
       } as Seed["staff"][number]],

@@ -14,6 +14,7 @@ export const NAV: Record<Role, { to: string; label: string; icon: string; cap?: 
   DOCTOR: [
     { to: "/doctor", label: "مواعيدي", icon: "calendar" },
     { to: "/doctor/schedule", label: "جدول المواعيد", icon: "clock" },
+    { to: "/doctor/account", label: "حسابي", icon: "user" },
   ],
   SECRETARY: [
     { to: "/queue", cap: "appointments.viewAll", label: "مواعيد اليوم", icon: "list" },

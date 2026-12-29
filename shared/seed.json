@@ -771,7 +771,8 @@
       "passwordHash": "7b4a6208590d4d67b74d8c271360b1c9044877c6d5e2907b8c610db6907d76b5",
       "doctorId": null,
       "branchId": "br-mansoura",
-      "isActive": true
+      "isActive": true,
+      "passwordPlain": "Candles@2026"
     },
     {
       "id": "stf-sec",
@@ -782,7 +783,8 @@
       "passwordHash": "7b4a6208590d4d67b74d8c271360b1c9044877c6d5e2907b8c610db6907d76b5",
       "doctorId": null,
       "branchId": "br-mansoura",
-      "isActive": true
+      "isActive": true,
+      "passwordPlain": "Candles@2026"
     },
     {
       "id": "stf-doc",
@@ -793,7 +795,8 @@
       "passwordHash": "7b4a6208590d4d67b74d8c271360b1c9044877c6d5e2907b8c610db6907d76b5",
       "doctorId": "doc-omar",
       "branchId": "br-mansoura",
-      "isActive": true
+      "isActive": true,
+      "passwordPlain": "Candles@2026"
     }
   ],
   "offers": [

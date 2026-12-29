@@ -90,3 +90,12 @@ One build per batch, at the end of the batch — never an intermediate artifact.
 the same commit through `.github/workflows/build.yml`: `npm run build` once, then Electron, Capacitor
 and the Pages deploy wrap that one bundle. The APK is a debug build and the installer is unsigned,
 so Windows shows a SmartScreen prompt on first run.
+
+## Staff passwords are stored readable — deliberately
+
+The owner asked (Dec 29) that a doctor can open «حسابي» and see the account's own password, so
+`StaffMember.passwordPlain` keeps a readable copy beside the hash. Do not "fix" this by dropping the
+plain copy or by hashing it again: it is the owner's decision, and the screen exists to show it.
+The readable copy is only ever shown on that account's own page; the hash stays what sign-in checks,
+so a wrong plain copy can never let anyone in. Accounts whose password was set before this change
+carry no readable copy and show "لسه متعيّنتش" until the manager sets a new one.
