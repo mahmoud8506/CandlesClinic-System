@@ -687,6 +687,26 @@ html.native {
   }
   html.native .btn.gold { box-shadow: 0 6px 14px -6px rgba(107, 33, 69, .5); }
 
+  /* the bottom bar: its own surface, its own hairline, its own safe area */
+  html.native .tabbar {
+    background: #FFFFFF; border-top: 1px solid #F0E3E8;
+    box-shadow: 0 -8px 20px rgba(107, 33, 69, .06);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    align-items: stretch;
+  }
+  html.native .tabbar a {
+    flex: 1 1 0; min-width: 0; justify-content: center; padding: 5px 2px 3px;
+    position: relative; border-radius: 0;
+  }
+  html.native .tabbar a.active::before {
+    content: ""; position: absolute; top: -6px; inset-inline: 22%; height: 3px;
+    border-radius: 0 0 3px 3px; background: var(--accent);
+  }
+  html.native .tabbar a.active .tab-ico { background: #FBF0F4; border-radius: 9px; }
+  html.native .tabbar a span:last-child { font-size: 10px; line-height: 1.25; }
+  /* nothing hides behind the bar, on the longest list either */
+  html.native .content { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+
   /* the bar's title fills what is left between the logo and the controls */
   html.native .topbar { justify-content: flex-start; }
   html.native .topbar > div:first-child { width: auto; flex: 1; min-width: 0; text-align: center; }

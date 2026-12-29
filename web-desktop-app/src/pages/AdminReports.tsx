@@ -43,7 +43,9 @@ export default function AdminReports() {
     .sort((a, b) => b.revenue - a.revenue);
   const maxRevenue = Math.max(...byService.map((s) => s.revenue), 1);
 
-  const monthLabel = toArabicDate(`${month}-01`).replace(/^١/, "١");
+  const MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  const monthName = (m: string) => `${MONTHS_AR[Number(m.slice(5, 7)) - 1]} ${toArabicDigits(m.slice(0, 4))}`;
+  const monthLabel = monthName(month);
 
   /** Excel reads SpreadsheetML as a real workbook: no dependency, opens in Excel and Sheets. */
   const exportExcel = () => {
@@ -103,7 +105,7 @@ export default function AdminReports() {
           <div className="filters open" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {months.map((m) => (
               <button key={m} className={`chip${month === m ? " on" : ""}`} onClick={() => setMonth(m)}>
-                {toArabicDigits(toArabicDate(`${m}-01`).split(" ").slice(1).join(" "))}
+                {monthName(m)}
               </button>
             ))}
           </div>
