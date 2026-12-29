@@ -6,7 +6,8 @@ export type AppointmentStatus =
   | 'WAITING'
   | 'IN_PROGRESS'
   | 'COMPLETED'
-  | 'CANCELLED';
+  | 'CANCELLED'
+  | 'NO_SHOW';
 
 export type StaffRole = 'ADMIN' | 'DOCTOR' | 'SECRETARY';
 export type BookingSource = 'APP' | 'WEB' | 'RECEPTION' | 'PHONE';

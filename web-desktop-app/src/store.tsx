@@ -66,6 +66,8 @@ interface Store {
   moveWaitlist: (id: string, dir: -1 | 1) => void;
   promoteFromWaitlist: (id: string) => { ok: boolean; reason?: string };
   removeFromWaitlist: (id: string) => void;
+  /** صورة غلاف صفحة البداية: نص الصورة أو null لما تتشال. */
+  setHomeCover: (url: string | null) => void;
   /** تصفية الحساب آخر اليوم: تخفي إيراد اليوم عن السكرتيرة، والمدير بس يرجّعه. */
   toggleRevenueHidden: (date: string) => void;
   /** The month view's long press: close a day or mark it a holiday. */
@@ -119,7 +121,7 @@ interface Store {
   /** A ready WhatsApp message from the clinic's template table. */
   whatsappMessage: (templateId: string, facts: Partial<TemplateFacts>) => string;
   templates: Seed["whatsappTemplates"];
-  updateDepartment: (id: string, patch: { nameAr?: string; descriptionAr?: string }) => void;
+  updateDepartment: (id: string, patch: { nameAr?: string; descriptionAr?: string; imageFile?: string }) => void;
   updateDoctor: (id: string, patch: Partial<Seed["doctors"][number]>) => void;
   addStaff: (input: { fullNameAr: string; role: Role; phone: string; branchId: string; username: string; password: string; doctorId?: string | null }) => string;
   updateStaff: (id: string, patch: Partial<Seed["staff"][number]>) => void;
@@ -156,7 +158,7 @@ export interface AuditEntry {
 }
 
 const STATUS_AR: Record<string, string> = {
-  CONFIRMED: "مؤكد", WAITING: "في الانتظار", IN_PROGRESS: "جلسة جارية", COMPLETED: "مكتمل", CANCELLED: "ملغي",
+  CONFIRMED: "مؤكد", WAITING: "في الانتظار", IN_PROGRESS: "جلسة جارية", COMPLETED: "مكتمل", CANCELLED: "ملغي", NO_SHOW: "لم يحضر",
 };
 
 function loadAudit(): AuditEntry[] {
@@ -863,6 +865,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     notify("تم حذف الطلب من قائمة الانتظار");
   }, [notify]);
 
+  const setHomeCover = useCallback<Store["setHomeCover"]>((url) => {
+    setSeed((prev) => ({ ...prev, homeCover: url ?? undefined }));
+    log({ action: "EDIT", entity: "صور الصفحة", entityName: "صورة الغلاف", note: url ? "تغيير الصورة" : "حذف الصورة" });
+    notify(url ? "تم تغيير صورة الغلاف" : "تم حذف صورة الغلاف");
+  }, [log, notify]);
+
   const toggleRevenueHidden = useCallback<Store["toggleRevenueHidden"]>((date) => {
     const hidden = (seed.revenueHidden ?? []).includes(date);
     setSeed((prev) => {
@@ -1320,7 +1328,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     renameDepartment,
     moveService,
     slotsFor, dayIsFull, alternativesFor, waitlist, addToWaitlist, setWaitlistContact, moveWaitlist, promoteFromWaitlist, removeFromWaitlist,
-    toggleClosedDay, toggleHoliday, toggleRevenueHidden, viewMode, setViewMode,
+    toggleClosedDay, toggleHoliday, toggleRevenueHidden, setHomeCover, viewMode, setViewMode,
     doctorSchedule: (doctorId) => seed.doctorSchedules.find((s) => s.doctorId === doctorId && s.isActive),
     serviceName: (serviceId) => seed.services.find((s) => s.id === serviceId)?.nameAr ?? "",
     price: (serviceId) => servicePrice(seed, serviceId),

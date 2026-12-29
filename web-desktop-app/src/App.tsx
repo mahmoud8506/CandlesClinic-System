@@ -23,6 +23,8 @@ import AdminServices from "./pages/AdminServices";
 import AdminThemes from "./pages/AdminThemes";
 import AdminDoctors from "./pages/AdminDoctors";
 import AdminOffers from "./pages/AdminOffers";
+import AdminHomeImages from "./pages/AdminHomeImages";
+import AdminPublishOffer from "./pages/AdminPublishOffer";
 import AdminAppointments from "./pages/AdminAppointments";
 import AdminReports from "./pages/AdminReports";
 import AdminLog from "./pages/AdminLog";
@@ -149,6 +151,8 @@ export function App() {
           <Route path="/admin/themes" element={adminOnly(<AdminThemes />)} />
           <Route path="/admin/doctors" element={adminOnly(<AdminDoctors />)} />
           <Route path="/admin/offers" element={adminOnly(<AdminOffers />)} />
+          <Route path="/admin/home-images" element={adminOnly(<AdminHomeImages />)} />
+          <Route path="/admin/publish-offer" element={adminOnly(<AdminPublishOffer />)} />
           <Route path="/admin/appointments" element={adminOnly(<AdminAppointments />)} />
           <Route path="/admin/patients" element={adminOnly(<AdminPatients />)} />
           <Route path="/admin/reports" element={adminOnly(<AdminReports />)} />

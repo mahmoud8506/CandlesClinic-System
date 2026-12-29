@@ -54,13 +54,13 @@ export default function DoctorPortal() {
                     <div className="svc-name">{a.patientNameAr}</div>
                     <div className="svc-meta">{store.serviceName(a.serviceId)}</div>
                   </div>
-                  <span className={`badge ${a.status === "IN_PROGRESS" ? "sky" : a.status === "WAITING" ? "amber" : a.status === "COMPLETED" ? "grey" : "green"}`}>{store.statusLabel(a.status)}</span>
+                  <span className={`badge ${a.status === "IN_PROGRESS" ? "sky" : a.status === "WAITING" ? "amber" : a.status === "COMPLETED" ? "grey" : a.status === "NO_SHOW" ? "grey" : "green"}`}>{store.statusLabel(a.status)}</span>
                 </div>
                 <div className="appt-foot">
                   <span className="tiny mono" dir="ltr">{a.bookingCode}</span>
                   <span className="tiny">{store.seed.branches.find((b) => b.id === a.branchId)?.nameAr}</span>
                   <div className="row-actions">
-                    {a.status !== "COMPLETED" && a.status !== "CANCELLED" ? (
+                    {a.status !== "COMPLETED" && a.status !== "CANCELLED" && a.status !== "NO_SHOW" ? (
                       <button className="btn sm" onClick={() => store.setStatus(a.id, a.status === "IN_PROGRESS" ? "COMPLETED" : "IN_PROGRESS")}>
                         {a.status === "IN_PROGRESS" ? "إنهاء الكشف" : "بدء الكشف"}
                       </button>

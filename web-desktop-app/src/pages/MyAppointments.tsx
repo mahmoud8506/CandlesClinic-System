@@ -20,8 +20,8 @@ export default function MyAppointments() {
 
   // A cancelled booking stays on her page marked «ملغي», but it is never part of
   // the upcoming list again.
-  const upcoming = mine.filter((a) => a.status !== "CANCELLED" && a.status !== "COMPLETED" && a.appointmentDate >= today);
-  const past = mine.filter((a) => a.status === "COMPLETED" || (a.appointmentDate < today && a.status !== "CANCELLED"));
+  const upcoming = mine.filter((a) => a.status !== "CANCELLED" && a.status !== "COMPLETED" && a.status !== "NO_SHOW" && a.appointmentDate >= today);
+  const past = mine.filter((a) => a.status === "COMPLETED" || a.status === "NO_SHOW" || (a.appointmentDate < today && a.status !== "CANCELLED"));
   const cancelled = mine.filter((a) => a.status === "CANCELLED");
   const shown = tab === "upcoming" ? upcoming : tab === "past" ? past : cancelled;
 
@@ -69,7 +69,7 @@ export default function MyAppointments() {
         {shown.map((a) => {
           const branch = store.seed.branches.find((b) => b.id === a.branchId);
           const doctor = store.seed.doctors.find((d) => d.id === a.doctorId);
-          const open = a.status !== "CANCELLED" && a.status !== "COMPLETED";
+          const open = a.status !== "CANCELLED" && a.status !== "COMPLETED" && a.status !== "NO_SHOW";
           return (
             <div key={a.id}>
               <div className="card">

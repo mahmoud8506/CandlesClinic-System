@@ -33,11 +33,12 @@ export default function Queue() {
                   <div className="svc-name">{toArabicTime(a.slotTime)} · {a.patientNameAr}</div>
                   <div className="svc-meta">{store.serviceName(a.serviceId)} · {store.price(a.serviceId)} ج.م · {store.doctorName(a.doctorId)} · #{a.bookingCode.replace("CC-", "")}</div>
                 </div>
-                <span className={`badge ${a.status === "IN_PROGRESS" ? "sky" : a.status === "WAITING" ? "amber" : a.status === "COMPLETED" ? "grey" : "green"}`}>{store.statusLabel(a.status)}</span>
+                <span className={`badge ${a.status === "IN_PROGRESS" ? "sky" : a.status === "WAITING" ? "amber" : a.status === "COMPLETED" ? "grey" : a.status === "NO_SHOW" ? "grey" : "green"}`}>{store.statusLabel(a.status)}</span>
                 <div className="row-actions">
                   {a.status === "CONFIRMED" ? <button className="btn sm" onClick={() => store.setStatus(a.id, "WAITING")}>تسجيل الوصول</button> : null}
                   {a.status === "WAITING" ? <button className="btn sm gold" onClick={() => store.setStatus(a.id, "IN_PROGRESS")}>دخلت الكشف</button> : null}
                   {a.status === "IN_PROGRESS" ? <button className="btn sm" onClick={() => store.setStatus(a.id, "COMPLETED")}>تحصيل وإنهاء</button> : null}
+                  {a.status === "CONFIRMED" || a.status === "WAITING" ? <button className="btn sm ghost" onClick={() => store.setStatus(a.id, "NO_SHOW")}>لم يحضر</button> : null}
                 </div>
               </div>
             ))}

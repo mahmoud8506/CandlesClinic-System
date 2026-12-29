@@ -15,6 +15,7 @@ export const STATUS_LABEL: Record<AppointmentStatus, string> = {
   IN_PROGRESS: 'دخلت الكشف',
   COMPLETED: 'تم الانتهاء',
   CANCELLED: 'ملغي',
+  NO_SHOW: 'لم يحضر',
 };
 
 export const STATUS_STYLE: Record<AppointmentStatus, string> = {
@@ -23,6 +24,7 @@ export const STATUS_STYLE: Record<AppointmentStatus, string> = {
   IN_PROGRESS: 'bg-sky-50 text-sky-700 border-sky-300',
   COMPLETED: 'bg-emerald-50 text-emerald-700 border-emerald-300',
   CANCELLED: 'bg-neutral-100 text-neutral-500 border-neutral-300',
+  NO_SHOW: 'bg-neutral-100 text-neutral-500 border-neutral-300',
 };
 
 /** Today's date as YYYY-MM-DD in local time. */

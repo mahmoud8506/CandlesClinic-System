@@ -13,6 +13,7 @@ const STATUS_GROUPS: { key: string; label: string; match: (a: { status: string }
   { key: "pending", label: "منتظر", match: (a) => a.status === "CONFIRMED" || a.status === "WAITING" || a.status === "IN_PROGRESS" },
   { key: "done", label: "تم", match: (a) => a.status === "COMPLETED" },
   { key: "cancelled", label: "ملغي", match: (a) => a.status === "CANCELLED" },
+  { key: "noshow", label: "لم يحضر", match: (a) => a.status === "NO_SHOW" },
 ];
 
 export default function AdminAppointments() {
@@ -72,7 +73,7 @@ export default function AdminAppointments() {
               <div className="svc-name">{a.patientNameAr}</div>
               <div className="svc-meta">{store.serviceName(a.serviceId)} · {store.doctorName(a.doctorId)}</div>
             </div>
-            <span className={`badge ${a.status === "COMPLETED" ? "green" : a.status === "CANCELLED" ? "grey" : "sky"}`}>{store.statusLabel(a.status)}</span>
+            <span className={`badge ${a.status === "COMPLETED" ? "green" : a.status === "CANCELLED" || a.status === "NO_SHOW" ? "grey" : "sky"}`}>{store.statusLabel(a.status)}</span>
           </div>
           <div className="appt-foot">
             <span className="tiny mono" dir="ltr">{a.bookingCode}</span>

@@ -97,7 +97,7 @@ export default function AdminPatients() {
                     <td className="mono">{toArabicTime(a.slotTime)}</td>
                     <td>{store.doctorName(a.doctorId)}</td>
                     <td>{store.serviceName(a.serviceId)}</td>
-                    <td><span className={`badge ${a.status === "COMPLETED" ? "green" : "sky"}`}>{store.statusLabel(a.status)}</span></td>
+                    <td><span className={`badge ${a.status === "COMPLETED" ? "green" : a.status === "CANCELLED" || a.status === "NO_SHOW" ? "grey" : "sky"}`}>{store.statusLabel(a.status)}</span></td>
                   </tr>
                 ))}
               </tbody>

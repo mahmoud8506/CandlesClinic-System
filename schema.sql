@@ -139,7 +139,7 @@ CREATE TABLE IF NOT EXISTS appointments (
   slot_time       TEXT NOT NULL,                 -- HH:MM (24h)
   duration_minutes INTEGER NOT NULL DEFAULT 30,
   status          TEXT NOT NULL DEFAULT 'CONFIRMED'
-                    CHECK (status IN ('CONFIRMED','WAITING','IN_PROGRESS','COMPLETED','CANCELLED')),
+                    CHECK (status IN ('CONFIRMED','WAITING','IN_PROGRESS','COMPLETED','CANCELLED','NO_SHOW')),
   source          TEXT NOT NULL DEFAULT 'APP'
                     CHECK (source IN ('APP','WEB','RECEPTION','PHONE')),
   notes           TEXT NOT NULL DEFAULT '',

@@ -301,7 +301,7 @@ export function AppointmentDialog({ open, appointment, onClose }: {
       {appointment ? (
         <Field label="الحالة">
           <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
-            {["CONFIRMED", "WAITING", "IN_PROGRESS", "COMPLETED", "CANCELLED"].map((s) => (
+            {["CONFIRMED", "WAITING", "IN_PROGRESS", "COMPLETED", "CANCELLED", "NO_SHOW"].map((s) => (
               <option key={s} value={s}>{store.statusLabel(s as AppointmentRow["status"])}</option>
             ))}
           </select>

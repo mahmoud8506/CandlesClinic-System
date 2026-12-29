@@ -7,7 +7,9 @@ export type AppointmentStatus =
   | "WAITING"
   | "IN_PROGRESS"
   | "COMPLETED"
-  | "CANCELLED";
+  | "CANCELLED"
+  /** لم يحضر: اليوم عدّى والموعد ما اتنفذش. */
+  | "NO_SHOW";
 
 export type AppointmentSource = "APP" | "WEB" | "RECEPTION" | "PHONE";
 
@@ -189,6 +191,8 @@ export interface Seed {
   holidays?: string[];
   /** أيام اتصفّى حسابها وآخر اليوم فأتخبى إيرادها — المدير بس اللي يشوفه بعد كده. */
   revenueHidden?: string[];
+  /** صورة غلاف صفحة البداية اللي المدير بيحطها. */
+  homeCover?: string;
   [key: string]: unknown;
 }
 

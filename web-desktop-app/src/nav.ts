@@ -26,6 +26,8 @@ export const NAV: Record<Role, { to: string; label: string; icon: string; cap?: 
     { to: "/admin/departments", cap: "departments.manage", label: "الأقسام والخدمات", icon: "folder" },
     { to: "/admin/doctors", cap: "doctors.manage", label: "الأطباء والموظفون", icon: "stethoscope" },
     { to: "/admin/offers", cap: "services.manage", label: "العروض والباقات", icon: "gift" },
+    { to: "/admin/publish-offer", cap: "services.manage", label: "نشر عرض", icon: "offer" },
+    { to: "/admin/home-images", cap: "services.manage", label: "صور صفحة البداية", icon: "eye" },
     { to: "/admin/appointments", cap: "appointments.viewAll", label: "المواعيد", icon: "calendar" },
     { to: "/waitlist", cap: "waitlist.manage", label: "قائمة الانتظار", icon: "clock" },
     { to: "/reminders", cap: "appointments.viewAll", label: "تذكيرات الغد", icon: "gift" },

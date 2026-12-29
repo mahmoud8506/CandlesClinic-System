@@ -26,7 +26,7 @@ export interface DaySummary {
 }
 
 const EMPTY_COUNTS = (): Record<AppointmentStatus, number> => ({
-  CONFIRMED: 0, WAITING: 0, IN_PROGRESS: 0, COMPLETED: 0, CANCELLED: 0,
+  CONFIRMED: 0, WAITING: 0, IN_PROGRESS: 0, COMPLETED: 0, CANCELLED: 0, NO_SHOW: 0,
 });
 
 export interface DayOptions {
