@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import type { CapabilityRights, ActionRight } from "../../core/src";
 import rulesJson from "../../shared/rules.json";
 import seedJson from "../../shared/seed.json";
 import {
-  configure, can, servicePrice, toArabicTime, buildSlots, STATUS_LABEL_AR, sha256Hex,
+  configure, can, canAction, rightsOf, defaultRights, roleCapabilities, servicePrice, toArabicTime, buildSlots, STATUS_LABEL_AR, sha256Hex,
   alternativeDoctors, nextFreeSlot, waitlistFor, noticesFor, messageFromTemplate, type PatientNotice, type TemplateFacts,
   type AlternativeOffer, type WaitlistEntry,
   type Appointment, type AppointmentStatus, type ClinicRules, type Seed, type Role, type StockItem,
@@ -13,7 +14,7 @@ import { applyTheme } from "./theme";
 const rules = rulesJson as unknown as ClinicRules;
 configure({ rules });
 
-export interface Actor { id: string; role: Role; doctorId?: string; branchId?: string; displayNameAr: string; permissions?: string[] }
+export interface Actor { id: string; role: Role; doctorId?: string; branchId?: string; displayNameAr: string; permissions?: string[]; rights?: Record<string, CapabilityRights> }
 
 /** The patient side has no accounts in this scope: booking starts as the demo patient. */
 export const PATIENT_ACTOR: Actor = { id: "pat-demo", role: "PATIENT", displayNameAr: "مريم أحمد" };
@@ -28,6 +29,10 @@ interface Store {
   setStaffPassword: (staffId: string, password: string) => void;
   /** The manager gives one account its own capabilities, independent of its role. */
   setStaffPermissions: (staffId: string, capabilities: string[]) => void;
+  /** Flip one action right (عرض/إضافة/تعديل/حذف/إخفاء) for one capability on one account. */
+  setStaffRight: (staffId: string, capability: string, action: ActionRight, on: boolean) => void;
+  /** The signed-in account's rights for one capability, for action-level gates. */
+  canAction: (capability: string, action: ActionRight) => boolean;
   setPatientPassword: (patientId: string, password: string) => void;
   logout: () => void;
   setTheme: (id: string) => void;
@@ -409,7 +414,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const actor: Actor = {
       id: user.id, role: user.role, doctorId: user.doctorId ?? undefined,
       branchId: user.branchId ?? undefined, displayNameAr: user.fullNameAr,
-      permissions: user.permissions,
+      permissions: user.permissions, rights: user.rights,
     };
     setActor(actor);
     try { localStorage.setItem(ACTOR_KEY, JSON.stringify({ staffId: user.id })); } catch {}
@@ -420,6 +425,26 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setActor(PATIENT_ACTOR);
     try { localStorage.setItem(ACTOR_KEY, JSON.stringify({ patient: true })); } catch {}
   }, []);
+
+  const setStaffRight = useCallback<Store["setStaffRight"]>((staffId, capability, action, on) => {
+    const st = seed.staff.find((x) => x.id === staffId);
+    if (!st) return;
+    const base: Record<string, CapabilityRights> = st.rights ?? {};
+    const baseCaps = st.permissions ?? roleCapabilities(st.role);
+    const current = base[capability] ?? defaultRights(baseCaps.includes(capability));
+    const next: Record<string, CapabilityRights> = { ...base, [capability]: { ...current, [action]: on } };
+    setSeed((prev) => ({
+      ...prev,
+      staff: prev.staff.map((x) => (x.id === staffId ? { ...x, rights: next } : x)),
+    }));
+    log({ action: "EDIT", entity: "الصلاحيات", entityName: st.fullNameAr, note: `${capability} · ${action === "view" ? "عرض" : action === "add" ? "إضافة" : action === "edit" ? "تعديل" : action === "delete" ? "حذف" : "إخفاء"}: ${on ? "ممنوح" : "موقوف"}` });
+    setActor((prev) => (prev && prev.id === staffId ? { ...prev, rights: next } : prev));
+  }, [seed.staff, log]);
+
+  const canActionFor = useCallback<Store["canAction"]>(
+    (capability, action) => (actor ? canAction(actor, capability, action) : false),
+    [actor],
+  );
 
   const setStaffPermissions = useCallback<Store["setStaffPermissions"]>((staffId, capabilities) => {
     const s = seed.staff.find((x) => x.id === staffId);
@@ -1211,7 +1236,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     addDoctor, deleteDoctor, addOffer, deleteOffer, updateOffer, addPatient, deletePatient, deleteAppointment,
     audit, notices, unreadNotices, markNoticesRead, whatsappMessage, templates: seed.whatsappTemplates,
     stock, lowStock, useStock, restock,
-    updateDepartment, updateDoctor, addStaff, updateStaff, deleteStaff, updatePatient, setStaffPermissions,
+    updateDepartment, updateDoctor, addStaff, updateStaff, deleteStaff, updatePatient, setStaffPermissions, setStaffRight, canAction: canActionFor,
     upsertSchedule, doctorServicesFor, setDoctorServices,
     mode, exportBackup, startCleanDatabase, clearBrowserData,
     settings, updateSettings, addBranch, updateBranch, deleteBranch,
@@ -1227,7 +1252,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
        addDepartment, deleteDepartment, addService, updateService, deleteService, updateAppointment, bookByStaff, addDoctor,
        deleteDoctor, addOffer, deleteOffer, updateOffer, addPatient, deletePatient, deleteAppointment,
        audit, notices, unreadNotices, markNoticesRead, whatsappMessage, seed.whatsappTemplates,
-    updateDepartment, updateDoctor, addStaff, updateStaff, deleteStaff, updatePatient, setStaffPermissions,
+    updateDepartment, updateDoctor, addStaff, updateStaff, deleteStaff, updatePatient, setStaffPermissions, setStaffRight, canActionFor,
        upsertSchedule, doctorServicesFor, setDoctorServices, mode, exportBackup, startCleanDatabase, clearBrowserData]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

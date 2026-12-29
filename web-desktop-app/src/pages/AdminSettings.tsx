@@ -3,7 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { useStore } from "../store";
 import { Confirm, Field, Modal } from "../components/Modal";
 import { BranchDialog } from "../components/AdminDialogs";
-import { roleCapabilities, toArabicDigits } from "../../../core/src";
+import { roleCapabilities, toArabicDigits, rightsOf, defaultRights } from "../../../core/src";
+import type { ActionRight } from "../../../core/src";
 
 const CAPABILITY_AR: Record<string, string> = {
   "appointments.viewAll": "كل المواعيد",
@@ -23,6 +24,13 @@ const CAPABILITY_AR: Record<string, string> = {
   "money.reports": "التقارير المالية",
   "accounts.view": "الحسابات",
 };
+const ACTIONS_AR: { key: ActionRight; label: string }[] = [
+  { key: "view", label: "عرض" },
+  { key: "add", label: "إضافة" },
+  { key: "edit", label: "تعديل" },
+  { key: "delete", label: "حذف" },
+  { key: "hide", label: "إخفاء" },
+];
 const ROLE_AR: Record<string, string> = { ADMIN: "مدير النظام", SECRETARY: "سكرتيرة", DOCTOR: "طبيب", PATIENT: "مريضة" };
 
 export default function AdminSettings() {
@@ -149,8 +157,12 @@ export default function AdminSettings() {
           <div className="card-head"><h2>صلاحيات الحسابات</h2></div>
           <div className="svc-list">
             {store.seed.staff.map((st) => {
-              const caps = st.permissions ?? roleCapabilities(st.role);
-              const own = Boolean(st.permissions);
+              const baseCaps = st.permissions ?? roleCapabilities(st.role);
+              const caps = baseCaps.filter((cap) => {
+                const r = st.rights?.[cap];
+                return r ? Boolean(r.view || r.add || r.edit || r.delete) : true;
+              });
+              const own = Boolean(st.permissions || st.rights);
               return (
                 <div className="svc-row appt-card" key={st.id}>
                   <div className="appt-head">
@@ -210,21 +222,32 @@ export default function AdminSettings() {
         const st = store.seed.staff.find((x) => x.id === permFor);
         if (!st) return null;
         const caps = st.permissions ?? roleCapabilities(st.role);
-        const toggle = (cap: string) => {
-          const next = caps.includes(cap) ? caps.filter((c) => c !== cap) : [...caps, cap];
-          store.setStaffPermissions(st.id, next);
-        };
         return (
           <Modal open title={`صلاحيات ${st.fullNameAr}`} sub={`${ROLE_AR[st.role] ?? st.role} · ${st.username}`} onClose={() => setPermFor(null)}
             footer={<><button className="btn" onClick={() => { store.setStaffPermissions(st.id, roleCapabilities(st.role)); setPermFor(null); }}>رجوع لصلاحيات الدور</button>
               <button className="btn gold" onClick={() => setPermFor(null)}>تم</button></>}>
             <div className="svc-list">
               {Object.keys(CAPABILITY_AR).map((cap) => {
-                const on = caps.includes(cap);
+                const r = st.rights?.[cap] ?? defaultRights(caps.includes(cap));
                 return (
-                  <div className="svc-row" key={cap}>
-                    <div className="svc-main"><div className="svc-name" style={{ fontSize: 12.5 }}>{CAPABILITY_AR[cap]}</div></div>
-                    <button className={`chip${on ? " on" : ""}`} onClick={() => toggle(cap)}>{on ? "ممنوحة" : "موقوفة"}</button>
+                  <div className="svc-row appt-card" key={cap}>
+                    <div className="appt-head">
+                      <div className="svc-main">
+                        <div className="svc-name" style={{ fontSize: 12.5 }}>{CAPABILITY_AR[cap]}</div>
+                        <div className="svc-meta">
+                          {ACTIONS_AR.filter((a) => r[a.key]).map((a) => a.label).join(" · ") || "موقوفة"}
+                        </div>
+                      </div>
+                      <span className={`badge ${r.view || r.add || r.edit || r.delete ? "green" : "grey"}`}>
+                        {r.view || r.add || r.edit || r.delete ? "ممنوحة" : "موقوفة"}
+                      </span>
+                    </div>
+                    <div className="appt-foot" style={{ flexWrap: "wrap", gap: 6 }}>
+                      {ACTIONS_AR.map((a) => (
+                        <button key={a.key} className={`chip${r[a.key] ? " on" : ""}`} style={{ padding: "6px 10px", fontSize: 11 }}
+                          onClick={() => store.setStaffRight(st.id, cap, a.key, !r[a.key])}>{a.label}</button>
+                      ))}
+                    </div>
                   </div>
                 );
               })}

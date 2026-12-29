@@ -131,6 +131,8 @@ export interface StaffMember {
   isActive: boolean;
   /** This account's own capabilities; when absent the account follows its role. */
   permissions?: string[];
+  /** Per-capability action rights for this account. */
+  rights?: Record<string, CapabilityRights>;
 }
 
 export interface PurchasedPackage {
@@ -189,11 +191,17 @@ export interface Seed {
 }
 
 /** The signed-in user, as the UI knows them. */
+/** What an account may do inside one capability. */
+export type ActionRight = "view" | "add" | "edit" | "delete" | "hide";
+export type CapabilityRights = Partial<Record<ActionRight, boolean>>;
+
 export interface Actor {
   id: string;
   role: Role;
   /** Set when the account has its own capabilities, edited per account by the manager. */
   permissions?: string[];
+  /** Per-capability action rights: عرض / إضافة / تعديل / حذف / إخفاء. */
+  rights?: Record<string, CapabilityRights>;
   /** set for DOCTOR — every doctor query is scoped to this id */
   doctorId?: string;
   branchId?: string;

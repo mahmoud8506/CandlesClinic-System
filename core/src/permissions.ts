@@ -1,5 +1,5 @@
 import { rules } from "./rules";
-import type { Actor, Appointment, Role } from "./types";
+import type { ActionRight, Actor, Appointment, CapabilityRights, Role } from "./types";
 
 export class PermissionError extends Error {
   constructor(message: string) {
@@ -8,10 +8,30 @@ export class PermissionError extends Error {
   }
 }
 
-/** The account's own capabilities win when the manager has set them; otherwise the role's list. */
-export function can(actor: Actor, capability: string): boolean {
+/** What an account is allowed to do inside one capability when nothing was set for it. */
+export function defaultRights(allowed: boolean): CapabilityRights {
+  return allowed
+    ? { view: true, add: true, edit: true, delete: true, hide: false }
+    : { view: false, add: false, edit: false, delete: false, hide: false };
+}
+
+/** The rights of one capability for this account: its own if set, else what its role allows. */
+export function rightsOf(actor: Actor, capability: string): CapabilityRights {
+  const own = actor.rights?.[capability];
+  if (own) return own;
   const list = actor.permissions ?? rules().permissions[actor.role] ?? [];
-  return list.includes(capability);
+  return defaultRights(list.includes(capability));
+}
+
+/** A capability counts as granted when it carries at least one working action. */
+export function can(actor: Actor, capability: string): boolean {
+  const r = rightsOf(actor, capability);
+  return Boolean(r.view || r.add || r.edit || r.delete);
+}
+
+/** Action-level gate: عرض / إضافة / تعديل / حذف / إخفاء. */
+export function canAction(actor: Actor, capability: string, action: ActionRight): boolean {
+  return Boolean(rightsOf(actor, capability)[action]);
 }
 
 /** What an account starts from before the manager edits it: its role's capabilities. */
