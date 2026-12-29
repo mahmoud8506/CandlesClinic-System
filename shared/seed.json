@@ -794,5 +794,37 @@
       "nameAr": "إلغاء موعد",
       "bodyAr": "مرحباً {PatientName}، تم إلغاء موعدك يوم {Date} الساعة {Time}. يمكنك الحجز من جديد في أي وقت."
     }
+  ],
+  "waitlist": [
+    {
+      "id": "wl-demo-1",
+      "patientNameAr": "هدى عبد الله",
+      "patientPhone": "01000000005",
+      "serviceId": "srv-carbon-laser",
+      "doctorId": "doc-omar",
+      "date": "2026-12-29",
+      "addedAt": "2026-12-29T11:25:00.000Z",
+      "status": "WAITING"
+    },
+    {
+      "id": "wl-demo-2",
+      "patientNameAr": "نور محمد",
+      "patientPhone": "01000000006",
+      "serviceId": "srv-laser",
+      "doctorId": "doc-omar",
+      "date": "2026-12-29",
+      "addedAt": "2026-12-29T11:40:00.000Z",
+      "status": "WAITING"
+    },
+    {
+      "id": "wl-demo-3",
+      "patientNameAr": "سلمى فؤاد",
+      "patientPhone": "01000000007",
+      "serviceId": "srv-acne",
+      "doctorId": "doc-mona",
+      "date": "2026-12-29",
+      "addedAt": "2026-12-29T12:05:00.000Z",
+      "status": "WAITING"
+    }
   ]
 }

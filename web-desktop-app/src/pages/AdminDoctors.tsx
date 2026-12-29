@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useStore } from "../store";
 import { Confirm, Field, Modal } from "../components/Modal";
 import { Fab } from "../components/Fab";
-import { WEEKDAYS_AR, buildSlots, toArabicTime, toHhmm, toMinutes } from "../../../core/src";
+import { WEEKDAYS_AR, buildSlots, toArabicTime, toArabicDigits, toHhmm, toMinutes } from "../../../core/src";
 import type { Role, Seed } from "../../../core/src";
 import rulesJson from "../../../shared/rules.json";
 
@@ -31,8 +31,8 @@ function DaySplitPreview({ schedule }: { schedule: Seed["doctorSchedules"][numbe
         </div>
         <div style={{ textAlign: "left" }}>
           <div className="tiny">الزيارات في اليوم</div>
-          <b style={{ fontSize: 19 }}>{slots.length}</b>
-          <div className="tiny">{Math.round(span / 60)} ساعات عمل ÷ {schedule.slotDurationMinutes} دقيقة</div>
+          <b style={{ fontSize: 19 }}>{toArabicDigits(slots.length)}</b>
+          <div className="tiny">{toArabicDigits(Math.round(span / 60))} ساعات عمل ÷ {toArabicDigits(schedule.slotDurationMinutes)} دقيقة</div>
         </div>
       </div>
       <div className="tiny" style={{ marginTop: 8, marginBottom: 6 }}>المواعيد الناتجة</div>
