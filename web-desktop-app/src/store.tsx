@@ -60,7 +60,7 @@ interface Store {
   alternativesFor: (serviceId: string, doctorId: string, fromDate: string) => AlternativeOffer[];
   waitlist: WaitlistEntry[];
   addToWaitlist: (input: { patientNameAr: string; patientPhone: string; serviceId: string; doctorId: string; date: string; preferredTime?: "MORNING" | "EVENING" }) => WaitlistEntry;
-  /** حالة المتابعة: منتظرة / اتصلناها / ردت / ماردتش. */
+  /** حالة المتابعة: منتظرة / تم الاتصال / ردت / لم ترد. */
   setWaitlistContact: (id: string, status: "NEW" | "CALLED" | "REPLIED" | "NO_ANSWER") => void;
   /** تقديم وتأخير يدوي في القائمة. */
   moveWaitlist: (id: string, dir: -1 | 1) => void;
@@ -833,7 +833,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [seed, log, notify]);
 
   const setWaitlistContact = useCallback<Store["setWaitlistContact"]>((id, status) => {
-    const label = { NEW: "منتظرة", CALLED: "اتصلناها", REPLIED: "ردت", NO_ANSWER: "ماردتش" }[status];
+    const label = { NEW: "منتظرة", CALLED: "تم الاتصال", REPLIED: "ردت", NO_ANSWER: "لم ترد" }[status];
     setSeed((prev) => ({
       ...prev,
       waitlist: ((prev.waitlist ?? []) as WaitlistEntry[]).map((w) => (w.id === id ? { ...w, contactStatus: status } : w)),

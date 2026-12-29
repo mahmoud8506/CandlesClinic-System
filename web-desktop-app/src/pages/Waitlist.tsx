@@ -4,9 +4,9 @@ import { waLink, telLink } from "../lib/format";
 
 const CONTACT_AR: { key: "NEW" | "CALLED" | "REPLIED" | "NO_ANSWER"; label: string }[] = [
   { key: "NEW", label: "منتظرة" },
-  { key: "CALLED", label: "اتصلناها" },
+  { key: "CALLED", label: "تم الاتصال" },
   { key: "REPLIED", label: "ردت" },
-  { key: "NO_ANSWER", label: "ماردتش" },
+  { key: "NO_ANSWER", label: "لم ترد" },
 ];
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
