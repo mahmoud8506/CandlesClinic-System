@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useStore } from "../store";
-import { toArabicDate, toArabicTime, toArabicDigits, WEEKDAYS_AR } from "../../../core/src";
+import { toArabicDate, toArabicTime, toArabicDigits, toArabicNumber, WEEKDAYS_AR } from "../../../core/src";
 import { nextWorkingDays, workingDaySet } from "../lib/schedule";
 
 export default function Book() {
@@ -27,6 +27,8 @@ export default function Book() {
     [store.rules.demoDay, doctorId, store.seed.doctorSchedules],
   );
   const [date, setDate] = useState(days[0] ?? store.rules.demoDay);
+  /* التصفح: بالقسم زي الأول، أو بالخدمة مباشرة، أو بالطبيب. */
+  const [browse, setBrowse] = useState<"dept" | "service" | "doctor">(params.get("doctor") ? "doctor" : serviceParam ? "service" : "dept");
 
   // A link that carries a service or a doctor (from the service page, the doctor file or
   // a package) wins over whatever this screen was showing before.
@@ -57,6 +59,10 @@ export default function Book() {
   const [phone, setPhone] = useState("01000000001");
   const [password, setPassword] = useState("");
 
+  const allServices = store.seed.services.filter((x) => x.isActive);
+  const allDoctors = store.seed.doctors.filter((d) => d.isActive);
+  /* في وضع الطبيبة: الخدمات اللي هي بتقدمها بس. */
+  const doctorServiceIds = store.seed.doctorServices.filter((x) => x.doctorId === doctorId).map((x) => x.serviceId);
   const chosenService = store.seed.services.find((s) => s.id === serviceId);
   // The admin's two switches; both default off for the patient.
   const isPatient = store.actor?.role === "PATIENT";
@@ -65,6 +71,30 @@ export default function Book() {
   const dayFull = slots.length > 0 && slots.every((s) => !s.available);
   const alternatives = dayFull ? store.alternativesFor(serviceId, doctorId, date) : [];
   const chosenDoctor = store.seed.doctors.find((d) => d.id === doctorId);
+
+  function pickService(id: string) {
+    const svc = store.seed.services.find((x) => x.id === id);
+    if (!svc) return;
+    setDeptId(svc.departmentId);
+    setServiceId(id);
+    const firstDoctor = store.seed.doctors.find((d) => d.isActive && store.seed.doctorServices.some((x) => x.serviceId === id && x.doctorId === d.id));
+    if (firstDoctor) setDoctorId(firstDoctor.id);
+    setSlot("");
+    setDate(store.rules.demoDay);
+  }
+
+  function pickDoctor(id: string) {
+    const doc = store.seed.doctors.find((d) => d.id === id);
+    if (!doc) return;
+    setDoctorId(id);
+    setDeptId(doc.departmentId);
+    const svc = store.seed.doctorServices.filter((x) => x.doctorId === id)
+      .map((x) => store.seed.services.find((s) => s.id === x.serviceId && s.isActive))
+      .find(Boolean);
+    if (svc) setServiceId(svc.id);
+    setSlot("");
+    setDate(store.rules.demoDay);
+  }
 
   function pickDept(id: string) {
     setDeptId(id);
@@ -93,35 +123,106 @@ export default function Book() {
       </div>
       <div className="content">
         <div className="card">
-          <div className="between"><b style={{ fontSize: 13 }}>اختاري القسم</b><span className="tiny">حسب القسم</span></div>
-          <div className="row wrap" style={{ marginTop: 10 }}>
-            {departments.map((d) => (
-              <button key={d.id} className={`chip${d.id === deptId ? " on" : ""}`} onClick={() => pickDept(d.id)}>{d.nameAr}</button>
-            ))}
+          <div className="between">
+            <b style={{ fontSize: 13 }}>{browse === "doctor" ? "اختاري الطبيبة" : browse === "service" ? "اختاري الخدمة" : "اختاري القسم"}</b>
+            <span className="tiny">{browse === "doctor" ? "حسب الطبيب" : browse === "service" ? "حسب الخدمة" : "حسب القسم"}</span>
           </div>
-          <div className="grid g3" style={{ marginTop: 12 }}>
-            {services.map((s) => (
-              <button key={s.id} className="card" style={{ textAlign: "right", borderColor: s.id === serviceId ? "var(--accent)" : "var(--line)" }} onClick={() => { setServiceId(s.id); setSlot(""); setDate(store.rules.demoDay); }}>
-                <b style={{ fontSize: 12.5 }}>{s.nameAr}</b>
-                <div className="tiny" style={{ marginTop: 6 }}>
-                  {[showDuration ? `${s.durationMinutes} دقيقة` : null, showPrice ? `${s.priceEgp} ج.م` : null].filter(Boolean).join(" · ")}
-                </div>
-              </button>
-            ))}
+          <div className="row wrap" style={{ marginTop: 10 }}>
+            <button className={`chip${browse === "dept" ? " on" : ""}`} onClick={() => setBrowse("dept")}>القسم</button>
+            <button className={`chip${browse === "service" ? " on" : ""}`} onClick={() => setBrowse("service")}>الخدمة</button>
+            <button className={`chip${browse === "doctor" ? " on" : ""}`} onClick={() => setBrowse("doctor")}>الطبيب</button>
+          </div>
+
+          {browse === "dept" ? (
+            <>
+              <div className="row wrap" style={{ marginTop: 10 }}>
+                {departments.map((d) => (
+                  <button key={d.id} className={`chip${d.id === deptId ? " on" : ""}`} onClick={() => pickDept(d.id)}>{d.nameAr}</button>
+                ))}
+              </div>
+              <div className="grid g3" style={{ marginTop: 12 }}>
+                {services.map((s) => (
+                  <button key={s.id} className="card" style={{ textAlign: "right", borderColor: s.id === serviceId ? "var(--accent)" : "var(--line)" }} onClick={() => { setServiceId(s.id); setSlot(""); setDate(store.rules.demoDay); }}>
+                    <b style={{ fontSize: 12.5 }}>{s.nameAr}</b>
+                    {s.id === serviceId ? <span className="badge gold" style={{ marginTop: 6 }}>مختارة</span> : null}
+                    <div className="tiny" style={{ marginTop: 6 }}>
+                      {[showDuration ? `${s.durationMinutes} دقيقة` : null, showPrice ? `${s.priceEgp} ج.م` : null].filter(Boolean).join(" · ")}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : null}
+
+          {browse === "service" ? (
+            <div className="grid g2" style={{ marginTop: 12 }}>
+              {allServices.map((s) => (
+                <button key={s.id} className="card" style={{ textAlign: "right", borderColor: s.id === serviceId ? "var(--accent)" : "var(--line)" }} onClick={() => pickService(s.id)}>
+                  <b style={{ fontSize: 12.5 }}>{s.nameAr}</b>
+                  {s.id === serviceId ? <span className="badge gold" style={{ marginTop: 6 }}>مختارة</span> : null}
+                  <div className="tiny" style={{ marginTop: 4 }}>{store.seed.departments.find((d) => d.id === s.departmentId)?.nameAr}</div>
+                  <div className="tiny" style={{ marginTop: 4 }}>
+                    {[showDuration ? `${s.durationMinutes} دقيقة` : null, showPrice ? `${s.priceEgp} ج.م` : null].filter(Boolean).join(" · ")}
+                  </div>
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          {browse === "doctor" ? (
+            <div className="grid g2" style={{ marginTop: 12 }}>
+              {allDoctors.map((d) => (
+                <button key={d.id} className="card flat" style={{ textAlign: "right", borderColor: d.id === doctorId ? "var(--accent)" : "var(--line)" }} onClick={() => pickDoctor(d.id)}>
+                  <b style={{ fontSize: 12.5 }}>{d.fullNameAr}</b>
+                  {d.id === doctorId ? <span className="badge gold" style={{ marginTop: 6 }}>مختارة</span> : null}
+                  <div className="tiny" style={{ marginTop: 4 }}>{d.titleAr}</div>
+                  <div className="tiny" style={{ marginTop: 4 }}>{store.seed.departments.find((x) => x.id === d.departmentId)?.nameAr}</div>
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="card soft">
+          <div className="between">
+            <span className="tiny">اختيارك</span>
+            <span className="tiny">{browse === "doctor" ? "تصفح بالطبيب" : browse === "service" ? "تصفح بالخدمة" : "تصفح بالقسم"}</span>
+          </div>
+          <div style={{ marginTop: 6, fontSize: 13, fontWeight: 800 }}>{chosenService?.nameAr ?? "اختاري خدمة"}</div>
+          <div className="tiny" style={{ marginTop: 4 }}>
+            {[chosenDoctor?.fullNameAr, toArabicDate(date), slot ? toArabicTime(slot) : "لم يتم اختيار وقت",
+              showPrice && chosenService ? `${toArabicNumber(chosenService.priceEgp)} ج.م` : null].filter(Boolean).join(" · ")}
           </div>
         </div>
 
+        {browse === "doctor" ? (
+          <div className="card">
+            <div className="between"><b style={{ fontSize: 13 }}>خدمات {chosenDoctor?.fullNameAr}</b><span className="tiny">{toArabicDigits(services.filter((s) => !doctorServiceIds.length || doctorServiceIds.includes(s.id)).length)} خدمة</span></div>
+            <div className="grid g3" style={{ marginTop: 10 }}>
+              {(doctorServiceIds.length ? allServices.filter((s) => doctorServiceIds.includes(s.id)) : services).map((s) => (
+                <button key={s.id} className="card" style={{ textAlign: "right", borderColor: s.id === serviceId ? "var(--accent)" : "var(--line)" }} onClick={() => { setServiceId(s.id); setSlot(""); }}>
+                  <b style={{ fontSize: 12.5 }}>{s.nameAr}</b>
+                  <div className="tiny" style={{ marginTop: 6 }}>
+                    {[showDuration ? `${s.durationMinutes} دقيقة` : null, showPrice ? `${s.priceEgp} ج.م` : null].filter(Boolean).join(" · ")}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
         <div className="card">
           <b style={{ fontSize: 13 }}>اختاري الطبيبة</b>
           <div className="grid g2" style={{ marginTop: 10 }}>
             {doctors.map((d) => (
               <button key={d.id} className="card flat" style={{ textAlign: "right", borderColor: d.id === doctorId ? "var(--accent)" : "var(--line)" }} onClick={() => { setDoctorId(d.id); setSlot(""); setDate(store.rules.demoDay); }}>
                 <b style={{ fontSize: 12.5 }}>{d.fullNameAr}</b>
+                {d.id === doctorId ? <span className="badge gold" style={{ marginTop: 6 }}>مختارة</span> : null}
                 <div className="tiny" style={{ marginTop: 4 }}>{d.titleAr}</div>
               </button>
             ))}
           </div>
         </div>
+        )}
 
         <div className="card">
           <b style={{ fontSize: 13 }}>اختاري التاريخ والوقت</b>
@@ -137,7 +238,10 @@ export default function Book() {
               );
             })}
           </div>
-          <div className="tiny" style={{ marginTop: 12 }}>الأوقات المتاحة — {toArabicDate(date)}</div>
+          <div className="between" style={{ marginTop: 12 }}>
+            <span className="tiny">الأوقات المتاحة — {toArabicDate(date)}</span>
+            <span className="tiny">الباهت محجوز</span>
+          </div>
           {dayFull ? (
             <div className="card soft" style={{ marginTop: 10 }}>
               <b style={{ fontSize: 12.5 }}>{chosenDoctor?.fullNameAr} مكتملة اليوم</b>

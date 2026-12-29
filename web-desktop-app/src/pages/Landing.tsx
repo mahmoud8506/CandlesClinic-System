@@ -75,8 +75,8 @@ export default function Landing() {
               <button className="chip" style={{ padding: "8px 14px" }} onClick={() => { store.logout(); navigate("/"); }}>خروج</button>
             </>
           ) : (
-            /* الدخول للموظفين على عنوانه المستقل #/staff، ولا يظهر في الشريط العام */
-            null
+            /* دخول المريضات من هنا؛ دخول الموظفين على عنوانه المستقل #/staff */
+            <Link className="chip" style={{ padding: "8px 14px" }} to="/login">دخول</Link>
           )}
           <button className="btn gold" style={{ padding: "10px 18px", fontSize: 12 }} onClick={() => startBooking()}>احجزي موعدك الآن</button>
         </div>

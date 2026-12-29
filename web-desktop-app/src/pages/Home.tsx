@@ -1,10 +1,11 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useStore } from "../store";
 import { NavIcon } from "../components/Icon";
 import { toArabicDate, toArabicDigits, toArabicTime, todayIso, toArabicNumber } from "../../../core/src";
 
 export default function Home() {
   const store = useStore();
+  const navigate = useNavigate();
   const departments = [...store.seed.departments].filter((d) => d.isActive).sort((a, b) => a.sortOrder - b.sortOrder);
   const offers = store.seed.offers;
   const mine = store.appointmentsFor();
@@ -25,7 +26,11 @@ export default function Home() {
           </Link>
         ) : null}
         {store.actor ? <span className="chip" style={{ padding: "8px 14px" }}>{store.actor.displayNameAr}</span> : null}
+        {!store.actor ? <Link className="btn gold" to="/login">دخول</Link> : null}
         <Link className="btn" to="/appointments">مواعيدي</Link>
+        {store.actor ? (
+          <button className="btn" onClick={() => { store.logout(); navigate("/"); }}>خروج</button>
+        ) : null}
         <Link className="btn gold" to="/book">احجزي موعدك الآن</Link>
       </div>
       <div className="content">
