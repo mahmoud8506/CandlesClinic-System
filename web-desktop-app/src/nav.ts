@@ -1,6 +1,6 @@
 import type { Role } from "../../core/src";
 
-export const NAV: Record<Role, { to: string; label: string; icon: string }[]> = {
+export const NAV: Record<Role, { to: string; label: string; icon: string; cap?: string }[]> = {
   // The patient bar is his sheet's four tabs, home first: الرئيسية / الأطباء / حجوزاتي / الملف الشخصي.
   // باقاتي and الدعم live inside the profile screen, so the bar stays at four.
   PATIENT: [
@@ -15,22 +15,22 @@ export const NAV: Record<Role, { to: string; label: string; icon: string }[]> = 
     { to: "/doctor/schedule", label: "جدول المواعيد", icon: "clock" },
   ],
   SECRETARY: [
-    { to: "/queue", label: "طابور اليوم", icon: "list" },
-    { to: "/waitlist", label: "قائمة الانتظار", icon: "clock" },
-    { to: "/reminders", label: "تذكيرات الغد", icon: "gift" },
+    { to: "/queue", cap: "appointments.viewAll", label: "مواعيد اليوم", icon: "list" },
+    { to: "/waitlist", cap: "appointments.viewAll", label: "قائمة الانتظار", icon: "clock" },
+    { to: "/reminders", cap: "appointments.viewAll", label: "تذكيرات الغد", icon: "gift" },
   ],
   ADMIN: [
     { to: "/admin", label: "لوحة الإدارة", icon: "grid" },
-    { to: "/admin/departments", label: "الأقسام والخدمات", icon: "folder" },
-    { to: "/admin/doctors", label: "الأطباء والموظفون", icon: "stethoscope" },
-    { to: "/admin/offers", label: "العروض والباقات", icon: "gift" },
-    { to: "/admin/appointments", label: "المواعيد", icon: "calendar" },
-    { to: "/waitlist", label: "قائمة الانتظار", icon: "clock" },
-    { to: "/reminders", label: "تذكيرات الغد", icon: "gift" },
-    { to: "/admin/patients", label: "المرضى", icon: "user" },
-    { to: "/admin/reports", label: "التقارير", icon: "chart" },
-    { to: "/admin/stock", label: "المخزون", icon: "box" },
-    { to: "/admin/log", label: "سجل التغييرات", icon: "list" },
-    { to: "/admin/settings", label: "الإعدادات", icon: "gear" },
+    { to: "/admin/departments", cap: "departments.manage", label: "الأقسام والخدمات", icon: "folder" },
+    { to: "/admin/doctors", cap: "doctors.manage", label: "الأطباء والموظفون", icon: "stethoscope" },
+    { to: "/admin/offers", cap: "services.manage", label: "العروض والباقات", icon: "gift" },
+    { to: "/admin/appointments", cap: "appointments.viewAll", label: "المواعيد", icon: "calendar" },
+    { to: "/waitlist", cap: "appointments.viewAll", label: "قائمة الانتظار", icon: "clock" },
+    { to: "/reminders", cap: "appointments.viewAll", label: "تذكيرات الغد", icon: "gift" },
+    { to: "/admin/patients", cap: "patients.view", label: "المرضى", icon: "user" },
+    { to: "/admin/reports", cap: "money.reports", label: "التقارير", icon: "chart" },
+    { to: "/admin/stock", cap: "services.manage", label: "المخزون", icon: "box" },
+    { to: "/admin/log", cap: "settings.manage", label: "سجل التغييرات", icon: "list" },
+    { to: "/admin/settings", cap: "settings.manage", label: "الإعدادات", icon: "gear" },
   ],
 };

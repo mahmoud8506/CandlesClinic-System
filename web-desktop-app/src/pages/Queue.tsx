@@ -14,7 +14,7 @@ export default function Queue() {
   return (
     <>
       <div className="topbar">
-        <div><h1>طابور اليوم</h1><div className="sub">{toArabicDate(todayIso())} · بيانات {toArabicDate(store.rules.demoDay)} · فرع المنصورة · {day.length} موعداً</div></div>
+        <div><h1>مواعيد اليوم</h1><div className="sub">{toArabicDate(todayIso())} · بيانات {toArabicDate(store.rules.demoDay)} · فرع المنصورة · {day.length} موعداً</div></div>
       </div>
       <div className="content">
         <div className="grid g3">
@@ -24,7 +24,7 @@ export default function Queue() {
         </div>
 
         <div className="card">
-          <div className="between"><b style={{ fontSize: 13 }}>الطابور</b><span className="tiny">{counts.inProgress} في الكشف الآن</span></div>
+          <div className="between"><b style={{ fontSize: 13 }}>قائمة اليوم</b><span className="tiny">{counts.inProgress} في الكشف الآن</span></div>
           <div className="svc-list" style={{ marginTop: 8 }}>
             {day.length === 0 ? <div className="empty-cell">لا توجد مواعيد في هذا اليوم.</div> : null}
             {day.map((a) => (

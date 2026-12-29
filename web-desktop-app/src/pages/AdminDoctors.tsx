@@ -101,11 +101,11 @@ export default function AdminDoctors() {
                 </div>
                 <span className={`badge ${d.isActive ? "green" : "grey"}`}>{d.isActive ? "مفعّل" : "موقوف"}</span>
                 <div className="row-actions">
-                  <button className="btn sm" onClick={() => setEditDoctor(d.id)}>تعديل</button>
+                  <button className="btn sm" disabled={!store.canAction("doctors.manage", "edit")} onClick={() => setEditDoctor(d.id)}>تعديل</button>
                   <button className="btn sm" onClick={() => setScheduleFor(d.id)}>الجدول</button>
                   <button className="btn sm" onClick={() => setServicesFor(d.id)}>الخدمات</button>
                   <button className="btn sm" onClick={() => { store.updateDoctor(d.id, { isActive: !d.isActive }); }}>{d.isActive ? "إيقاف" : "تفعيل"}</button>
-                  <button className="btn sm danger-outline" onClick={() => setDelDoctor({ id: d.id, name: d.fullNameAr })}>حذف</button>
+                  <button className="btn sm danger-outline" disabled={!store.canAction("doctors.manage", "delete")} onClick={() => setDelDoctor({ id: d.id, name: d.fullNameAr })}>حذف</button>
                 </div>
               </div>
             ))}
@@ -123,9 +123,9 @@ export default function AdminDoctors() {
                 </div>
                 <span className={`badge ${s.isActive ? "green" : "grey"}`}>{s.isActive ? "مفعّل" : "موقوف"}</span>
                 <div className="row-actions">
-                  <button className="btn sm" onClick={() => setEditStaff(s.id)}>تعديل</button>
+                  <button className="btn sm" disabled={!store.canAction("doctors.manage", "edit")} onClick={() => setEditStaff(s.id)}>تعديل</button>
                   <button className="btn sm" onClick={() => { setResetFor(s.id); setNewPassword(""); }}>كلمة المرور</button>
-                  <button className="btn sm danger-outline" onClick={() => setDelStaff({ id: s.id, name: s.fullNameAr })}>حذف</button>
+                  <button className="btn sm danger-outline" disabled={!store.canAction("doctors.manage", "delete")} onClick={() => setDelStaff({ id: s.id, name: s.fullNameAr })}>حذف</button>
                 </div>
               </div>
             ))}

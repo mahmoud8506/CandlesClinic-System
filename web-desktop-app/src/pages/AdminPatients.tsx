@@ -43,8 +43,8 @@ export default function AdminPatients() {
                   <div className="row-actions">
                     <button className="btn sm" onClick={() => setFileFor(p.id)}>ملف المريضة</button>
                     <button className="btn sm" onClick={() => { setPwd(""); setPwdFor({ id: p.id, name: p.fullNameAr }); }}>حساب الدخول</button>
-                    <button className="btn sm" onClick={() => setEditing(p.id)}>تعديل</button>
-                    <button className="btn sm danger-outline" onClick={() => setToDelete({ id: p.id, name: p.fullNameAr })}>حذف</button>
+                    <button className="btn sm" disabled={!store.canAction("patients.view", "edit")} onClick={() => setEditing(p.id)}>تعديل</button>
+                    <button className="btn sm danger-outline" disabled={!store.canAction("patients.view", "delete")} onClick={() => setToDelete({ id: p.id, name: p.fullNameAr })}>حذف</button>
                   </div>
                 </div>
               );

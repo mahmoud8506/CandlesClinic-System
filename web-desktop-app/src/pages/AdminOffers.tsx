@@ -45,8 +45,8 @@ export default function AdminOffers() {
                 <div className="between" style={{ marginTop: 10 }}>
                   <span className={`badge ${o.isActive ? "green" : "grey"}`}>{o.isActive ? "مفعّل" : "متوقف"}</span>
                   <div className="row-actions">
-                    <button className="btn sm" onClick={() => setEditing(o.id)}>تعديل</button>
-                    <button className="btn sm danger-outline" onClick={() => setToDelete({ id: o.id, name: o.titleAr })}>حذف</button>
+                    <button className="btn sm" disabled={!store.canAction("services.manage", "edit")} onClick={() => setEditing(o.id)}>تعديل</button>
+                    <button className="btn sm danger-outline" disabled={!store.canAction("services.manage", "delete")} onClick={() => setToDelete({ id: o.id, name: o.titleAr })}>حذف</button>
                   </div>
                 </div>
               </div>

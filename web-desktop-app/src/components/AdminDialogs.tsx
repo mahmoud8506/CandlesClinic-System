@@ -162,7 +162,7 @@ export function BranchDialog({ open, branch, onClose }: {
   };
 
   return (
-    <Modal open={open} title={branch ? "تعديل الفرع" : "إضافة فرع"} sub="الفرع بيظهر في الحجز وفي شاشة الطابور"
+    <Modal open={open} title={branch ? "تعديل الفرع" : "إضافة فرع"} sub="الفرع بيظهر في الحجز وفي شاشة مواعيد اليوم"
       onClose={onClose}
       footer={<><button className="btn" onClick={onClose}>إلغاء</button>
         <button className="btn gold" disabled={!form.nameAr.trim()} onClick={save}>حفظ الفرع</button></>}>
@@ -251,7 +251,7 @@ export function AppointmentDialog({ open, appointment, onClose }: {
   };
 
   return (
-    <Modal open={open} title={appointment ? "تعديل الموعد" : "موعد جديد"} sub="الحجز من الاستقبال بيتسجل باسم المريضة وبيظهر في الطابور"
+    <Modal open={open} title={appointment ? "تعديل الموعد" : "موعد جديد"} sub="الحجز من الاستقبال بيتسجل باسم المريضة وبيظهر في مواعيد اليوم"
       onClose={onClose}
       footer={<><button className="btn" onClick={onClose}>إلغاء</button>
         <button className="btn gold" disabled={!form.patientNameAr.trim() || !form.serviceId || !form.doctorId || !form.slotTime} onClick={save}>

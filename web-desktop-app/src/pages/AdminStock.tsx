@@ -26,8 +26,8 @@ export default function AdminStock() {
         </div>
         <span className={`badge ${isLow ? "amber" : "green"}`}>{isLow ? "ناقص" : "متوفر"}</span>
         <div className="row-actions">
-          <button className="btn sm" onClick={() => store.useStock(item.id, 1)}>استهلاك</button>
-          <button className="btn sm ghost" onClick={() => { setRestocking(item.id); setAmount("5"); }}>توريد</button>
+          <button className="btn sm" disabled={!store.canAction("services.manage", "edit")} onClick={() => store.useStock(item.id, 1)}>استهلاك</button>
+          <button className="btn sm ghost" disabled={!store.canAction("services.manage", "add")} onClick={() => { setRestocking(item.id); setAmount("5"); }}>توريد</button>
         </div>
       </div>
     );
@@ -50,7 +50,7 @@ export default function AdminStock() {
               <input type="number" min={1} value={amount} onChange={(e) => setAmount(e.target.value)} />
             </div>
             <div className="row-actions" style={{ marginTop: 10 }}>
-              <button className="btn gold" onClick={() => {
+              <button className="btn gold" disabled={!store.canAction("services.manage", "add")} onClick={() => {
                 const n = Number(amount);
                 if (n > 0) store.restock(restocking, n);
                 setRestocking(null);

@@ -4,7 +4,7 @@ import { useStore } from "../store";
 import { Confirm, Field, Modal } from "../components/Modal";
 import { BranchDialog } from "../components/AdminDialogs";
 import { roleCapabilities, toArabicDigits, rightsOf, defaultRights } from "../../../core/src";
-import type { ActionRight } from "../../../core/src";
+import type { ActionRight, Role } from "../../../core/src";
 
 const CAPABILITY_AR: Record<string, string> = {
   "appointments.viewAll": "كل المواعيد",
@@ -32,9 +32,16 @@ const ACTIONS_AR: { key: ActionRight; label: string }[] = [
   { key: "hide", label: "إخفاء" },
 ];
 const ROLE_AR: Record<string, string> = { ADMIN: "مدير النظام", SECRETARY: "سكرتيرة", DOCTOR: "طبيب", PATIENT: "مريضة" };
+/* قوالب جاهزة: تختار القالب فيمتلئ الحساب بصلاحيات الدور، وبعدها تعدّل عليه. */
+const TEMPLATES: { key: Role; label: string }[] = [
+  { key: "SECRETARY", label: "سكرتيرة استقبال" },
+  { key: "DOCTOR", label: "طبيبة" },
+  { key: "ADMIN", label: "مدير" },
+];
 
 export default function AdminSettings() {
   const [permFor, setPermFor] = useState<string | null>(null);
+  const [copyFor, setCopyFor] = useState<string | null>(null);
   const store = useStore();
   const navigate = useNavigate();
   const [cleanOpen, setCleanOpen] = useState(false);
@@ -176,13 +183,38 @@ export default function AdminSettings() {
                   <div className="appt-foot">
                     <div className="row-actions">
                       <button className="btn sm" onClick={() => setPermFor(st.id)}>تعديل الصلاحيات</button>
+                      <button className="btn sm" onClick={() => setCopyFor(st.id)}>نسخ الصلاحيات</button>
+                      <button className="btn sm" onClick={() => store.setStaffActive(st.id, !st.isActive)}>
+                        {st.isActive ? "تعطيل الحساب" : "تفعيل الحساب"}
+                      </button>
                     </div>
                   </div>
                 </div>
               );
             })}
           </div>
-          <p className="note">المدير يعدّل صلاحيات أي حساب لوحده، سكرتيرة كانت أو طبيبًا. الحساب الجديد يبدأ بصلاحيات دوره، وأول تعديل يخليه مستقلًا عنها.</p>
+          <p className="note">المدير يعدّل صلاحيات أي حساب لوحده، سكرتيرة كانت أو طبيبًا. الحساب الجديد يبدأ بصلاحيات دوره، وأول تعديل يخليه مستقلًا عنها. تعطيل الحساب يمنع الدخول ويسيب بياناته في مكانها.</p>
+        </div>
+
+        <div className="card">
+          <div className="card-head"><h2>آخر تغييرات الصلاحيات</h2></div>
+          <div className="svc-list">
+            {store.audit.filter((a) => a.entity === "الصلاحيات" || (a.entity === "موظف" && (a.note ?? "").includes("الحساب"))).slice(0, 5).map((a) => (
+              <div className="svc-row" key={a.id}>
+                <div className="svc-main">
+                  <div className="svc-name" style={{ fontSize: 12.5 }}>{a.entityName}</div>
+                  <div className="svc-meta">
+                    {toArabicDigits(new Date(a.at).toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" }))}
+                    {" · "}{a.actor}{a.note ? ` · ${a.note}` : ""}
+                  </div>
+                </div>
+              </div>
+            ))}
+            {store.audit.filter((a) => a.entity === "الصلاحيات").length === 0 ? (
+              <div className="empty"><b>لا تغييرات بعد</b><span>أول تعديل على صلاحيات أي حساب يظهر هنا باسم اللي عمله ووقته.</span></div>
+            ) : null}
+          </div>
+          <p className="note">آخر خمس تغييرات، مين عملها وامتى — التفاصيل الكاملة في سجل التغييرات.</p>
         </div>
 
         <div className="card">
@@ -227,6 +259,37 @@ export default function AdminSettings() {
             footer={<><button className="btn" onClick={() => { store.setStaffPermissions(st.id, roleCapabilities(st.role)); setPermFor(null); }}>رجوع لصلاحيات الدور</button>
               <button className="btn gold" onClick={() => setPermFor(null)}>تم</button></>}>
             <div className="svc-list">
+              <div className="svc-row appt-card" style={{ background: "#FDF9FA" }}>
+                <div className="appt-head">
+                  <div className="svc-main">
+                    <div className="svc-name" style={{ fontSize: 12.5 }}>قالب جاهز</div>
+                    <div className="svc-meta">تختار القالب فيمتلئ الحساب، وبعدها تعدّل أي صلاحية براحتك</div>
+                  </div>
+                </div>
+                <div className="appt-foot" style={{ flexWrap: "wrap", gap: 6 }}>
+                  {TEMPLATES.map((t) => (
+                    <button key={t.key} className="chip" style={{ padding: "6px 10px", fontSize: 11 }}
+                      onClick={() => store.setStaffPermissions(st.id, roleCapabilities(t.key))}>{t.label}</button>
+                  ))}
+                </div>
+              </div>
+              <div className="svc-row appt-card">
+                <div className="appt-head">
+                  <div className="svc-main">
+                    <div className="svc-name" style={{ fontSize: 12.5 }}>نسخ صلاحيات حساب</div>
+                    <div className="svc-meta">تاخد صلاحيات حساب تاني بالكامل: القدرات والإجراءات</div>
+                  </div>
+                </div>
+                <div className="appt-foot">
+                  <select defaultValue="" style={{ width: "100%", padding: "10px 12px", borderRadius: 12, border: "1px solid var(--border)", background: "#fff", fontFamily: "inherit", fontSize: 12.5, color: "var(--ink)" }}
+                    onChange={(e) => { if (e.target.value) { store.copyStaffPermissions(e.target.value, st.id); e.currentTarget.value = ""; } }}>
+                    <option value="">اختر حساب…</option>
+                    {store.seed.staff.filter((x) => x.id !== st.id).map((x) => (
+                      <option key={x.id} value={x.id}>{x.fullNameAr} · {ROLE_AR[x.role] ?? x.role}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
               {Object.keys(CAPABILITY_AR).map((cap) => {
                 const r = st.rights?.[cap] ?? defaultRights(caps.includes(cap));
                 return (
@@ -243,6 +306,10 @@ export default function AdminSettings() {
                       </span>
                     </div>
                     <div className="appt-foot" style={{ flexWrap: "wrap", gap: 6 }}>
+                      <button className="chip" style={{ padding: "6px 10px", fontSize: 11 }}
+                        onClick={() => store.setStaffRights(st.id, cap, { view: true, add: true, edit: true, delete: true, hide: false })}>تفعيل الكل</button>
+                      <button className="chip" style={{ padding: "6px 10px", fontSize: 11 }}
+                        onClick={() => store.setStaffRights(st.id, cap, { view: false, add: false, edit: false, delete: false, hide: false })}>إيقاف الكل</button>
                       {ACTIONS_AR.map((a) => (
                         <button key={a.key} className={`chip${r[a.key] ? " on" : ""}`} style={{ padding: "6px 10px", fontSize: 11 }}
                           onClick={() => store.setStaffRight(st.id, cap, a.key, !r[a.key])}>{a.label}</button>
@@ -251,6 +318,34 @@ export default function AdminSettings() {
                   </div>
                 );
               })}
+            </div>
+          </Modal>
+        );
+      })() : null}
+
+      {copyFor ? (() => {
+        const to = store.seed.staff.find((x) => x.id === copyFor);
+        if (!to) return null;
+        return (
+          <Modal open title={`نسخ صلاحيات إلى ${to.fullNameAr}`} sub="اختر الحساب اللي تاخد منه" onClose={() => setCopyFor(null)}
+            footer={<button className="btn" onClick={() => setCopyFor(null)}>إلغاء</button>}>
+            <div className="svc-list">
+              {store.seed.staff.filter((x) => x.id !== copyFor).map((x) => (
+                <div className="svc-row appt-card" key={x.id}>
+                  <div className="appt-head">
+                    <span className="appt-time">{ROLE_AR[x.role] ?? x.role}</span>
+                    <div className="svc-main">
+                      <div className="svc-name">{x.fullNameAr}</div>
+                      <div className="svc-meta">{toArabicDigits((x.permissions ?? roleCapabilities(x.role)).length)} صلاحية</div>
+                    </div>
+                  </div>
+                  <div className="appt-foot">
+                    <div className="row-actions">
+                      <button className="btn sm gold" onClick={() => { store.copyStaffPermissions(x.id, copyFor); setCopyFor(null); }}>انسخ منه</button>
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
           </Modal>
         );

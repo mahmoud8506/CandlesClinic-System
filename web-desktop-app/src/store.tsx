@@ -31,6 +31,12 @@ interface Store {
   setStaffPermissions: (staffId: string, capabilities: string[]) => void;
   /** Flip one action right (عرض/إضافة/تعديل/حذف/إخفاء) for one capability on one account. */
   setStaffRight: (staffId: string, capability: string, action: ActionRight, on: boolean) => void;
+  /** كل الإجراءات مرة واحدة للصلاحية الواحدة. */
+  setStaffRights: (staffId: string, capability: string, rights: CapabilityRights) => void;
+  /** نسخ صلاحيات حساب لحساب تاني بالكامل: القدرات والإجراءات. */
+  copyStaffPermissions: (fromId: string, toId: string) => void;
+  /** تعطيل حساب من غير حذفه. */
+  setStaffActive: (staffId: string, on: boolean) => void;
   /** The signed-in account's rights for one capability, for action-level gates. */
   canAction: (capability: string, action: ActionRight) => boolean;
   setPatientPassword: (patientId: string, password: string) => void;
@@ -339,7 +345,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return {
         id: staff.id, role: staff.role as Role, doctorId: staff.doctorId ?? undefined,
         branchId: staff.branchId ?? undefined, displayNameAr: staff.fullNameAr,
-        permissions: staff.permissions,
+        permissions: staff.permissions, rights: staff.rights,
       };
     } catch { return null; }
   });
@@ -450,7 +456,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const s = seed.staff.find((x) => x.id === staffId);
     setSeed((prev) => ({
       ...prev,
-      staff: prev.staff.map((x) => (x.id === staffId ? { ...x, permissions: capabilities } : x)),
+      staff: prev.staff.map((x) => (x.id === staffId ? { ...x, permissions: capabilities, rights: undefined } : x)),
     }));
     /* The manager must not lock himself out of the permissions screen. */
     if (s?.role === "ADMIN" && !capabilities.includes("settings.manage")) {
@@ -459,9 +465,50 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
     log({ action: "EDIT", entity: "الصلاحيات", entityName: s?.fullNameAr ?? staffId, note: `${capabilities.length} صلاحية` });
     /* Keep the signed-in account in step with what was just saved. */
-    setActor((prev) => (prev && prev.id === staffId ? { ...prev, permissions: capabilities } : prev));
+    setActor((prev) => (prev && prev.id === staffId ? { ...prev, permissions: capabilities, rights: undefined } : prev));
     notify("تم حفظ صلاحيات الحساب");
   }, [seed.staff, log, notify]);
+
+  const setStaffRights = useCallback<Store["setStaffRights"]>((staffId, capability, rights) => {
+    const st = seed.staff.find((x) => x.id === staffId);
+    if (!st) return;
+    const base: Record<string, CapabilityRights> = st.rights ?? {};
+    const next = { ...base, [capability]: rights };
+    setSeed((prev) => ({ ...prev, staff: prev.staff.map((x) => (x.id === staffId ? { ...x, rights: next } : x)) }));
+    const on = (["view", "add", "edit", "delete"] as ActionRight[]).filter((a) => rights[a]).length;
+    log({ action: "EDIT", entity: "الصلاحيات", entityName: st.fullNameAr, note: `${capability} · ${on === 0 ? "كل الإجراءات موقوفة" : `${on} إجراء ممنوح`}` });
+    setActor((prev) => (prev && prev.id === staffId ? { ...prev, rights: next } : prev));
+  }, [seed.staff, log]);
+
+  const copyStaffPermissions = useCallback<Store["copyStaffPermissions"]>((fromId, toId) => {
+    const from = seed.staff.find((x) => x.id === fromId);
+    const to = seed.staff.find((x) => x.id === toId);
+    if (!from || !to) return;
+    const caps = from.permissions ?? roleCapabilities(from.role);
+    if (to.role === "ADMIN" && !caps.includes("settings.manage")) {
+      notify("لا يمكن نسخ صلاحيات بلا «الإعدادات» إلى حساب مدير النظام");
+      return;
+    }
+    setSeed((prev) => ({
+      ...prev,
+      staff: prev.staff.map((x) => (x.id === toId ? { ...x, permissions: caps, rights: from.rights } : x)),
+    }));
+    setActor((prev) => (prev && prev.id === toId ? { ...prev, permissions: caps, rights: from.rights } : prev));
+    log({ action: "EDIT", entity: "الصلاحيات", entityName: to.fullNameAr, note: `نسخ من ${from.fullNameAr}` });
+    notify(`تم نسخ صلاحيات ${from.fullNameAr} إلى ${to.fullNameAr}`);
+  }, [seed.staff, log, notify]);
+
+  const setStaffActive = useCallback<Store["setStaffActive"]>((staffId, on) => {
+    const st = seed.staff.find((x) => x.id === staffId);
+    if (!st) return;
+    if (!on && actor?.id === staffId) {
+      notify("لا يمكنك تعطيل حسابك انت — سجّل الدخول بحساب مدير تاني");
+      return;
+    }
+    setSeed((prev) => ({ ...prev, staff: prev.staff.map((x) => (x.id === staffId ? { ...x, isActive: on } : x)) }));
+    log({ action: "EDIT", entity: "موظف", entityName: st.fullNameAr, note: on ? "تفعيل الحساب" : "تعطيل الحساب" });
+    notify(on ? "تم تفعيل الحساب" : "تم تعطيل الحساب");
+  }, [seed.staff, actor, log, notify]);
 
   const setStaffPassword = useCallback<Store["setStaffPassword"]>((staffId, password) => {
     setSeed((prev) => ({
@@ -1236,7 +1283,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     addDoctor, deleteDoctor, addOffer, deleteOffer, updateOffer, addPatient, deletePatient, deleteAppointment,
     audit, notices, unreadNotices, markNoticesRead, whatsappMessage, templates: seed.whatsappTemplates,
     stock, lowStock, useStock, restock,
-    updateDepartment, updateDoctor, addStaff, updateStaff, deleteStaff, updatePatient, setStaffPermissions, setStaffRight, canAction: canActionFor,
+    updateDepartment, updateDoctor, addStaff, updateStaff, deleteStaff, updatePatient, setStaffPermissions, setStaffRight, setStaffRights, copyStaffPermissions, setStaffActive, canAction: canActionFor,
     upsertSchedule, doctorServicesFor, setDoctorServices,
     mode, exportBackup, startCleanDatabase, clearBrowserData,
     settings, updateSettings, addBranch, updateBranch, deleteBranch,
@@ -1252,7 +1299,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
        addDepartment, deleteDepartment, addService, updateService, deleteService, updateAppointment, bookByStaff, addDoctor,
        deleteDoctor, addOffer, deleteOffer, updateOffer, addPatient, deletePatient, deleteAppointment,
        audit, notices, unreadNotices, markNoticesRead, whatsappMessage, seed.whatsappTemplates,
-    updateDepartment, updateDoctor, addStaff, updateStaff, deleteStaff, updatePatient, setStaffPermissions, setStaffRight, canActionFor,
+    updateDepartment, updateDoctor, addStaff, updateStaff, deleteStaff, updatePatient, setStaffPermissions, setStaffRight, setStaffRights, copyStaffPermissions, setStaffActive, canActionFor,
        upsertSchedule, doctorServicesFor, setDoctorServices, mode, exportBackup, startCleanDatabase, clearBrowserData]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

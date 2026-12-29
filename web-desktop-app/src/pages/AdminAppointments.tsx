@@ -2,9 +2,18 @@ import { PlatformGlyph } from "../components/Icon";
 import { useState } from "react";
 import { useStore } from "../store";
 import { toArabicDate, toArabicTime, todayIso, summariseDay, summariseRange, weekDates, monthDates, MARK_LABEL_AR, toArabicDigits, averageLabelAr, toArabicNumber } from "../../../core/src";
+import { waLink } from "../lib/format";
 import { Confirm } from "../components/Modal";
 import { AppointmentDialog } from "../components/AdminDialogs";
 import { Fab } from "../components/Fab";
+
+/* الحالة بأربع حالات يفهمها الاستقبال: منتظر / تم / ملغي / لم يحضر. */
+const STATUS_GROUPS: { key: string; label: string; match: (a: { status: string }) => boolean }[] = [
+  { key: "all", label: "الكل", match: () => true },
+  { key: "pending", label: "منتظر", match: (a) => a.status === "CONFIRMED" || a.status === "WAITING" || a.status === "IN_PROGRESS" },
+  { key: "done", label: "تم", match: (a) => a.status === "COMPLETED" },
+  { key: "cancelled", label: "ملغي", match: (a) => a.status === "CANCELLED" },
+];
 
 export default function AdminAppointments() {
   const store = useStore();
@@ -12,6 +21,21 @@ export default function AdminAppointments() {
   const [cancelFor, setCancelFor] = useState<{ id: string; label: string } | null>(null);
   const [deleteFor, setDeleteFor] = useState<{ id: string; label: string } | null>(null);
   const [status, setStatus] = useState<string>("all");
+  /* فلتر الطبيب: يطبّق على اليوم والأسبوع والشهر، وعلى الحالات كمان.
+     بيفتكر آخر اختيار، والطبيبة تلاقي فلترها هي مختار لوحدها. */
+  const DOCTOR_KEY = "candles.apptDoctorFilter.v1";
+  const [doctor, setDoctor] = useState<string>(() => {
+    try {
+      const saved = localStorage.getItem(DOCTOR_KEY);
+      if (saved) return saved;
+    } catch {}
+    return store.actor?.role === "DOCTOR" && store.actor.doctorId ? store.actor.doctorId : "all";
+  });
+  const pickDoctor = (id: string) => {
+    setDoctor(id);
+    try { localStorage.setItem(DOCTOR_KEY, id); } catch {}
+  };
+  const [q, setQ] = useState("");
   const [adding, setAdding] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [editing, setEditing] = useState<{ id: string } | null>(null);
@@ -19,16 +43,22 @@ export default function AdminAppointments() {
   const [selectedDate, setSelectedDate] = useState<string>(store.rules.demoDay);
   const all = store.seed.appointments;
   const todayCount = all.filter((a) => a.appointmentDate === store.rules.demoDay).length;
-  const list = all
+  const needle = q.trim().toLowerCase();
+  const scoped = all
     .filter((a) => branch === "all" || a.branchId === branch)
-    .filter((a) => status === "all" || a.status === status)
+    .filter((a) => doctor === "all" || a.doctorId === doctor)
+    .filter((a) => !needle || a.patientNameAr.toLowerCase().includes(needle) || a.patientPhone.includes(needle) || a.bookingCode.toLowerCase().includes(needle));
+  const group = STATUS_GROUPS.find((g) => g.key === status) ?? STATUS_GROUPS[0];
+  const list = scoped
+    .filter(group.match)
     .sort((a, b) => a.appointmentDate.localeCompare(b.appointmentDate) || a.slotTime.localeCompare(b.slotTime));
-  const statuses = Array.from(new Set(all.map((a) => a.status)));
-  const selectedList = all
+  const selectedList = scoped
     .filter((a) => a.appointmentDate === selectedDate)
-    .filter((a) => branch === "all" || a.branchId === branch)
-    .filter((a) => status === "all" || a.status === status)
+    .filter(group.match)
     .sort((a, b) => a.slotTime.localeCompare(b.slotTime));
+  /* عدد مواعيد اليوم جنب اسم كل طبيب. */
+  const dayCount = (doctorId: string) => all.filter((a) => a.appointmentDate === store.rules.demoDay && (doctorId === "all" || a.doctorId === doctorId)).length;
+  const doctorLabel = doctor === "all" ? "كل الأطباء" : store.doctorName(doctor);
   const revenue = list.filter((a) => a.status === "COMPLETED").reduce((s, a) => s + store.price(a.serviceId), 0);
 
   const renderList = (items: typeof list, empty: string) => (
@@ -49,13 +79,13 @@ export default function AdminAppointments() {
             <span className="tiny">{toArabicNumber(store.price(a.serviceId))} ج.م</span>
             <span className="tiny">{store.seed.branches.find((b) => b.id === a.branchId)?.nameAr}</span>
             <div className="row-actions">
-            <button className="icon-btn" onClick={() => setEditing({ id: a.id })} aria-label="تعديل الموعد" title="تعديل الموعد">
+            <button className="icon-btn" disabled={!store.canAction("appointments.manage", "edit")} onClick={() => setEditing({ id: a.id })} aria-label="تعديل الموعد" title="تعديل الموعد">
               <PlatformGlyph name="edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16v4zM14 6l4 4" /></svg></PlatformGlyph>
             </button>
-            <button className="icon-btn" disabled={a.status === "CANCELLED"} onClick={() => setCancelFor({ id: a.id, label: `${a.bookingCode} — ${a.patientNameAr}` })} aria-label="إلغاء الموعد" title="إلغاء الموعد">
+            <button className="icon-btn" disabled={a.status === "CANCELLED" || !store.canAction("appointments.manage", "edit")} onClick={() => setCancelFor({ id: a.id, label: `${a.bookingCode} — ${a.patientNameAr}` })} aria-label="إلغاء الموعد" title="إلغاء الموعد">
               <PlatformGlyph name="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M9 9l6 6M15 9l-6 6" /></svg></PlatformGlyph>
             </button>
-            <button className="icon-btn danger" onClick={() => setDeleteFor({ id: a.id, label: `${a.bookingCode} — ${a.patientNameAr}` })} aria-label="حذف الموعد" title="حذف الموعد">
+            <button className="icon-btn danger" disabled={!store.canAction("appointments.manage", "delete")} onClick={() => setDeleteFor({ id: a.id, label: `${a.bookingCode} — ${a.patientNameAr}` })} aria-label="حذف الموعد" title="حذف الموعد">
               <PlatformGlyph name="trash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13M10 11v6M14 11v6" /></svg></PlatformGlyph>
             </button>
             </div>
@@ -90,25 +120,51 @@ export default function AdminAppointments() {
             </button>
           ))}
         </div>
+        <div className="card soft" style={{ padding: 10, marginBottom: 10 }}>
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالاسم أو رقم الموبايل أو كود الحجز"
+            style={{ width: "100%", padding: "10px 12px", borderRadius: 12, border: "1px solid var(--border)", background: "#fff", fontFamily: "inherit", fontSize: 12.5 }} />
+        </div>
         <div className={`card soft between filters${filtersOpen ? " open" : ""}`}>
-          <div className="row" style={{ gap: 8 }}>
+          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
             <span className="tiny">الفرع</span>
             <button className={`chip${branch === "all" ? " on" : ""}`} onClick={() => setBranch("all")}>كل الفروع</button>
             {store.seed.branches.map((b) => (
               <button key={b.id} className={`chip${branch === b.id ? " on" : ""}`} onClick={() => setBranch(b.id)}>{b.nameAr}</button>
             ))}
           </div>
-          <div className="row" style={{ gap: 8 }}>
+          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+            <span className="tiny">الطبيب</span>
+            <button className={`chip${doctor === "all" ? " on" : ""}`} onClick={() => pickDoctor("all")}>الكل · {toArabicDigits(dayCount("all"))}</button>
+            {store.seed.doctors.map((d) => (
+              <button key={d.id} className={`chip${doctor === d.id ? " on" : ""}`} onClick={() => pickDoctor(d.id)}>
+                {d.fullNameAr} · {toArabicDigits(dayCount(d.id))}
+              </button>
+            ))}
+          </div>
+          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
             <span className="tiny">الحالة</span>
-            <button className={`chip${status === "all" ? " on" : ""}`} onClick={() => setStatus("all")}>الكل</button>
-            {statuses.map((s) => (
-              <button key={s} className={`chip${status === s ? " on" : ""}`} onClick={() => setStatus(s)}>{store.statusLabel(s)}</button>
+            {STATUS_GROUPS.map((g) => (
+              <button key={g.key} className={`chip${status === g.key ? " on" : ""}`} onClick={() => setStatus(g.key)}>{g.label}</button>
             ))}
           </div>
         </div>
 
-        {store.viewMode === "week" ? <WeekPanel appointments={all} today={store.rules.demoDay} selected={selectedDate} onPick={setSelectedDate} closedDays={store.seed.closedDays} holidays={store.seed.holidays} /> : null}
-        {store.viewMode === "month" ? <MonthPanel appointments={all} today={store.rules.demoDay} selected={selectedDate} onPick={setSelectedDate} closedDays={store.seed.closedDays} holidays={store.seed.holidays} onToggleClosed={store.toggleClosedDay} onToggleHoliday={store.toggleHoliday} /> : null}
+        {store.viewMode === "week" ? <WeekPanel appointments={scoped} today={store.rules.demoDay} selected={selectedDate} onPick={setSelectedDate} closedDays={store.seed.closedDays} holidays={store.seed.holidays} /> : null}
+        {store.viewMode === "month" ? <MonthPanel appointments={scoped} today={store.rules.demoDay} selected={selectedDate} onPick={setSelectedDate} closedDays={store.seed.closedDays} holidays={store.seed.holidays} onToggleClosed={store.toggleClosedDay} onToggleHoliday={store.toggleHoliday} /> : null}
+        <div className="row no-print" style={{ gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
+          <span className="tiny">{doctorLabel} · {toArabicDate(selectedDate)}</span>
+          <div className="grow" />
+          <button className="btn sm" onClick={() => window.print()}>تصدير يوم الطبيب PDF</button>
+          <button className="btn sm gold" onClick={() => {
+            const rows = selectedList;
+            const lines = [
+              `${doctorLabel} — ${toArabicDate(selectedDate)}`,
+              ...rows.map((a) => `${toArabicTime(a.slotTime)} · ${a.patientNameAr} · ${store.serviceName(a.serviceId)} · ${store.statusLabel(a.status)}`),
+            ];
+            window.open(waLink("", lines.join("\n")), "_blank");
+          }}>واتساب</button>
+        </div>
+        <div className="print-title">{doctorLabel} — {toArabicDate(selectedDate)}</div>
         <div className="grid g3" style={{ display: store.viewMode === "day" ? undefined : "none" }}>
           <div className="kpi"><div className="t">عدد المواعيد المعروضة</div><div className="v">{toArabicNumber(list.length)}</div></div>
           <div className="kpi"><div className="t">مكتملة</div><div className="v">{toArabicNumber(list.filter((a) => a.status === "COMPLETED").length)}</div></div>
@@ -116,7 +172,7 @@ export default function AdminAppointments() {
         </div>
 
         <div className="card" style={{ display: store.viewMode === "day" ? undefined : "none" }}>
-          {renderList(list, "لا توجد مواعيد بهذا الفلتر.")}
+          {renderList(list, doctor === "all" ? "لا توجد مواعيد بهذا الفلتر." : "لا توجد مواعيد لهذا الطبيب بهذا الفلتر.")}
         </div>
         {store.viewMode === "day" ? null : (
           <div className="card">
@@ -124,7 +180,7 @@ export default function AdminAppointments() {
               <div><div className="tiny">مواعيد اليوم المختار</div><b style={{ fontSize: 15 }}>{toArabicDate(selectedDate)}</b></div>
               <span className="tiny">{selectedList.length} موعد</span>
             </div>
-            <div style={{ marginTop: 8 }}>{renderList(selectedList, "لا توجد مواعيد في هذا اليوم.")}</div>
+            <div style={{ marginTop: 8 }}>{renderList(selectedList, doctor === "all" ? "لا توجد مواعيد في هذا اليوم." : "لا توجد مواعيد لهذا الطبيب في هذا اليوم.")}</div>
           </div>
         )}
       </div>

@@ -158,7 +158,7 @@ export default function AdminReports() {
             <div className="empty-state">
               <div className="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg></div>
               <b>لا زيارات مكتملة في هذا الشهر</b>
-              <span>اختر شهرًا آخر من الأعلى، أو أكمل الزيارات من طابور اليوم.</span>
+              <span>اختر شهرًا آخر من الأعلى، أو أكمل الزيارات من مواعيد اليوم.</span>
             </div>
           ) : (
             <div className="grid" style={{ marginTop: 10, gap: 8 }}>

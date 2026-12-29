@@ -839,6 +839,9 @@ html.native {
 }
 
 /* ── Printing a report: the page prints the numbers, not the chrome ── */
+/* عنوان التصدير للورق بس، مش على الشاشة. */
+.print-title { display: none; }
+
 @media print {
   .side, .tabbar, .topbar .btn, .no-print { display: none !important; }
   .print-title { display: block !important; text-align: center; margin: 0 0 12px; font-size: 15px; }

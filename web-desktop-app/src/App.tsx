@@ -76,7 +76,12 @@ export function App() {
     );
   }
 
-  const nav = NAV[store.actor.role];
+  /* A capability switched to «إخفاء» for this account drops out of the menu, nothing else changes. */
+  const nav = NAV[store.actor.role].filter((item) => {
+    if (!item.cap) return true;
+    const rights = (store.actor as { rights?: Record<string, { hide?: boolean }> } | null)?.rights?.[item.cap];
+    return !rights?.hide;
+  });
   // Every screen has the roles that may open it. A URL typed by hand gets the
   // same answer as the menu: you land on your own first screen instead.
   const allow = (roles: Role[], el: React.ReactNode) =>

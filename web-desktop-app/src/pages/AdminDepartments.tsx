@@ -47,11 +47,11 @@ export default function AdminDepartments() {
                   <button className="btn sm" disabled={i === 0} onClick={() => store.moveDepartment(d.id, -1)} aria-label="أعلى">▲</button>
                   <button className="btn sm" disabled={i === departments.length - 1} onClick={() => store.moveDepartment(d.id, 1)} aria-label="أسفل">▼</button>
                   <Link className="btn sm" to={`/admin/departments/${d.id}`}>الخدمات</Link>
-                  <button className="btn sm" onClick={() => setEditing(d)}>تعديل</button>
+                  <button className="btn sm" disabled={!store.canAction("departments.manage", "edit")} onClick={() => setEditing(d)}>تعديل</button>
                   <button className="btn sm" onClick={() => { store.toggleDepartment(d.id); store.notify(d.isActive ? "تم تعطيل القسم" : "تم تفعيل القسم"); }}>
                     {d.isActive ? "تعطيل" : "تفعيل"}
                   </button>
-                  <button className="btn sm danger-outline" onClick={() => setToDelete({ id: d.id, nameAr: d.nameAr })}>حذف</button>
+                  <button className="btn sm danger-outline" disabled={!store.canAction("departments.manage", "delete")} onClick={() => setToDelete({ id: d.id, nameAr: d.nameAr })}>حذف</button>
                 </div>
               </div>
             ))}
