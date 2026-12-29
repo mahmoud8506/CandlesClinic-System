@@ -155,7 +155,7 @@ export default function DoctorSchedule() {
               <span key={s.slotTime} className={`chip${s.available ? " on" : ""}`} style={{ padding: "5px 8px", fontSize: 11 }}>{toArabicTime(s.slotTime)}</span>
             ))}
           </div>
-          <p className="note" style={{ marginTop: 10 }}>جدولك أنت فقط. مواعيد كل يوم تظهر للمريضة في الحجز حسب اليوم اللي تختاره، واليوم المخصص ياخد مواعيده هو لا مواعيد الجدول العام. التاريخ: {toArabicDate(todayIso())}.</p>
+          <p className="note" style={{ marginTop: 10 }}>جدولك أنت فقط. مواعيد كل يوم تظهر للعميلة في الحجز حسب اليوم اللي تختاره، واليوم المخصص ياخد مواعيده هو لا مواعيد الجدول العام. التاريخ: {toArabicDate(todayIso())}.</p>
         </div>
       </div>
     </>

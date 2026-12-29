@@ -56,7 +56,7 @@ function tabSection(pathname: string): string {
 }
 
 const ROLE_LABEL: Record<Role, string> = {
-  PATIENT: "مريضة",
+  PATIENT: "عميلة",
   DOCTOR: "طبيب",
   SECRETARY: "سكرتيرة",
   ADMIN: "مدير النظام",

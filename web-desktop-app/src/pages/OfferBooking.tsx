@@ -41,7 +41,7 @@ export default function OfferBooking() {
     if (!slot) { store.notify("اختاري الموعد أولاً"); return; }
     const pkg = store.buyPackage({
       offerId: offer.id, doctorId, date: activeDate, slotTime: slot,
-      patientNameAr: actor?.displayNameAr ?? "مريضة",
+      patientNameAr: actor?.displayNameAr ?? "عميلة",
       patientPhone: (actor as unknown as { phone?: string })?.phone ?? "",
     });
     if (pkg) { store.notify("تم تأكيد حجز الباقة"); nav("/packages"); }

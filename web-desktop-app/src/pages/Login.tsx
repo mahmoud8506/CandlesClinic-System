@@ -100,7 +100,7 @@ export default function Login() {
               سكرتيرة <code dir="ltr">secretary</code> · طبيب <code dir="ltr">doctor</code> — بنفس كلمة المرور
             </div>
             <div className="demo-alt">
-              مريضة: رقم الموبايل <code dir="ltr">01000000001</code> بنفس كلمة المرور
+              عميلة: رقم الموبايل <code dir="ltr">01000000001</code> بنفس كلمة المرور
             </div>
             <button type="button" className="btn demo-fill" onClick={() => {
               setUsername("admin");
