@@ -89,6 +89,10 @@ export interface Appointment {
   /** HH:MM, 24h */
   slotTime: string;
   durationMinutes: number;
+  /** السعر وقت الحجز — تعديل سعر الخدمة بعد كده ما بيغيّرش فواتير قديمة. */
+  priceEgp?: number;
+  /** اتخصمت جلسة من باقة عند إنهاء الزيارة — عشان ما تتخصمش مرتين. */
+  packageSessionUsed?: boolean;
   status: AppointmentStatus;
   source: AppointmentSource;
   notes: string;

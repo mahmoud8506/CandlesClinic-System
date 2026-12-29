@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import type { CapabilityRights, ActionRight } from "../../core/src";
+import type { CapabilityRights, ActionRight, PurchasedPackage } from "../../core/src";
 import rulesJson from "../../shared/rules.json";
 import seedJson from "../../shared/seed.json";
 import {
@@ -69,7 +69,7 @@ interface Store {
   /** صورة غلاف صفحة البداية: نص الصورة أو null لما تتشال. */
   setHomeCover: (url: string | null) => void;
   /** تقييم الزيارة بعد ما تخلص: خدمة وطبيبة، ويظهر للإدارة. */
-  addReview: (input: { appointmentId: string; doctorId: string; serviceId: string; patientNameAr: string; rating: number; commentAr: string }) => void;
+  addReview: (input: { appointmentId: string; doctorId: string; serviceId: string; patientId?: string | null; patientNameAr: string; rating: number; commentAr: string }) => void;
   /** تصفية الحساب آخر اليوم: تخفي إيراد اليوم عن السكرتيرة، والمدير بس يرجّعه. */
   toggleRevenueHidden: (date: string) => void;
   /** The month view's long press: close a day or mark it a holiday. */
@@ -81,6 +81,8 @@ interface Store {
   doctorSchedule: (doctorId: string) => Seed["doctorSchedules"][number] | undefined;
   serviceName: (serviceId: string) => string;
   price: (serviceId: string) => number;
+  /** سعر الموعد كما اتسجل وقت الحجز، ولو قديم يرجع لسعر الخدمة الحالي. */
+  appointmentPrice: (a: { serviceId: string; priceEgp?: number }) => number;
   doctorName: (doctorId: string) => string;
   statusLabel: (status: AppointmentStatus) => string;
   toast: string | null;
@@ -639,6 +641,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       appointmentDate: input.date,
       slotTime: input.slotTime,
       durationMinutes: service.durationMinutes,
+      priceEgp: service.priceEgp,
       status: "CONFIRMED",
       source: "WEB",
       notes: "",
@@ -671,7 +674,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       patientId: appointment.patientId ?? "",
       offerId: offer.id,
       sessionsTotal: offer.sessionsCount,
-      sessionsUsed: 1,
+      sessionsUsed: 0,
       purchasedAt: new Date().toISOString().slice(0, 10),
       expiresAt: offer.validUntil,
       status: "ACTIVE",
@@ -704,6 +707,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ...prev,
       appointments: prev.appointments.map((x) => (x.id === id ? { ...x, status, updatedAt: at } : x)),
     }));
+    /* إنهاء زيارة على باقة: تتخصم جلسة واحدة، مرة واحدة بس للموعد الواحد. */
+    if (a && status === "COMPLETED" && a.status !== "COMPLETED" && a.patientId && !a.packageSessionUsed) {
+      const covered = ((seed.purchasedPackages ?? []) as unknown as PurchasedPackage[]).some((pk) => {
+        const offer = seed.offers.find((o) => o.id === pk.offerId);
+        return pk.patientId === a.patientId && pk.status === "ACTIVE" && offer?.serviceId === a.serviceId
+          && pk.sessionsUsed < pk.sessionsTotal;
+      });
+      if (covered) {
+        setSeed((prev) => ({
+          ...prev,
+          appointments: prev.appointments.map((x) => (x.id === id ? { ...x, packageSessionUsed: true } : x)),
+          purchasedPackages: (prev.purchasedPackages as unknown as PurchasedPackage[]).map((pk) => {
+            const offer = prev.offers.find((o) => o.id === pk.offerId);
+            if (pk.patientId !== a.patientId || pk.status !== "ACTIVE" || offer?.serviceId !== a.serviceId) return pk;
+            if (pk.sessionsUsed >= pk.sessionsTotal) return pk;
+            const used = pk.sessionsUsed + 1;
+            return { ...pk, sessionsUsed: used, status: used >= pk.sessionsTotal ? "COMPLETED" : pk.status };
+          }) as unknown as typeof prev.purchasedPackages,
+        }));
+      }
+    }
     if (a && a.status !== status) {
       log({
         action: status === "CANCELLED" ? "CANCEL" : "STATUS",
@@ -891,7 +915,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       id: `rev-${Date.now().toString(36)}`,
       doctorId: input.doctorId,
       serviceId: input.serviceId,
-      patientId: null,
+      patientId: input.patientId ?? (actor?.role === "PATIENT" ? actor.id : null),
       patientNameAr: input.patientNameAr,
       rating: input.rating,
       commentAr: input.commentAr,
@@ -1147,10 +1171,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return null;
     }
     const service = seed.services.find((s) => s.id === input.serviceId)!;
+    /* حجز الاستقبال بيرتبط بحساب صاحبه لو رقمه مسجّل، ولو مش مسجّل بيتعمل حساب بالاسم والرقم. */
+    const key = phoneKey(input.patientPhone);
+    let patient = key ? seed.patients.find((p) => phoneKey(p.phone) === key) : undefined;
+    if (!patient && key) {
+      patient = { id: `pat-${Date.now().toString(36)}`, fullNameAr: input.patientNameAr.trim(), phone: input.patientPhone.trim() };
+      setSeed((prev) => ({ ...prev, patients: [...prev.patients, patient!] }));
+    }
     const appointment: Appointment = {
       id: `apt-${Date.now().toString(36)}`,
       bookingCode: `CC-${Math.floor(80000 + Math.random() * 19999)}`,
-      patientId: null,
+      patientId: patient?.id ?? null,
       patientNameAr: input.patientNameAr,
       patientPhone: input.patientPhone,
       doctorId: input.doctorId,
@@ -1159,6 +1190,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       appointmentDate: input.date,
       slotTime: input.slotTime,
       durationMinutes: service.durationMinutes,
+      priceEgp: service.priceEgp,
       status: "CONFIRMED",
       source: "RECEPTION",
       notes: "",
@@ -1170,8 +1202,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [seed, log, notify]);
 
   const deleteAppointment = useCallback<Store["deleteAppointment"]>((id) => {
+    const gone = seed.appointments.find((a) => a.id === id);
     setSeed((prev) => ({ ...prev, appointments: prev.appointments.filter((a) => a.id !== id) }));
-    log({ action: "DELETE", entity: "الموعد", entityName: id });
+    log({ action: "DELETE", entity: "الموعد", entityName: gone ? `${gone.bookingCode} — ${gone.patientNameAr}` : id });
     notify("تم حذف الموعد");
   }, [notify]);
 
@@ -1387,6 +1420,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     doctorSchedule: (doctorId) => seed.doctorSchedules.find((s) => s.doctorId === doctorId && s.isActive),
     serviceName: (serviceId) => seed.services.find((s) => s.id === serviceId)?.nameAr ?? "",
     price: (serviceId) => servicePrice(seed, serviceId),
+    appointmentPrice: (a) => a.priceEgp ?? servicePrice(seed, a.serviceId),
     doctorName: (doctorId) => seed.doctors.find((d) => d.id === doctorId)?.fullNameAr ?? "",
     statusLabel: (status) => STATUS_LABEL_AR[status] ?? status,
     toast,

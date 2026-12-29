@@ -227,7 +227,8 @@ export function AppointmentDialog({ open, appointment, onClose }: {
     }
     return null;
   })();
-  const slotOptions = slots.map((s) => s.slotTime);
+  /* الأوقات المحجوزة ما تتعرضش في القائمة — بدل ما يختارها الاستقبال ويطلع له خطأ بعد الحفظ. */
+  const slotOptions = slots.filter((s) => s.available || s.slotTime === form.slotTime).map((s) => s.slotTime);
   if (form.slotTime && !slotOptions.includes(form.slotTime)) slotOptions.unshift(form.slotTime);
   const price = form.serviceId ? store.price(form.serviceId) : 0;
 

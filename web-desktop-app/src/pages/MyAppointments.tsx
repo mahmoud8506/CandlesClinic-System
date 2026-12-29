@@ -128,7 +128,7 @@ export default function MyAppointments() {
                 )}
               </div>
               <div className="tiny" style={{ textAlign: "center", marginTop: 4 }}>
-                رقم الحجز <span className="mono" dir="ltr">{a.bookingCode}</span> · {store.price(a.serviceId)} ج.م
+                رقم الحجز <span className="mono" dir="ltr">{a.bookingCode}</span> · {store.appointmentPrice(a)} ج.م
               </div>
             </div>
           );

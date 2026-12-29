@@ -60,7 +60,7 @@ export default function AdminAppointments() {
   /* عدد مواعيد اليوم جنب اسم كل طبيب. */
   const dayCount = (doctorId: string) => all.filter((a) => a.appointmentDate === store.rules.demoDay && (doctorId === "all" || a.doctorId === doctorId)).length;
   const doctorLabel = doctor === "all" ? "كل الأطباء" : store.doctorName(doctor);
-  const revenue = list.filter((a) => a.status === "COMPLETED").reduce((s, a) => s + store.price(a.serviceId), 0);
+  const revenue = list.filter((a) => a.status === "COMPLETED").reduce((s, a) => s + store.appointmentPrice(a), 0);
 
   const renderList = (items: typeof list, empty: string) => (
     <div className="svc-list">
@@ -77,7 +77,7 @@ export default function AdminAppointments() {
           </div>
           <div className="appt-foot">
             <span className="tiny mono" dir="ltr">{a.bookingCode}</span>
-            <span className="tiny">{toArabicNumber(store.price(a.serviceId))} ج.م</span>
+            <span className="tiny">{toArabicNumber(store.appointmentPrice(a))} ج.م</span>
             <span className="tiny">{store.seed.branches.find((b) => b.id === a.branchId)?.nameAr}</span>
             <div className="row-actions">
             {a.status === "CONFIRMED" || a.status === "WAITING" ? (

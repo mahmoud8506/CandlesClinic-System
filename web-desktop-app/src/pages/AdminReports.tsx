@@ -22,7 +22,7 @@ export default function AdminReports() {
   const reviews = [...((store.seed.reviews ?? []) as Record<string, unknown>[])]
     .sort((a, b) => String(b.at ?? "").localeCompare(String(a.at ?? "")));
   const cancelledRows = inMonth.filter((a) => a.status === "CANCELLED");
-  const revenue = done.reduce((s, a) => s + store.price(a.serviceId), 0);
+  const revenue = done.reduce((s, a) => s + store.appointmentPrice(a), 0);
   const avgTicket = done.length ? Math.round(revenue / done.length) : 0;
   const cancelRate = inMonth.length ? Math.round((cancelledRows.length / inMonth.length) * 100) : 0;
   const activeDays = new Set(done.map((a) => a.appointmentDate)).size;
@@ -30,11 +30,11 @@ export default function AdminReports() {
 
   const byBranch = store.seed.branches.map((b) => {
     const rows = done.filter((a) => a.branchId === b.id);
-    return { name: b.nameAr, count: rows.length, revenue: rows.reduce((s, a) => s + store.price(a.serviceId), 0) };
+    return { name: b.nameAr, count: rows.length, revenue: rows.reduce((s, a) => s + store.appointmentPrice(a), 0) };
   });
   const byDoctor = store.seed.doctors.map((d) => {
     const rows = done.filter((a) => a.doctorId === d.id);
-    return { name: d.fullNameAr, count: rows.length, revenue: rows.reduce((s, a) => s + store.price(a.serviceId), 0) };
+    return { name: d.fullNameAr, count: rows.length, revenue: rows.reduce((s, a) => s + store.appointmentPrice(a), 0) };
   });
   const byService = store.seed.services
     .map((s) => {

@@ -1,8 +1,12 @@
+import { useState } from "react";
 import { useStore } from "../store";
+import { Fab } from "../components/Fab";
+import { AppointmentDialog } from "../components/AdminDialogs";
 import { toArabicDate, toArabicTime, todayIso } from "../../../core/src";
 
 export default function Queue() {
   const store = useStore();
+  const [adding, setAdding] = useState(false);
   const branch = store.actor?.branchId;
   const day = store.appointmentsFor({ date: store.rules.demoDay, branchId: branch });
   const counts = {
@@ -31,7 +35,7 @@ export default function Queue() {
               <div className="svc-row" key={a.id}>
                 <div className="svc-main">
                   <div className="svc-name">{toArabicTime(a.slotTime)} · {a.patientNameAr}</div>
-                  <div className="svc-meta">{store.serviceName(a.serviceId)} · {store.price(a.serviceId)} ج.م · {store.doctorName(a.doctorId)} · #{a.bookingCode.replace("CC-", "")}</div>
+                  <div className="svc-meta">{store.serviceName(a.serviceId)} · {store.appointmentPrice(a)} ج.م · {store.doctorName(a.doctorId)} · #{a.bookingCode.replace("CC-", "")}</div>
                 </div>
                 <span className={`badge ${a.status === "IN_PROGRESS" ? "sky" : a.status === "WAITING" ? "amber" : a.status === "COMPLETED" ? "grey" : a.status === "NO_SHOW" ? "grey" : "green"}`}>{store.statusLabel(a.status)}</span>
                 <div className="row-actions">
@@ -45,6 +49,13 @@ export default function Queue() {
           </div>
         </div>
       </div>
+      {/* الاستقبال بيحجز من هنا: نفس نافذة الحجز بتاعة شاشة المواعيد. */}
+      {store.canAction("appointments.manage", "add") ? (
+        <>
+          <Fab label="موعد جديد" onClick={() => setAdding(true)} />
+          <AppointmentDialog open={adding} appointment={null} onClose={() => setAdding(false)} />
+        </>
+      ) : null}
     </>
   );
 }

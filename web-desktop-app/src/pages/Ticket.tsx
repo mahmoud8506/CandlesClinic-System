@@ -152,7 +152,7 @@ export default function Ticket() {
           ))}
           <div className="between" style={{ marginTop: 10, paddingTop: 10, borderTop: "1px dashed #EFE6D4" }}>
             <span className="tiny" style={{ color: "#8A8275" }}>المبلغ</span>
-            <b style={{ fontSize: 14, color: "#A8853F" }}>{toArabicNumber(store.price(appointment.serviceId))} ج.م <span className="tiny" style={{ color: "#8A8275", fontWeight: 600 }}>الدفع في العيادة</span></b>
+            <b style={{ fontSize: 14, color: "#A8853F" }}>{toArabicNumber(store.appointmentPrice(appointment))} ج.م <span className="tiny" style={{ color: "#8A8275", fontWeight: 600 }}>الدفع في العيادة</span></b>
           </div>
         </div>
 
