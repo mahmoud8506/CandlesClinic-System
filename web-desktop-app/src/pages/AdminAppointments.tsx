@@ -1,3 +1,4 @@
+import { PlatformGlyph } from "../components/Icon";
 import { useState } from "react";
 import { useStore } from "../store";
 import { toArabicDate, toArabicTime, todayIso, summariseDay, summariseRange, weekDates, monthDates, MARK_LABEL_AR, toArabicDigits, averageLabelAr } from "../../../core/src";
@@ -31,9 +32,11 @@ export default function AdminAppointments() {
         <div className="grow" />
         <button className={`icon-btn${filtersOpen ? " on" : ""}`} onClick={() => setFiltersOpen((v) => !v)}
           aria-label="الفلاتر" title="الفلاتر">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-            <path d="M4 6h16M7 12h10M10 18h4" />
-          </svg>
+          <PlatformGlyph name="filter">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <path d="M4 6h16M7 12h10M10 18h4" />
+            </svg>
+          </PlatformGlyph>
         </button>
 
         
@@ -85,13 +88,13 @@ export default function AdminAppointments() {
                 <span className={`badge ${a.status === "COMPLETED" ? "green" : a.status === "CANCELLED" ? "grey" : "sky"}`}>{store.statusLabel(a.status)}</span>
                 <div className="row-actions">
                   <button className="icon-btn" onClick={() => setEditing({ id: a.id })} aria-label="تعديل الموعد" title="تعديل الموعد">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16v4zM14 6l4 4" /></svg>
+                    <PlatformGlyph name="edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16v4zM14 6l4 4" /></svg></PlatformGlyph>
                   </button>
                   <button className="icon-btn" disabled={a.status === "CANCELLED"} onClick={() => setCancelFor({ id: a.id, label: `${a.bookingCode} — ${a.patientNameAr}` })} aria-label="إلغاء الموعد" title="إلغاء الموعد">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M9 9l6 6M15 9l-6 6" /></svg>
+                    <PlatformGlyph name="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M9 9l6 6M15 9l-6 6" /></svg></PlatformGlyph>
                   </button>
                   <button className="icon-btn danger" onClick={() => setDeleteFor({ id: a.id, label: `${a.bookingCode} — ${a.patientNameAr}` })} aria-label="حذف الموعد" title="حذف الموعد">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13M10 11v6M14 11v6" /></svg>
+                    <PlatformGlyph name="trash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13M10 11v6M14 11v6" /></svg></PlatformGlyph>
                   </button>
                 </div>
               </div>

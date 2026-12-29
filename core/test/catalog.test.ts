@@ -8,8 +8,8 @@ const seed = loadSeed();
 loadRules();   // configures the pure modules from shared/rules.json
 const rules = loadRules();
 
-test("the brand is عيادات كاندلز / Candles Clinics and the product stays Candles Appointment", () => {
-  assert.equal(rules.clinic.nameAr, "عيادات كاندلز");
+test("the brand is Candles Clinics in English, with no Arabic transliteration, and the product stays Candles Appointment", () => {
+  assert.equal(rules.clinic.nameAr, "Candles Clinics");
   assert.equal(rules.clinic.nameEn, "Candles Clinics");
   assert.equal(rules.clinic.productName, "Candles Appointment");
 });

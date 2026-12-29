@@ -77,7 +77,7 @@ interface Store {
   addService: (input: { departmentId: string; nameAr: string; priceEgp: number; durationMinutes: number }) => string;
   updateService: (id: string, patch: { priceEgp?: number; nameAr?: string; durationMinutes?: number; isActive?: boolean }) => void;
   deleteService: (id: string) => { ok: boolean; reason?: string };
-  addDoctor: (input: { fullNameAr: string; titleAr: string; departmentId: string; branchId: string; experienceYears: number }) => string;
+  addDoctor: (input: { fullNameAr: string; titleAr: string; departmentId: string; branchId: string; experienceYears: number; photoUrl?: string }) => string;
   deleteDoctor: (id: string) => { ok: boolean; reason?: string };
   addOffer: (input: { titleAr: string; priceEgp: number; originalPriceEgp: number; sessionsCount: number; validUntil: string; serviceId?: string; departmentId?: string }) => string;
   deleteOffer: (id: string) => { ok: boolean; reason?: string };
@@ -752,7 +752,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ...prev,
       doctors: [...prev.doctors, {
         id, fullNameAr: input.fullNameAr, titleAr: input.titleAr, bioAr: "",
-        experienceYears: input.experienceYears, rating: 0, photoUrl: "",
+        experienceYears: input.experienceYears, rating: 0, photoUrl: input.photoUrl ?? "",
         departmentId: input.departmentId, branchId: input.branchId, isActive: true,
       } as Seed["doctors"][number]],
     }));

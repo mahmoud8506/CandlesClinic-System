@@ -1,3 +1,4 @@
+import { PlatformGlyph } from "../components/Icon";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useStore } from "../store";
@@ -28,8 +29,8 @@ export default function Login() {
       <Link className="lnk" to="/" style={{ position: "absolute", top: 18, insetInlineStart: 22, fontSize: 12 }}>‹ رجوع للموقع</Link>
       <form className="card login-card" onSubmit={submit}>
         <div className="login-brand">
-          {/* One file: drop the clinic's real logo at web-desktop-app/public/logo.png. */}
-          <img className="brand-logo" src={`${import.meta.env.BASE_URL}logo-mark.png`} alt="" />
+          {/* The owner's own logo file, cropped to the lockup: web-desktop-app/public/logo.png */}
+          <img className="brand-logo" src={`${import.meta.env.BASE_URL}logo.png`} alt="" />
           <h1>{store.rules.clinic.productName}</h1>
           <p>حجز المواعيد</p>
         </div>
@@ -61,12 +62,14 @@ export default function Login() {
               <button type="button" className="pwd-toggle" onClick={() => setShow((s) => !s)}
                 title={show ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
                 aria-label={show ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M1.9 12S5.5 5.6 12 5.6 22.1 12 22.1 12 18.5 18.4 12 18.4 1.9 12 1.9 12Z" />
-                  <circle cx="12" cy="12" r="3.1" />
-                  {show ? null : <path d="M3.6 20.4 20.4 3.6" />}
-                </svg>
+                <PlatformGlyph name={show ? "eye-off" : "eye"} size={18}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M1.9 12S5.5 5.6 12 5.6 22.1 12 22.1 12 18.5 18.4 12 18.4 1.9 12 1.9 12Z" />
+                    <circle cx="12" cy="12" r="3.1" />
+                    {show ? null : <path d="M3.6 20.4 20.4 3.6" />}
+                  </svg>
+                </PlatformGlyph>
               </button>
             </div>
           </label>

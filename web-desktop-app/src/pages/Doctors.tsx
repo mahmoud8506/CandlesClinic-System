@@ -1,3 +1,5 @@
+import { PlatformGlyph } from "../components/Icon";
+import { Avatar } from "../components/Avatar";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useStore } from "../store";
@@ -17,9 +19,11 @@ export default function Doctors() {
       <div className="topbar"><div><h1>أطباء وطبيبات العيادة</h1></div></div>
       <div className="content">
         <div className="field" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-            <circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" strokeLinecap="round" />
-          </svg>
+          <PlatformGlyph name="search" size={16}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" strokeLinecap="round" />
+            </svg>
+          </PlatformGlyph>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحثي عن طبيب أو تخصص..." />
         </div>
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
@@ -37,7 +41,7 @@ export default function Doctors() {
           return (
             <div className="card" key={d.id}>
               <div className="row" style={{ gap: 10, alignItems: "flex-start" }}>
-                <span className="avatar">{(d.fullNameAr.replace("د. ", "")).charAt(0)}</span>
+                <Avatar name={d.fullNameAr} photo={d.photoUrl} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <b style={{ fontSize: 13.5 }}>{d.fullNameAr}</b>
                   <div className="tiny" style={{ marginTop: 2 }}>{d.titleAr}</div>

@@ -1,3 +1,4 @@
+import { Avatar } from "../components/Avatar";
 import { Link, useParams } from "react-router-dom";
 import { useStore } from "../store";
 import { toArabicTime, WEEKDAYS_AR } from "../../../core/src";
@@ -25,7 +26,7 @@ export default function DoctorProfile() {
       <div className="topbar"><div><Link className="lnk tiny" to="/doctors">‹ كل الأطباء</Link><h1>ملف الطبيب</h1></div></div>
       <div className="content">
         <div style={{ textAlign: "center", padding: "4px 0 2px" }}>
-          <span className="avatar" style={{ width: 58, height: 58, fontSize: 20, margin: "0 auto 8px" }}>{(doctor.fullNameAr.replace("د. ", "")).charAt(0)}</span>
+          <Avatar name={doctor.fullNameAr} photo={doctor.photoUrl} size={58} style={{ margin: "0 auto 8px" }} />
           <b style={{ fontSize: 14 }}>{doctor.fullNameAr}</b>
           <div className="tiny">{doctor.titleAr}</div>
         </div>

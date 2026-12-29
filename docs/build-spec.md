@@ -6,7 +6,7 @@ written until the client signs off on the screens.
 ## Product
 
 - **App name:** Candles Appointment (launcher label, app title, splash, login, about/settings footer, README).
-- **Clinic brand inside screens:** عيادات كاندلز / Candles Clinics.
+- **Clinic brand inside screens:** Candles Clinics, in English only — the Arabic transliteration is banned.
 - **Repo:** mahmoud8506/CandlesClinic-System (public, `main`).
 - **Scope:** appointments and booking only. Cosmetic/derma clinic — no OB/GYN department, services,
   doctors or sample data anywhere.

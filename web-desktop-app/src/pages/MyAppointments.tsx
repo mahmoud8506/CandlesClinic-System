@@ -1,3 +1,4 @@
+import { Avatar } from "../components/Avatar";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useStore } from "../store";
@@ -73,7 +74,7 @@ export default function MyAppointments() {
             <div key={a.id}>
               <div className="card">
                 <div className="row" style={{ gap: 10, alignItems: "flex-start" }}>
-                  <span className="avatar">{(doctor?.fullNameAr ?? store.doctorName(a.doctorId)).replace("د. ", "").charAt(0)}</span>
+                  <Avatar name={doctor?.fullNameAr ?? store.doctorName(a.doctorId)} photo={doctor?.photoUrl} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <b style={{ fontSize: 13 }}>{store.doctorName(a.doctorId)}</b>
                     <div className="tiny">{doctor?.titleAr}</div>

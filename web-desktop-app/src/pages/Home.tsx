@@ -11,7 +11,7 @@ export default function Home() {
 
   return (
     <>
-      <div className="topbar">
+      <div className="topbar home-top">
         <div>
           <h1>أهلاً بك في {store.rules.clinic.nameAr}</h1>
           <div className="sub">{toArabicDate(todayIso())} · فرع المنصورة والقاهرة الجديدة</div>

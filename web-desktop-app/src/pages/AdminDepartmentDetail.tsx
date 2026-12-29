@@ -1,3 +1,4 @@
+import { PlatformGlyph } from "../components/Icon";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useStore } from "../store";
@@ -121,8 +122,10 @@ export default function AdminDepartmentDetail() {
 
       {/* The add action lives inside the department, as an icon-first button. */}
       <button className="fab" onClick={() => setAdding(true)} aria-label="إضافة خدمة" title="إضافة خدمة">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-          strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        <PlatformGlyph name="add" size={24}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+            strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        </PlatformGlyph>
       </button>
 
       <AddServiceDialog open={adding} departmentId={department.id} onClose={() => setAdding(false)} />

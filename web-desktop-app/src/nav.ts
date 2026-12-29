@@ -9,7 +9,11 @@ export const NAV: Record<Role, { to: string; label: string; icon: string }[]> = 
     { to: "/appointments", label: "حجوزاتي", icon: "calendar" },
     { to: "/account", label: "الملف الشخصي", icon: "user" },
   ],
-  DOCTOR: [{ to: "/doctor", label: "بوابة اليوم", icon: "stethoscope" }],
+  // بوابة الطبيب صفحتان: مواعيده، وجدوله. الاسمين اللي اختارهم المستخدم.
+  DOCTOR: [
+    { to: "/doctor", label: "مواعيدي", icon: "calendar" },
+    { to: "/doctor/schedule", label: "جدول المواعيد", icon: "clock" },
+  ],
   SECRETARY: [{ to: "/queue", label: "طابور اليوم", icon: "list" }, { to: "/waitlist", label: "قائمة الانتظار", icon: "clock" }],
   ADMIN: [
     { to: "/admin", label: "لوحة الإدارة", icon: "grid" },

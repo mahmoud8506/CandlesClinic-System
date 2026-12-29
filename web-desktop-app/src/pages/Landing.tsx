@@ -56,8 +56,7 @@ export default function Landing() {
         <div className="wnav-brand">
           <div className="candle"><img src={logoSrc} alt="" /></div>
           <div>
-            <b>عيادات كاندلز</b>
-            <div className="tiny ltr">Candles Clinics</div>
+            <b>Candles Clinics</b>
           </div>
         </div>
         <div className="links">
@@ -196,7 +195,7 @@ export default function Landing() {
 
       <div className="lfoot" id="contact">
         <div className="between">
-          <div className="tiny">عيادات كاندلز · {branch?.addressAr} · <span className="mono" dir="ltr">{branch?.phone}</span></div>
+          <div className="tiny">Candles Clinics · {branch?.addressAr} · <span className="mono" dir="ltr">{branch?.phone}</span></div>
           <div className="row" style={{ gap: 8 }}>
             <a className="chip" style={{ padding: "5px 11px", fontSize: 10 }} href={`https://wa.me/${(branch?.phone ?? "").replace(/[^0-9]/g, "")}`} target="_blank" rel="noreferrer">واتساب</a>
             <a className="chip" style={{ padding: "5px 11px", fontSize: 10 }} href={branch?.mapsUrl ?? "#contact"} target="_blank" rel="noreferrer">خريطة الفرع</a>

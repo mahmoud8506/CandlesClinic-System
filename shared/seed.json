@@ -1,830 +1,887 @@
 {
-  "branches": [
-    {
-      "id": "br-mansoura",
-      "nameAr": "فرع المنصورة الرئيسي",
-      "addressAr": "شارع الجمهورية، المنصورة، الدقهلية",
-      "phone": "+20502220001",
-      "mapsUrl": "https://maps.google.com/?q=Mansoura",
-      "workingHoursAr": "السبت - الخميس: 10 ص - 10 م",
-      "isActive": true
-    },
-    {
-      "id": "br-newcairo",
-      "nameAr": "فرع القاهرة الجديدة",
-      "addressAr": "التجمع الخامس، القاهرة الجديدة",
-      "phone": "+20222000002",
-      "mapsUrl": "https://maps.google.com/?q=New+Cairo",
-      "workingHoursAr": "السبت - الخميس: 11 ص - 9 م",
-      "isActive": true
-    }
-  ],
-  "departments": [
-    {
-      "id": "dep-derma",
-      "nameAr": "الجلدية والليزر",
-      "descriptionAr": "علاج مشاكل البشرة، الليزر، والتجميل غير الجراحي.",
-      "icon": "sparkle",
-      "imageFile": "hero2",
-      "sortOrder": 1,
-      "isActive": true
-    },
-    {
-      "id": "dep-nutrition",
-      "nameAr": "التغذية العلاجية",
-      "descriptionAr": "برامج تغذية فردية ومتابعة أسبوعية لحالات السمنة والنحافة.",
-      "icon": "leaf",
-      "imageFile": "food2",
-      "sortOrder": 2,
-      "isActive": true
-    },
-    {
-      "id": "dep-hair",
-      "nameAr": "العناية بالشعر",
-      "descriptionAr": "جلسات علاج تساقط الشعر والبلازما والبروتين.",
-      "icon": "scissors",
-      "imageFile": "gold1",
-      "sortOrder": 3,
-      "isActive": false
-    }
-  ],
-  "services": [
-    {
-      "id": "srv-laser",
-      "departmentId": "dep-derma",
-      "nameAr": "جلسة ليزر إزالة الشعر",
-      "descriptionAr": "جلسة ليزر ديود للمنطقة المتفق عليها مع الطبيب.",
-      "priceEgp": 900,
-      "durationMinutes": 45,
-      "prepInstructionsAr": "عدم استخدام الشمع أو الحلاقة قبل الجلسة بيومين، وتجنب الشمس 48 ساعة قبلها.",
-      "isActive": true
-    },
-    {
-      "id": "srv-facial",
-      "departmentId": "dep-derma",
-      "nameAr": "تنظيف بشرة عميق",
-      "descriptionAr": "تنظيف وتقشير للبشرة مع ماسك مهدئ.",
-      "priceEgp": 600,
-      "durationMinutes": 45,
-      "prepInstructionsAr": "إبلاغ الطبيب بأي حساسية أو أدوية جلدية حالية.",
-      "isActive": true
-    },
-    {
-      "id": "srv-acne",
-      "departmentId": "dep-derma",
-      "nameAr": "استشارة حبوب وبشرة",
-      "descriptionAr": "استشارة جلدية لعلاج حبوب الوجه والتصبغات.",
-      "priceEgp": 400,
-      "durationMinutes": 20,
-      "prepInstructionsAr": "الحضور بدون مكياج قدر الإمكان.",
-      "isActive": true
-    },
-    {
-      "id": "srv-derma-consult",
-      "departmentId": "dep-derma",
-      "nameAr": "استشارة جلدية",
-      "descriptionAr": "كشف واستشارة عامة في الجلدية مع خطة علاج.",
-      "priceEgp": 250,
-      "durationMinutes": 20,
-      "prepInstructionsAr": "الحضور بدون مكياج، وإحضار أي روشتة سابقة.",
-      "isActive": true
-    },
-    {
-      "id": "srv-carbon-laser",
-      "departmentId": "dep-derma",
-      "nameAr": "ليزر كربوني للنضارة",
-      "descriptionAr": "جلسة ليزر كربوني لتوحيد لون البشرة وتقليل المسام.",
-      "priceEgp": 400,
-      "durationMinutes": 45,
-      "prepInstructionsAr": "تجنب التعرض للشمس 48 ساعة قبل الجلسة.",
-      "isActive": true
-    },
-    {
-      "id": "srv-nutrition-first",
-      "departmentId": "dep-nutrition",
-      "nameAr": "استشارة تغذية أولى",
-      "descriptionAr": "تقييم شامل لوزن الجسم ونسبة الدهون مع خطة تغذية لمدة شهر.",
-      "priceEgp": 300,
-      "durationMinutes": 45,
-      "prepInstructionsAr": "إحضار آخر تحاليل دم (سكر، دهون، غدة درقية) إن وجدت.",
-      "isActive": true
-    },
-    {
-      "id": "srv-nutrition-follow",
-      "departmentId": "dep-nutrition",
-      "nameAr": "متابعة تغذية",
-      "descriptionAr": "مراجعة الخطة وتعديلها حسب النتائج.",
-      "priceEgp": 200,
-      "durationMinutes": 20,
-      "prepInstructionsAr": "إحضار كارت المتابعة.",
-      "isActive": true
-    }
-  ],
-  "doctors": [
-    {
-      "id": "doc-omar",
-      "fullNameAr": "د. رانيا أحمد",
-      "titleAr": "استشاري الجلدية والليزر",
-      "bioAr": "استشاري الأمراض الجلدية والليزر، خبرة في علاج التصبغات وحبوب البشرة.",
-      "experienceYears": 12,
-      "rating": 4.7,
-      "photoUrl": "",
-      "departmentId": "dep-derma",
-      "branchId": "br-mansoura",
-      "isActive": true
-    },
-    {
-      "id": "doc-mona",
-      "fullNameAr": "د. منى فؤاد",
-      "titleAr": "أخصائي جلدية وتجميل",
-      "bioAr": "أخصائي جلدية وتجميل غير جراحي، تنظيف بشرة وجلسات ليزر.",
-      "experienceYears": 7,
-      "rating": 4.5,
-      "photoUrl": "",
-      "departmentId": "dep-derma",
-      "branchId": "br-newcairo",
-      "isActive": true
-    },
-    {
-      "id": "doc-karim",
-      "fullNameAr": "د. ياسمين فتحي",
-      "titleAr": "أخصائي تغذية علاجية",
-      "bioAr": "أخصائي تغذية علاجية، برامج السمنة والنحافة وتغذية ما بعد الولادة.",
-      "experienceYears": 8,
-      "rating": 4.9,
-      "photoUrl": "",
-      "departmentId": "dep-nutrition",
-      "branchId": "br-mansoura",
-      "isActive": true
-    }
-  ],
-  "doctorServices": [
-    {
-      "doctorId": "doc-omar",
-      "serviceId": "srv-laser"
-    },
-    {
-      "doctorId": "doc-omar",
-      "serviceId": "srv-acne"
-    },
-    {
-      "doctorId": "doc-omar",
-      "serviceId": "srv-carbon-laser"
-    },
-    {
-      "doctorId": "doc-omar",
-      "serviceId": "srv-derma-consult"
-    },
-    {
-      "doctorId": "doc-mona",
-      "serviceId": "srv-facial"
-    },
-    {
-      "doctorId": "doc-mona",
-      "serviceId": "srv-laser"
-    },
-    {
-      "doctorId": "doc-mona",
-      "serviceId": "srv-acne"
-    },
-    {
-      "doctorId": "doc-mona",
-      "serviceId": "srv-carbon-laser"
-    },
-    {
-      "doctorId": "doc-mona",
-      "serviceId": "srv-derma-consult"
-    },
-    {
-      "doctorId": "doc-karim",
-      "serviceId": "srv-nutrition-first"
-    },
-    {
-      "doctorId": "doc-karim",
-      "serviceId": "srv-nutrition-follow"
-    }
-  ],
-  "doctorSchedules": [
-    {
-      "id": "sch-omar",
-      "doctorId": "doc-omar",
-      "branchId": "br-mansoura",
-      "workingDays": "0,2,4,6",
-      "startTime": "12:00",
-      "endTime": "20:00",
-      "breakStart": "16:00",
-      "breakEnd": "17:00",
-      "slotDurationMinutes": 30,
-      "isActive": true
-    },
-    {
-      "id": "sch-mona",
-      "doctorId": "doc-mona",
-      "branchId": "br-newcairo",
-      "workingDays": "1,2,3,6",
-      "startTime": "12:00",
-      "endTime": "20:00",
-      "breakStart": "16:00",
-      "breakEnd": "17:00",
-      "slotDurationMinutes": 45,
-      "isActive": true
-    },
-    {
-      "id": "sch-karim",
-      "doctorId": "doc-karim",
-      "branchId": "br-mansoura",
-      "workingDays": "0,1,2,4",
-      "startTime": "10:00",
-      "endTime": "16:00",
-      "breakStart": "13:00",
-      "breakEnd": "14:00",
-      "slotDurationMinutes": 30,
-      "isActive": true
-    }
-  ],
-  "patients": [
-    {
-      "id": "pat-demo",
-      "fullNameAr": "مريم أحمد",
-      "phone": "01000000001",
-      "passwordHash": "7b4a6208590d4d67b74d8c271360b1c9044877c6d5e2907b8c610db6907d76b5",
-      "age": 29,
-      "preferredBranchId": "br-mansoura"
-    }
-  ],
-  "familyMembers": [
-    {
-      "id": "fam-1",
-      "patientId": "pat-demo",
-      "fullNameAr": "سلمى أحمد",
-      "relationAr": "ابنة",
-      "age": 6
-    },
-    {
-      "id": "fam-2",
-      "patientId": "pat-demo",
-      "fullNameAr": "أم مريم",
-      "relationAr": "والدة",
-      "age": 58
-    }
-  ],
-  "appointments": [
-    {
-      "id": "apt-01",
-      "bookingCode": "CC-84901",
-      "patientId": null,
-      "familyMemberId": null,
-      "patientNameAr": "سارة أحمد محمود",
-      "patientPhone": "01000000011",
-      "doctorId": "doc-omar",
-      "serviceId": "srv-carbon-laser",
-      "branchId": "br-mansoura",
-      "appointmentDate": "2026-12-29",
-      "slotTime": "12:00",
-      "durationMinutes": 45,
-      "status": "COMPLETED",
-      "source": "RECEPTION",
-      "notes": "",
-      "createdAt": "2026-12-29T08:00:00Z",
-      "updatedAt": "2026-12-29T08:00:00Z"
-    },
-    {
-      "id": "apt-02",
-      "bookingCode": "CC-84902",
-      "patientId": null,
-      "familyMemberId": null,
-      "patientNameAr": "هدى عبد الله",
-      "patientPhone": "01000000012",
-      "doctorId": "doc-omar",
-      "serviceId": "srv-facial",
-      "branchId": "br-mansoura",
-      "appointmentDate": "2026-12-29",
-      "slotTime": "12:30",
-      "durationMinutes": 45,
-      "status": "COMPLETED",
-      "source": "RECEPTION",
-      "notes": "",
-      "createdAt": "2026-12-29T08:00:00Z",
-      "updatedAt": "2026-12-29T08:00:00Z"
-    },
-    {
-      "id": "apt-03",
-      "bookingCode": "CC-84920",
-      "patientId": "pat-demo",
-      "familyMemberId": null,
-      "patientNameAr": "مريم أحمد",
-      "patientPhone": "01000000001",
-      "doctorId": "doc-omar",
-      "serviceId": "srv-carbon-laser",
-      "branchId": "br-mansoura",
-      "appointmentDate": "2026-12-29",
-      "slotTime": "13:00",
-      "durationMinutes": 45,
-      "status": "IN_PROGRESS",
-      "source": "APP",
-      "notes": "",
-      "createdAt": "2026-12-29T08:00:00Z",
-      "updatedAt": "2026-12-29T08:00:00Z"
-    },
-    {
-      "id": "apt-04",
-      "bookingCode": "CC-84903",
-      "patientId": null,
-      "familyMemberId": null,
-      "patientNameAr": "نورهان عادل",
-      "patientPhone": "01000000013",
-      "doctorId": "doc-omar",
-      "serviceId": "srv-facial",
-      "branchId": "br-mansoura",
-      "appointmentDate": "2026-12-29",
-      "slotTime": "13:30",
-      "durationMinutes": 45,
-      "status": "WAITING",
-      "source": "APP",
-      "notes": "",
-      "createdAt": "2026-12-29T08:00:00Z",
-      "updatedAt": "2026-12-29T08:00:00Z"
-    },
-    {
-      "id": "apt-05",
-      "bookingCode": "CC-84904",
-      "patientId": null,
-      "familyMemberId": null,
-      "patientNameAr": "أمينة حسن",
-      "patientPhone": "01000000014",
-      "doctorId": "doc-omar",
-      "serviceId": "srv-derma-consult",
-      "branchId": "br-mansoura",
-      "appointmentDate": "2026-12-29",
-      "slotTime": "14:00",
-      "durationMinutes": 20,
-      "status": "WAITING",
-      "source": "APP",
-      "notes": "",
-      "createdAt": "2026-12-29T08:00:00Z",
-      "updatedAt": "2026-12-29T08:00:00Z"
-    },
-    {
-      "id": "apt-06",
-      "bookingCode": "CC-84905",
-      "patientId": null,
-      "familyMemberId": null,
-      "patientNameAr": "دعاء سمير",
-      "patientPhone": "01000000015",
-      "doctorId": "doc-omar",
-      "serviceId": "srv-carbon-laser",
-      "branchId": "br-mansoura",
-      "appointmentDate": "2026-12-29",
-      "slotTime": "14:30",
-      "durationMinutes": 45,
-      "status": "CONFIRMED",
-      "source": "WEB",
-      "notes": "",
-      "createdAt": "2026-12-29T08:00:00Z",
-      "updatedAt": "2026-12-29T08:00:00Z"
-    },
-    {
-      "id": "apt-07",
-      "bookingCode": "CC-84906",
-      "patientId": null,
-      "familyMemberId": null,
-      "patientNameAr": "شيماء فتحي",
-      "patientPhone": "01000000016",
-      "doctorId": "doc-omar",
-      "serviceId": "srv-derma-consult",
-      "branchId": "br-mansoura",
-      "appointmentDate": "2026-12-29",
-      "slotTime": "15:00",
-      "durationMinutes": 20,
-      "status": "CONFIRMED",
-      "source": "APP",
-      "notes": "",
-      "createdAt": "2026-12-29T08:00:00Z",
-      "updatedAt": "2026-12-29T08:00:00Z"
-    },
-    {
-      "id": "apt-08",
-      "bookingCode": "CC-84907",
-      "patientId": null,
-      "familyMemberId": null,
-      "patientNameAr": "ريهام مصطفى",
-      "patientPhone": "01000000017",
-      "doctorId": "doc-omar",
-      "serviceId": "srv-facial",
-      "branchId": "br-mansoura",
-      "appointmentDate": "2026-12-29",
-      "slotTime": "15:30",
-      "durationMinutes": 45,
-      "status": "CONFIRMED",
-      "source": "RECEPTION",
-      "notes": "",
-      "createdAt": "2026-12-29T08:00:00Z",
-      "updatedAt": "2026-12-29T08:00:00Z"
-    },
-    {
-      "id": "apt-09",
-      "bookingCode": "CC-84908",
-      "patientId": null,
-      "familyMemberId": null,
-      "patientNameAr": "نادية عبد الرحمن",
-      "patientPhone": "01000000018",
-      "doctorId": "doc-omar",
-      "serviceId": "srv-derma-consult",
-      "branchId": "br-mansoura",
-      "appointmentDate": "2026-12-29",
-      "slotTime": "17:00",
-      "durationMinutes": 20,
-      "status": "CONFIRMED",
-      "source": "APP",
-      "notes": "",
-      "createdAt": "2026-12-29T08:00:00Z",
-      "updatedAt": "2026-12-29T08:00:00Z"
-    },
-    {
-      "id": "apt-10",
-      "bookingCode": "CC-84910",
-      "patientId": null,
-      "familyMemberId": null,
-      "patientNameAr": "هالة محمود سعيد",
-      "patientPhone": "01000000021",
-      "doctorId": "doc-karim",
-      "serviceId": "srv-nutrition-first",
-      "branchId": "br-mansoura",
-      "appointmentDate": "2026-12-29",
-      "slotTime": "10:00",
-      "durationMinutes": 45,
-      "status": "COMPLETED",
-      "source": "RECEPTION",
-      "notes": "",
-      "createdAt": "2026-12-29T08:00:00Z",
-      "updatedAt": "2026-12-29T08:00:00Z"
-    },
-    {
-      "id": "apt-11",
-      "bookingCode": "CC-84911",
-      "patientId": null,
-      "familyMemberId": null,
-      "patientNameAr": "إيمان صلاح",
-      "patientPhone": "01000000022",
-      "doctorId": "doc-karim",
-      "serviceId": "srv-nutrition-follow",
-      "branchId": "br-mansoura",
-      "appointmentDate": "2026-12-29",
-      "slotTime": "11:30",
-      "durationMinutes": 20,
-      "status": "COMPLETED",
-      "source": "APP",
-      "notes": "",
-      "createdAt": "2026-12-29T08:00:00Z",
-      "updatedAt": "2026-12-29T08:00:00Z"
-    },
-    {
-      "id": "apt-12",
-      "bookingCode": "CC-84912",
-      "patientId": null,
-      "familyMemberId": null,
-      "patientNameAr": "فاطمة محمد علي",
-      "patientPhone": "01000000023",
-      "doctorId": "doc-karim",
-      "serviceId": "srv-nutrition-first",
-      "branchId": "br-mansoura",
-      "appointmentDate": "2026-12-29",
-      "slotTime": "14:30",
-      "durationMinutes": 45,
-      "status": "WAITING",
-      "source": "APP",
-      "notes": "",
-      "createdAt": "2026-12-29T08:00:00Z",
-      "updatedAt": "2026-12-29T08:00:00Z"
-    },
-    {
-      "id": "apt-13",
-      "bookingCode": "CC-84930",
-      "patientId": null,
-      "familyMemberId": null,
-      "patientNameAr": "سلمى عبد الرحمن",
-      "patientPhone": "01000000031",
-      "doctorId": "doc-mona",
-      "serviceId": "srv-facial",
-      "branchId": "br-newcairo",
-      "appointmentDate": "2026-12-29",
-      "slotTime": "12:00",
-      "durationMinutes": 45,
-      "status": "COMPLETED",
-      "source": "RECEPTION",
-      "notes": "",
-      "createdAt": "2026-12-29T08:00:00Z",
-      "updatedAt": "2026-12-29T08:00:00Z"
-    },
-    {
-      "id": "apt-14",
-      "bookingCode": "CC-84931",
-      "patientId": null,
-      "familyMemberId": null,
-      "patientNameAr": "ياسمين طارق",
-      "patientPhone": "01000000032",
-      "doctorId": "doc-mona",
-      "serviceId": "srv-derma-consult",
-      "branchId": "br-newcairo",
-      "appointmentDate": "2026-12-29",
-      "slotTime": "12:45",
-      "durationMinutes": 20,
-      "status": "IN_PROGRESS",
-      "source": "APP",
-      "notes": "",
-      "createdAt": "2026-12-29T08:00:00Z",
-      "updatedAt": "2026-12-29T08:00:00Z"
-    },
-    {
-      "id": "apt-15",
-      "bookingCode": "CC-84932",
-      "patientId": null,
-      "familyMemberId": null,
-      "patientNameAr": "نرمين حسام",
-      "patientPhone": "01000000033",
-      "doctorId": "doc-mona",
-      "serviceId": "srv-facial",
-      "branchId": "br-newcairo",
-      "appointmentDate": "2026-12-29",
-      "slotTime": "13:30",
-      "durationMinutes": 45,
-      "status": "WAITING",
-      "source": "APP",
-      "notes": "",
-      "createdAt": "2026-12-29T08:00:00Z",
-      "updatedAt": "2026-12-29T08:00:00Z"
-    },
-    {
-      "id": "apt-16",
-      "bookingCode": "CC-84933",
-      "patientId": null,
-      "familyMemberId": null,
-      "patientNameAr": "أميرة فؤاد",
-      "patientPhone": "01000000034",
-      "doctorId": "doc-mona",
-      "serviceId": "srv-carbon-laser",
-      "branchId": "br-newcairo",
-      "appointmentDate": "2026-12-29",
-      "slotTime": "14:15",
-      "durationMinutes": 45,
-      "status": "CONFIRMED",
-      "source": "WEB",
-      "notes": "",
-      "createdAt": "2026-12-29T08:00:00Z",
-      "updatedAt": "2026-12-29T08:00:00Z"
-    },
-    {
-      "id": "apt-17",
-      "bookingCode": "CC-84934",
-      "patientId": null,
-      "familyMemberId": null,
-      "patientNameAr": "سارة مصطفى",
-      "patientPhone": "01000000035",
-      "doctorId": "doc-mona",
-      "serviceId": "srv-facial",
-      "branchId": "br-newcairo",
-      "appointmentDate": "2026-12-29",
-      "slotTime": "17:00",
-      "durationMinutes": 45,
-      "status": "CONFIRMED",
-      "source": "APP",
-      "notes": "",
-      "createdAt": "2026-12-29T08:00:00Z",
-      "updatedAt": "2026-12-29T08:00:00Z"
-    },
-    {
-      "id": "apt-18",
-      "bookingCode": "CC-84935",
-      "patientId": null,
-      "familyMemberId": null,
-      "patientNameAr": "هبة الله سامي",
-      "patientPhone": "01000000036",
-      "doctorId": "doc-mona",
-      "serviceId": "srv-derma-consult",
-      "branchId": "br-newcairo",
-      "appointmentDate": "2026-12-29",
-      "slotTime": "17:45",
-      "durationMinutes": 20,
-      "status": "CONFIRMED",
-      "source": "APP",
-      "notes": "",
-      "createdAt": "2026-12-29T08:00:00Z",
-      "updatedAt": "2026-12-29T08:00:00Z"
-    },
-    {
-      "id": "apt-19",
-      "bookingCode": "CC-84936",
-      "patientId": "pat-demo",
-      "familyMemberId": null,
-      "patientNameAr": "مريم أحمد",
-      "patientPhone": "01000000001",
-      "doctorId": "doc-mona",
-      "serviceId": "srv-facial",
-      "branchId": "br-newcairo",
-      "appointmentDate": "2027-01-02",
-      "slotTime": "17:30",
-      "durationMinutes": 45,
-      "status": "CONFIRMED",
-      "source": "APP",
-      "notes": "",
-      "createdAt": "2026-12-29T08:00:00Z",
-      "updatedAt": "2026-12-29T08:00:00Z"
-    }
-  ],
-  "staff": [
-    {
-      "id": "stf-admin",
-      "fullNameAr": "مدير النظام",
-      "role": "ADMIN",
-      "phone": "01000000009",
-      "username": "admin",
-      "passwordHash": "7b4a6208590d4d67b74d8c271360b1c9044877c6d5e2907b8c610db6907d76b5",
-      "doctorId": null,
-      "branchId": "br-mansoura",
-      "isActive": true
-    },
-    {
-      "id": "stf-sec",
-      "fullNameAr": "أمينة الاستقبال",
-      "role": "SECRETARY",
-      "phone": "01000000008",
-      "username": "secretary",
-      "passwordHash": "7b4a6208590d4d67b74d8c271360b1c9044877c6d5e2907b8c610db6907d76b5",
-      "doctorId": null,
-      "branchId": "br-mansoura",
-      "isActive": true
-    },
-    {
-      "id": "stf-doc",
-      "fullNameAr": "د. رانيا أحمد",
-      "role": "DOCTOR",
-      "phone": "01000000002",
-      "username": "doctor",
-      "passwordHash": "7b4a6208590d4d67b74d8c271360b1c9044877c6d5e2907b8c610db6907d76b5",
-      "doctorId": "doc-omar",
-      "branchId": "br-mansoura",
-      "isActive": true
-    }
-  ],
-  "offers": [
-    {
-      "id": "off-laser-6",
-      "titleAr": "باقة 6 جلسات ليزر",
-      "descriptionAr": "ست جلسات ليزر إزالة الشعر مع متابعة مجانية بين الجلسات.",
-      "priceEgp": 4500,
-      "originalPriceEgp": 5400,
-      "sessionsCount": 6,
-      "validUntil": "2027-06-30",
-      "imageUrl": "",
-      "isActive": true,
-      "serviceId": "srv-laser",
-      "departmentId": "dep-derma"
-    },
-    {
-      "id": "off-facial-4",
-      "titleAr": "باقة 4 جلسات تنظيف بشرة",
-      "descriptionAr": "أربع جلسات تنظيف بشرة عميق مع ماسك مهدئ ومتابعة بين الجلسات.",
-      "priceEgp": 1900,
-      "originalPriceEgp": 2400,
-      "sessionsCount": 4,
-      "validUntil": "2027-09-30",
-      "imageUrl": "",
-      "isActive": true,
-      "serviceId": "srv-facial",
-      "departmentId": "dep-derma"
-    },
-    {
-      "id": "off-nutrition-3",
-      "titleAr": "باقة تغذية 3 شهور",
-      "descriptionAr": "استشارة أولى و5 متابعات على مدى ثلاثة أشهر مع خطة غذائية مخصصة.",
-      "priceEgp": 1800,
-      "originalPriceEgp": 2200,
-      "sessionsCount": 6,
-      "validUntil": "2027-03-31",
-      "imageUrl": "",
-      "isActive": true,
-      "serviceId": "srv-nutrition-first",
-      "departmentId": "dep-nutrition"
-    }
-  ],
-  "purchasedPackages": [
-    {
-      "id": "pkg-1",
-      "patientId": "pat-demo",
-      "offerId": "off-laser-6",
-      "sessionsTotal": 6,
-      "sessionsUsed": 2,
-      "purchasedAt": "2026-11-01T10:00:00Z",
-      "expiresAt": "2027-06-30",
-      "status": "ACTIVE"
-    }
-  ],
-  "reviews": [
-    {
-      "id": "rev-2",
-      "doctorId": "doc-omar",
-      "patientId": null,
-      "patientNameAr": "هدى م.",
-      "rating": 4,
-      "commentAr": "الجلسة كانت كويسة والنتيجة بانت بعد الجلسة التانية.",
-      "isVerified": true,
-      "createdAt": "2026-11-20T12:00:00Z"
-    },
-    {
-      "id": "rev-3",
-      "doctorId": "doc-karim",
-      "patientId": null,
-      "patientNameAr": "أحمد س.",
-      "rating": 5,
-      "commentAr": "خطة التغذية عملية جداً ونزلت 6 كيلو في شهر.",
-      "isVerified": true,
-      "createdAt": "2026-12-02T17:30:00Z"
-    },
-    {
-      "id": "rev-4",
-      "doctorId": "doc-mona",
-      "patientId": null,
-      "patientNameAr": "نورهان ع.",
-      "rating": 5,
-      "commentAr": "تنظيف البشرة كان مريح جداً والبشرة بقت أحسن بكتير.",
-      "isVerified": true,
-      "createdAt": "2026-12-10T14:00:00Z"
-    }
-  ],
-  "articles": [
-    {
-      "id": "art-1",
-      "titleAr": "٥ نصائح للعناية بالبشرة في الشتاء",
-      "summaryAr": "الشتاء بيجفف البشرة أكتر من أي وقت، ودي أسهل طريقة تحافظي على نضارتها.",
-      "bodyAr": "ترطيب يومي بكريم مناسب لنوع البشرة، وتجنب المياه السخنة في غسيل الوجه، وواقي شمس حتى في الأيام الملبدة، وشرب مياه كفاية، ومراجعة الطبيب لو الجفاف مستمر.",
-      "coverUrl": "",
-      "publishedAt": "2026-12-01T09:00:00Z",
-      "isPublished": true
-    },
-    {
-      "id": "art-2",
-      "titleAr": "إزاي تستعدي لجلسة الليزر؟",
-      "summaryAr": "خطوات بسيطة قبل الجلسة بتفرق في النتيجة وبتقلل أي تهيج بعدها.",
-      "bodyAr": "تجنب الشمع والحلاقة بالشفرة قبل الجلسة بيومين، وعدم التعرض للشمس المباشرة 48 ساعة، وإبلاغ الطبيب بأي أدوية أو حساسية، والحضور بدون كريمات معطرة على المنطقة.",
-      "coverUrl": "",
-      "publishedAt": "2026-12-08T09:00:00Z",
-      "isPublished": true
-    },
-    {
-      "id": "art-3",
-      "titleAr": "العناية بالبشرة بعد جلسة الليزر",
-      "summaryAr": "الترطيب والواقي الشمسي أهم خطوتين بعد الجلسة، وبيفرقوا في النتيجة.",
-      "bodyAr": "بعد جلسة الليزر البشرة بتكون حساسة شوية. استخدمي مرطب طبي لطيف مرتين في اليوم، وابتعدي عن الشمس 48 ساعة، وحطي واقي شمس بعامل حماية 50 كل صباح. تجنبي المقشرات والحمام الساخن أسبوع، ولو ظهر احمرار بسيط فهو طبيعي وبيخف خلال يوم أو يومين.",
-      "isActive": true
-    }
-  ],
-  "whatsappTemplates": [
-    {
-      "id": "tpl-confirm",
-      "nameAr": "تأكيد حجز",
-      "bodyAr": "مرحباً {PatientName}، تم تأكيد حجزك مع {DoctorName} يوم {Date} الساعة {Time} في {BranchAddress}. برجاء الحضور قبل الموعد 10 دقائق."
-    },
-    {
-      "id": "tpl-reminder",
-      "nameAr": "تذكير بالموعد",
-      "bodyAr": "تذكير: موعدك مع {DoctorName} يوم {Date} الساعة {Time}. للاستفسار اتصل بنا."
-    },
-    {
-      "id": "tpl-cancel",
-      "nameAr": "إلغاء موعد",
-      "bodyAr": "مرحباً {PatientName}، تم إلغاء موعدك يوم {Date} الساعة {Time}. يمكنك الحجز من جديد في أي وقت."
-    }
-  ],
-  "waitlist": [
-    {
-      "id": "wl-demo-1",
-      "patientNameAr": "هدى عبد الله",
-      "patientPhone": "01000000005",
-      "serviceId": "srv-carbon-laser",
-      "doctorId": "doc-omar",
-      "date": "2026-12-29",
-      "addedAt": "2026-12-29T11:25:00.000Z",
-      "status": "WAITING"
-    },
-    {
-      "id": "wl-demo-2",
-      "patientNameAr": "نور محمد",
-      "patientPhone": "01000000006",
-      "serviceId": "srv-laser",
-      "doctorId": "doc-omar",
-      "date": "2026-12-29",
-      "addedAt": "2026-12-29T11:40:00.000Z",
-      "status": "WAITING"
-    },
-    {
-      "id": "wl-demo-3",
-      "patientNameAr": "سلمى فؤاد",
-      "patientPhone": "01000000007",
-      "serviceId": "srv-acne",
-      "doctorId": "doc-mona",
-      "date": "2026-12-29",
-      "addedAt": "2026-12-29T12:05:00.000Z",
-      "status": "WAITING"
-    }
-  ]
+ "branches": [
+  {
+   "id": "br-mansoura",
+   "nameAr": "فرع المنصورة الرئيسي",
+   "addressAr": "شارع الجمهورية، المنصورة، الدقهلية",
+   "phone": "+20502220001",
+   "mapsUrl": "https://maps.google.com/?q=Mansoura",
+   "workingHoursAr": "السبت - الخميس: 10 ص - 10 م",
+   "isActive": true
+  },
+  {
+   "id": "br-newcairo",
+   "nameAr": "فرع القاهرة الجديدة",
+   "addressAr": "التجمع الخامس، القاهرة الجديدة",
+   "phone": "+20222000002",
+   "mapsUrl": "https://maps.google.com/?q=New+Cairo",
+   "workingHoursAr": "السبت - الخميس: 11 ص - 9 م",
+   "isActive": true
+  }
+ ],
+ "departments": [
+  {
+   "id": "dep-derma",
+   "nameAr": "الجلدية والليزر",
+   "descriptionAr": "علاج مشاكل البشرة، الليزر، والتجميل غير الجراحي.",
+   "icon": "sparkle",
+   "imageFile": "hero2",
+   "sortOrder": 1,
+   "isActive": true
+  },
+  {
+   "id": "dep-nutrition",
+   "nameAr": "التغذية العلاجية",
+   "descriptionAr": "برامج تغذية فردية ومتابعة أسبوعية لحالات السمنة والنحافة.",
+   "icon": "leaf",
+   "imageFile": "food2",
+   "sortOrder": 2,
+   "isActive": true
+  },
+  {
+   "id": "dep-hair",
+   "nameAr": "العناية بالشعر",
+   "descriptionAr": "جلسات علاج تساقط الشعر والبلازما والبروتين.",
+   "icon": "scissors",
+   "imageFile": "gold1",
+   "sortOrder": 3,
+   "isActive": false
+  }
+ ],
+ "services": [
+  {
+   "id": "srv-laser",
+   "departmentId": "dep-derma",
+   "nameAr": "جلسة ليزر إزالة الشعر",
+   "descriptionAr": "جلسة ليزر ديود للمنطقة المتفق عليها مع الطبيب.",
+   "priceEgp": 900,
+   "durationMinutes": 45,
+   "prepInstructionsAr": "عدم استخدام الشمع أو الحلاقة قبل الجلسة بيومين، وتجنب الشمس 48 ساعة قبلها.",
+   "isActive": true
+  },
+  {
+   "id": "srv-facial",
+   "departmentId": "dep-derma",
+   "nameAr": "تنظيف بشرة عميق",
+   "descriptionAr": "تنظيف وتقشير للبشرة مع ماسك مهدئ.",
+   "priceEgp": 600,
+   "durationMinutes": 45,
+   "prepInstructionsAr": "إبلاغ الطبيب بأي حساسية أو أدوية جلدية حالية.",
+   "isActive": true
+  },
+  {
+   "id": "srv-acne",
+   "departmentId": "dep-derma",
+   "nameAr": "استشارة حبوب وبشرة",
+   "descriptionAr": "استشارة جلدية لعلاج حبوب الوجه والتصبغات.",
+   "priceEgp": 400,
+   "durationMinutes": 20,
+   "prepInstructionsAr": "الحضور بدون مكياج قدر الإمكان.",
+   "isActive": true
+  },
+  {
+   "id": "srv-derma-consult",
+   "departmentId": "dep-derma",
+   "nameAr": "استشارة جلدية",
+   "descriptionAr": "كشف واستشارة عامة في الجلدية مع خطة علاج.",
+   "priceEgp": 250,
+   "durationMinutes": 20,
+   "prepInstructionsAr": "الحضور بدون مكياج، وإحضار أي روشتة سابقة.",
+   "isActive": true
+  },
+  {
+   "id": "srv-carbon-laser",
+   "departmentId": "dep-derma",
+   "nameAr": "ليزر كربوني للنضارة",
+   "descriptionAr": "جلسة ليزر كربوني لتوحيد لون البشرة وتقليل المسام.",
+   "priceEgp": 400,
+   "durationMinutes": 45,
+   "prepInstructionsAr": "تجنب التعرض للشمس 48 ساعة قبل الجلسة.",
+   "isActive": true
+  },
+  {
+   "id": "srv-nutrition-first",
+   "departmentId": "dep-nutrition",
+   "nameAr": "استشارة تغذية أولى",
+   "descriptionAr": "تقييم شامل لوزن الجسم ونسبة الدهون مع خطة تغذية لمدة شهر.",
+   "priceEgp": 300,
+   "durationMinutes": 45,
+   "prepInstructionsAr": "إحضار آخر تحاليل دم (سكر، دهون، غدة درقية) إن وجدت.",
+   "isActive": true
+  },
+  {
+   "id": "srv-nutrition-follow",
+   "departmentId": "dep-nutrition",
+   "nameAr": "متابعة تغذية",
+   "descriptionAr": "مراجعة الخطة وتعديلها حسب النتائج.",
+   "priceEgp": 200,
+   "durationMinutes": 20,
+   "prepInstructionsAr": "إحضار كارت المتابعة.",
+   "isActive": true
+  }
+ ],
+ "doctors": [
+  {
+   "id": "doc-omar",
+   "fullNameAr": "د. رانيا أحمد",
+   "titleAr": "استشاري الجلدية والليزر",
+   "bioAr": "استشاري الأمراض الجلدية والليزر، خبرة في علاج التصبغات وحبوب البشرة.",
+   "experienceYears": 12,
+   "rating": 4.7,
+   "photoUrl": "",
+   "departmentId": "dep-derma",
+   "branchId": "br-mansoura",
+   "isActive": true
+  },
+  {
+   "id": "doc-mona",
+   "fullNameAr": "د. منى فؤاد",
+   "titleAr": "أخصائي جلدية وتجميل",
+   "bioAr": "أخصائي جلدية وتجميل غير جراحي، تنظيف بشرة وجلسات ليزر.",
+   "experienceYears": 7,
+   "rating": 4.5,
+   "photoUrl": "",
+   "departmentId": "dep-derma",
+   "branchId": "br-newcairo",
+   "isActive": true
+  },
+  {
+   "id": "doc-karim",
+   "fullNameAr": "د. ياسمين فتحي",
+   "titleAr": "أخصائي تغذية علاجية",
+   "bioAr": "أخصائي تغذية علاجية، برامج السمنة والنحافة وتغذية ما بعد الولادة.",
+   "experienceYears": 8,
+   "rating": 4.9,
+   "photoUrl": "",
+   "departmentId": "dep-nutrition",
+   "branchId": "br-mansoura",
+   "isActive": true
+  }
+ ],
+ "doctorServices": [
+  {
+   "doctorId": "doc-omar",
+   "serviceId": "srv-laser"
+  },
+  {
+   "doctorId": "doc-omar",
+   "serviceId": "srv-acne"
+  },
+  {
+   "doctorId": "doc-omar",
+   "serviceId": "srv-carbon-laser"
+  },
+  {
+   "doctorId": "doc-omar",
+   "serviceId": "srv-derma-consult"
+  },
+  {
+   "doctorId": "doc-mona",
+   "serviceId": "srv-facial"
+  },
+  {
+   "doctorId": "doc-mona",
+   "serviceId": "srv-laser"
+  },
+  {
+   "doctorId": "doc-mona",
+   "serviceId": "srv-acne"
+  },
+  {
+   "doctorId": "doc-mona",
+   "serviceId": "srv-carbon-laser"
+  },
+  {
+   "doctorId": "doc-mona",
+   "serviceId": "srv-derma-consult"
+  },
+  {
+   "doctorId": "doc-karim",
+   "serviceId": "srv-nutrition-first"
+  },
+  {
+   "doctorId": "doc-karim",
+   "serviceId": "srv-nutrition-follow"
+  }
+ ],
+ "doctorSchedules": [
+  {
+   "id": "sch-omar",
+   "doctorId": "doc-omar",
+   "branchId": "br-mansoura",
+   "workingDays": "0,2,4,6",
+   "startTime": "12:00",
+   "endTime": "20:00",
+   "breakStart": "16:00",
+   "breakEnd": "17:00",
+   "slotDurationMinutes": 30,
+   "isActive": true
+  },
+  {
+   "id": "sch-mona",
+   "doctorId": "doc-mona",
+   "branchId": "br-newcairo",
+   "workingDays": "1,2,3,6",
+   "startTime": "12:00",
+   "endTime": "20:00",
+   "breakStart": "16:00",
+   "breakEnd": "17:00",
+   "slotDurationMinutes": 45,
+   "isActive": true
+  },
+  {
+   "id": "sch-karim",
+   "doctorId": "doc-karim",
+   "branchId": "br-mansoura",
+   "workingDays": "0,1,2,4",
+   "startTime": "10:00",
+   "endTime": "16:00",
+   "breakStart": "13:00",
+   "breakEnd": "14:00",
+   "slotDurationMinutes": 30,
+   "isActive": true
+  }
+ ],
+ "patients": [
+  {
+   "id": "pat-demo",
+   "fullNameAr": "مريم أحمد",
+   "phone": "01000000001",
+   "passwordHash": "7b4a6208590d4d67b74d8c271360b1c9044877c6d5e2907b8c610db6907d76b5",
+   "age": 29,
+   "preferredBranchId": "br-mansoura"
+  }
+ ],
+ "familyMembers": [
+  {
+   "id": "fam-1",
+   "patientId": "pat-demo",
+   "fullNameAr": "سلمى أحمد",
+   "relationAr": "ابنة",
+   "age": 6
+  },
+  {
+   "id": "fam-2",
+   "patientId": "pat-demo",
+   "fullNameAr": "أم مريم",
+   "relationAr": "والدة",
+   "age": 58
+  }
+ ],
+ "appointments": [
+  {
+   "id": "apt-01",
+   "bookingCode": "CC-84901",
+   "patientId": null,
+   "familyMemberId": null,
+   "patientNameAr": "سارة أحمد محمود",
+   "patientPhone": "01000000011",
+   "doctorId": "doc-omar",
+   "serviceId": "srv-carbon-laser",
+   "branchId": "br-mansoura",
+   "appointmentDate": "2026-12-29",
+   "slotTime": "12:00",
+   "durationMinutes": 45,
+   "status": "COMPLETED",
+   "source": "RECEPTION",
+   "notes": "",
+   "createdAt": "2026-12-29T08:00:00Z",
+   "updatedAt": "2026-12-29T08:00:00Z"
+  },
+  {
+   "id": "apt-02",
+   "bookingCode": "CC-84902",
+   "patientId": null,
+   "familyMemberId": null,
+   "patientNameAr": "هدى عبد الله",
+   "patientPhone": "01000000012",
+   "doctorId": "doc-omar",
+   "serviceId": "srv-facial",
+   "branchId": "br-mansoura",
+   "appointmentDate": "2026-12-29",
+   "slotTime": "12:30",
+   "durationMinutes": 45,
+   "status": "COMPLETED",
+   "source": "RECEPTION",
+   "notes": "",
+   "createdAt": "2026-12-29T08:00:00Z",
+   "updatedAt": "2026-12-29T08:00:00Z"
+  },
+  {
+   "id": "apt-03",
+   "bookingCode": "CC-84920",
+   "patientId": "pat-demo",
+   "familyMemberId": null,
+   "patientNameAr": "مريم أحمد",
+   "patientPhone": "01000000001",
+   "doctorId": "doc-omar",
+   "serviceId": "srv-carbon-laser",
+   "branchId": "br-mansoura",
+   "appointmentDate": "2026-12-29",
+   "slotTime": "13:00",
+   "durationMinutes": 45,
+   "status": "IN_PROGRESS",
+   "source": "APP",
+   "notes": "",
+   "createdAt": "2026-12-29T08:00:00Z",
+   "updatedAt": "2026-12-29T08:00:00Z"
+  },
+  {
+   "id": "apt-04",
+   "bookingCode": "CC-84903",
+   "patientId": null,
+   "familyMemberId": null,
+   "patientNameAr": "نورهان عادل",
+   "patientPhone": "01000000013",
+   "doctorId": "doc-omar",
+   "serviceId": "srv-facial",
+   "branchId": "br-mansoura",
+   "appointmentDate": "2026-12-29",
+   "slotTime": "13:30",
+   "durationMinutes": 45,
+   "status": "WAITING",
+   "source": "APP",
+   "notes": "",
+   "createdAt": "2026-12-29T08:00:00Z",
+   "updatedAt": "2026-12-29T08:00:00Z"
+  },
+  {
+   "id": "apt-05",
+   "bookingCode": "CC-84904",
+   "patientId": null,
+   "familyMemberId": null,
+   "patientNameAr": "أمينة حسن",
+   "patientPhone": "01000000014",
+   "doctorId": "doc-omar",
+   "serviceId": "srv-derma-consult",
+   "branchId": "br-mansoura",
+   "appointmentDate": "2026-12-29",
+   "slotTime": "14:00",
+   "durationMinutes": 20,
+   "status": "WAITING",
+   "source": "APP",
+   "notes": "",
+   "createdAt": "2026-12-29T08:00:00Z",
+   "updatedAt": "2026-12-29T08:00:00Z"
+  },
+  {
+   "id": "apt-06",
+   "bookingCode": "CC-84905",
+   "patientId": null,
+   "familyMemberId": null,
+   "patientNameAr": "دعاء سمير",
+   "patientPhone": "01000000015",
+   "doctorId": "doc-omar",
+   "serviceId": "srv-carbon-laser",
+   "branchId": "br-mansoura",
+   "appointmentDate": "2026-12-29",
+   "slotTime": "14:30",
+   "durationMinutes": 45,
+   "status": "CONFIRMED",
+   "source": "WEB",
+   "notes": "",
+   "createdAt": "2026-12-29T08:00:00Z",
+   "updatedAt": "2026-12-29T08:00:00Z"
+  },
+  {
+   "id": "apt-07",
+   "bookingCode": "CC-84906",
+   "patientId": null,
+   "familyMemberId": null,
+   "patientNameAr": "شيماء فتحي",
+   "patientPhone": "01000000016",
+   "doctorId": "doc-omar",
+   "serviceId": "srv-derma-consult",
+   "branchId": "br-mansoura",
+   "appointmentDate": "2026-12-29",
+   "slotTime": "15:00",
+   "durationMinutes": 20,
+   "status": "CONFIRMED",
+   "source": "APP",
+   "notes": "",
+   "createdAt": "2026-12-29T08:00:00Z",
+   "updatedAt": "2026-12-29T08:00:00Z"
+  },
+  {
+   "id": "apt-08",
+   "bookingCode": "CC-84907",
+   "patientId": null,
+   "familyMemberId": null,
+   "patientNameAr": "ريهام مصطفى",
+   "patientPhone": "01000000017",
+   "doctorId": "doc-omar",
+   "serviceId": "srv-facial",
+   "branchId": "br-mansoura",
+   "appointmentDate": "2026-12-29",
+   "slotTime": "15:30",
+   "durationMinutes": 45,
+   "status": "CONFIRMED",
+   "source": "RECEPTION",
+   "notes": "",
+   "createdAt": "2026-12-29T08:00:00Z",
+   "updatedAt": "2026-12-29T08:00:00Z"
+  },
+  {
+   "id": "apt-09",
+   "bookingCode": "CC-84908",
+   "patientId": null,
+   "familyMemberId": null,
+   "patientNameAr": "نادية عبد الرحمن",
+   "patientPhone": "01000000018",
+   "doctorId": "doc-omar",
+   "serviceId": "srv-derma-consult",
+   "branchId": "br-mansoura",
+   "appointmentDate": "2026-12-29",
+   "slotTime": "17:00",
+   "durationMinutes": 20,
+   "status": "CONFIRMED",
+   "source": "APP",
+   "notes": "",
+   "createdAt": "2026-12-29T08:00:00Z",
+   "updatedAt": "2026-12-29T08:00:00Z"
+  },
+  {
+   "id": "apt-10",
+   "bookingCode": "CC-84910",
+   "patientId": null,
+   "familyMemberId": null,
+   "patientNameAr": "هالة محمود سعيد",
+   "patientPhone": "01000000021",
+   "doctorId": "doc-karim",
+   "serviceId": "srv-nutrition-first",
+   "branchId": "br-mansoura",
+   "appointmentDate": "2026-12-29",
+   "slotTime": "10:00",
+   "durationMinutes": 45,
+   "status": "COMPLETED",
+   "source": "RECEPTION",
+   "notes": "",
+   "createdAt": "2026-12-29T08:00:00Z",
+   "updatedAt": "2026-12-29T08:00:00Z"
+  },
+  {
+   "id": "apt-11",
+   "bookingCode": "CC-84911",
+   "patientId": null,
+   "familyMemberId": null,
+   "patientNameAr": "إيمان صلاح",
+   "patientPhone": "01000000022",
+   "doctorId": "doc-karim",
+   "serviceId": "srv-nutrition-follow",
+   "branchId": "br-mansoura",
+   "appointmentDate": "2026-12-29",
+   "slotTime": "11:30",
+   "durationMinutes": 20,
+   "status": "COMPLETED",
+   "source": "APP",
+   "notes": "",
+   "createdAt": "2026-12-29T08:00:00Z",
+   "updatedAt": "2026-12-29T08:00:00Z"
+  },
+  {
+   "id": "apt-12",
+   "bookingCode": "CC-84912",
+   "patientId": null,
+   "familyMemberId": null,
+   "patientNameAr": "فاطمة محمد علي",
+   "patientPhone": "01000000023",
+   "doctorId": "doc-karim",
+   "serviceId": "srv-nutrition-first",
+   "branchId": "br-mansoura",
+   "appointmentDate": "2026-12-29",
+   "slotTime": "14:30",
+   "durationMinutes": 45,
+   "status": "WAITING",
+   "source": "APP",
+   "notes": "",
+   "createdAt": "2026-12-29T08:00:00Z",
+   "updatedAt": "2026-12-29T08:00:00Z"
+  },
+  {
+   "id": "apt-13",
+   "bookingCode": "CC-84930",
+   "patientId": null,
+   "familyMemberId": null,
+   "patientNameAr": "سلمى عبد الرحمن",
+   "patientPhone": "01000000031",
+   "doctorId": "doc-mona",
+   "serviceId": "srv-facial",
+   "branchId": "br-newcairo",
+   "appointmentDate": "2026-12-29",
+   "slotTime": "12:00",
+   "durationMinutes": 45,
+   "status": "COMPLETED",
+   "source": "RECEPTION",
+   "notes": "",
+   "createdAt": "2026-12-29T08:00:00Z",
+   "updatedAt": "2026-12-29T08:00:00Z"
+  },
+  {
+   "id": "apt-14",
+   "bookingCode": "CC-84931",
+   "patientId": null,
+   "familyMemberId": null,
+   "patientNameAr": "ياسمين طارق",
+   "patientPhone": "01000000032",
+   "doctorId": "doc-mona",
+   "serviceId": "srv-derma-consult",
+   "branchId": "br-newcairo",
+   "appointmentDate": "2026-12-29",
+   "slotTime": "12:45",
+   "durationMinutes": 20,
+   "status": "IN_PROGRESS",
+   "source": "APP",
+   "notes": "",
+   "createdAt": "2026-12-29T08:00:00Z",
+   "updatedAt": "2026-12-29T08:00:00Z"
+  },
+  {
+   "id": "apt-15",
+   "bookingCode": "CC-84932",
+   "patientId": null,
+   "familyMemberId": null,
+   "patientNameAr": "نرمين حسام",
+   "patientPhone": "01000000033",
+   "doctorId": "doc-mona",
+   "serviceId": "srv-facial",
+   "branchId": "br-newcairo",
+   "appointmentDate": "2026-12-29",
+   "slotTime": "13:30",
+   "durationMinutes": 45,
+   "status": "WAITING",
+   "source": "APP",
+   "notes": "",
+   "createdAt": "2026-12-29T08:00:00Z",
+   "updatedAt": "2026-12-29T08:00:00Z"
+  },
+  {
+   "id": "apt-16",
+   "bookingCode": "CC-84933",
+   "patientId": null,
+   "familyMemberId": null,
+   "patientNameAr": "أميرة فؤاد",
+   "patientPhone": "01000000034",
+   "doctorId": "doc-mona",
+   "serviceId": "srv-carbon-laser",
+   "branchId": "br-newcairo",
+   "appointmentDate": "2026-12-29",
+   "slotTime": "14:15",
+   "durationMinutes": 45,
+   "status": "CONFIRMED",
+   "source": "WEB",
+   "notes": "",
+   "createdAt": "2026-12-29T08:00:00Z",
+   "updatedAt": "2026-12-29T08:00:00Z"
+  },
+  {
+   "id": "apt-17",
+   "bookingCode": "CC-84934",
+   "patientId": null,
+   "familyMemberId": null,
+   "patientNameAr": "سارة مصطفى",
+   "patientPhone": "01000000035",
+   "doctorId": "doc-mona",
+   "serviceId": "srv-facial",
+   "branchId": "br-newcairo",
+   "appointmentDate": "2026-12-29",
+   "slotTime": "17:00",
+   "durationMinutes": 45,
+   "status": "CONFIRMED",
+   "source": "APP",
+   "notes": "",
+   "createdAt": "2026-12-29T08:00:00Z",
+   "updatedAt": "2026-12-29T08:00:00Z"
+  },
+  {
+   "id": "apt-18",
+   "bookingCode": "CC-84935",
+   "patientId": null,
+   "familyMemberId": null,
+   "patientNameAr": "هبة الله سامي",
+   "patientPhone": "01000000036",
+   "doctorId": "doc-mona",
+   "serviceId": "srv-derma-consult",
+   "branchId": "br-newcairo",
+   "appointmentDate": "2026-12-29",
+   "slotTime": "17:45",
+   "durationMinutes": 20,
+   "status": "CONFIRMED",
+   "source": "APP",
+   "notes": "",
+   "createdAt": "2026-12-29T08:00:00Z",
+   "updatedAt": "2026-12-29T08:00:00Z"
+  },
+  {
+   "id": "apt-19",
+   "bookingCode": "CC-84936",
+   "patientId": "pat-demo",
+   "familyMemberId": null,
+   "patientNameAr": "مريم أحمد",
+   "patientPhone": "01000000001",
+   "doctorId": "doc-mona",
+   "serviceId": "srv-facial",
+   "branchId": "br-newcairo",
+   "appointmentDate": "2027-01-02",
+   "slotTime": "17:30",
+   "durationMinutes": 45,
+   "status": "CONFIRMED",
+   "source": "APP",
+   "notes": "",
+   "createdAt": "2026-12-29T08:00:00Z",
+   "updatedAt": "2026-12-29T08:00:00Z"
+  },
+  {
+   "id": "apt-20",
+   "bookingCode": "CC-84937",
+   "patientId": null,
+   "familyMemberId": null,
+   "patientNameAr": "نادية سمير",
+   "patientPhone": "01000000021",
+   "doctorId": "doc-omar",
+   "serviceId": "srv-laser",
+   "branchId": "br-mansoura",
+   "appointmentDate": "2026-12-31",
+   "slotTime": "12:30",
+   "durationMinutes": 30,
+   "status": "CONFIRMED",
+   "source": "APP",
+   "notes": "",
+   "createdAt": "2026-12-29T08:00:00Z",
+   "updatedAt": "2026-12-29T08:00:00Z"
+  },
+  {
+   "id": "apt-21",
+   "bookingCode": "CC-84938",
+   "patientId": null,
+   "familyMemberId": null,
+   "patientNameAr": "هبة محمود",
+   "patientPhone": "01000000022",
+   "doctorId": "doc-omar",
+   "serviceId": "srv-acne",
+   "branchId": "br-mansoura",
+   "appointmentDate": "2027-01-02",
+   "slotTime": "13:00",
+   "durationMinutes": 30,
+   "status": "CONFIRMED",
+   "source": "APP",
+   "notes": "",
+   "createdAt": "2026-12-29T08:00:00Z",
+   "updatedAt": "2026-12-29T08:00:00Z"
+  },
+  {
+   "id": "apt-22",
+   "bookingCode": "CC-84939",
+   "patientId": null,
+   "familyMemberId": null,
+   "patientNameAr": "رنا خالد",
+   "patientPhone": "01000000023",
+   "doctorId": "doc-omar",
+   "serviceId": "srv-carbon-laser",
+   "branchId": "br-mansoura",
+   "appointmentDate": "2027-01-03",
+   "slotTime": "12:00",
+   "durationMinutes": 30,
+   "status": "CONFIRMED",
+   "source": "APP",
+   "notes": "",
+   "createdAt": "2026-12-29T08:00:00Z",
+   "updatedAt": "2026-12-29T08:00:00Z"
+  }
+ ],
+ "staff": [
+  {
+   "id": "stf-admin",
+   "fullNameAr": "مدير النظام",
+   "role": "ADMIN",
+   "phone": "01000000009",
+   "username": "admin",
+   "passwordHash": "7b4a6208590d4d67b74d8c271360b1c9044877c6d5e2907b8c610db6907d76b5",
+   "doctorId": null,
+   "branchId": "br-mansoura",
+   "isActive": true
+  },
+  {
+   "id": "stf-sec",
+   "fullNameAr": "أمينة الاستقبال",
+   "role": "SECRETARY",
+   "phone": "01000000008",
+   "username": "secretary",
+   "passwordHash": "7b4a6208590d4d67b74d8c271360b1c9044877c6d5e2907b8c610db6907d76b5",
+   "doctorId": null,
+   "branchId": "br-mansoura",
+   "isActive": true
+  },
+  {
+   "id": "stf-doc",
+   "fullNameAr": "د. رانيا أحمد",
+   "role": "DOCTOR",
+   "phone": "01000000002",
+   "username": "doctor",
+   "passwordHash": "7b4a6208590d4d67b74d8c271360b1c9044877c6d5e2907b8c610db6907d76b5",
+   "doctorId": "doc-omar",
+   "branchId": "br-mansoura",
+   "isActive": true
+  }
+ ],
+ "offers": [
+  {
+   "id": "off-laser-6",
+   "titleAr": "باقة 6 جلسات ليزر",
+   "descriptionAr": "ست جلسات ليزر إزالة الشعر مع متابعة مجانية بين الجلسات.",
+   "priceEgp": 4500,
+   "originalPriceEgp": 5400,
+   "sessionsCount": 6,
+   "validUntil": "2027-06-30",
+   "imageUrl": "",
+   "isActive": true,
+   "serviceId": "srv-laser",
+   "departmentId": "dep-derma"
+  },
+  {
+   "id": "off-facial-4",
+   "titleAr": "باقة 4 جلسات تنظيف بشرة",
+   "descriptionAr": "أربع جلسات تنظيف بشرة عميق مع ماسك مهدئ ومتابعة بين الجلسات.",
+   "priceEgp": 1900,
+   "originalPriceEgp": 2400,
+   "sessionsCount": 4,
+   "validUntil": "2027-09-30",
+   "imageUrl": "",
+   "isActive": true,
+   "serviceId": "srv-facial",
+   "departmentId": "dep-derma"
+  },
+  {
+   "id": "off-nutrition-3",
+   "titleAr": "باقة تغذية 3 شهور",
+   "descriptionAr": "استشارة أولى و5 متابعات على مدى ثلاثة أشهر مع خطة غذائية مخصصة.",
+   "priceEgp": 1800,
+   "originalPriceEgp": 2200,
+   "sessionsCount": 6,
+   "validUntil": "2027-03-31",
+   "imageUrl": "",
+   "isActive": true,
+   "serviceId": "srv-nutrition-first",
+   "departmentId": "dep-nutrition"
+  }
+ ],
+ "purchasedPackages": [
+  {
+   "id": "pkg-1",
+   "patientId": "pat-demo",
+   "offerId": "off-laser-6",
+   "sessionsTotal": 6,
+   "sessionsUsed": 2,
+   "purchasedAt": "2026-11-01T10:00:00Z",
+   "expiresAt": "2027-06-30",
+   "status": "ACTIVE"
+  }
+ ],
+ "reviews": [
+  {
+   "id": "rev-2",
+   "doctorId": "doc-omar",
+   "patientId": null,
+   "patientNameAr": "هدى م.",
+   "rating": 4,
+   "commentAr": "الجلسة كانت كويسة والنتيجة بانت بعد الجلسة التانية.",
+   "isVerified": true,
+   "createdAt": "2026-11-20T12:00:00Z"
+  },
+  {
+   "id": "rev-3",
+   "doctorId": "doc-karim",
+   "patientId": null,
+   "patientNameAr": "أحمد س.",
+   "rating": 5,
+   "commentAr": "خطة التغذية عملية جداً ونزلت 6 كيلو في شهر.",
+   "isVerified": true,
+   "createdAt": "2026-12-02T17:30:00Z"
+  },
+  {
+   "id": "rev-4",
+   "doctorId": "doc-mona",
+   "patientId": null,
+   "patientNameAr": "نورهان ع.",
+   "rating": 5,
+   "commentAr": "تنظيف البشرة كان مريح جداً والبشرة بقت أحسن بكتير.",
+   "isVerified": true,
+   "createdAt": "2026-12-10T14:00:00Z"
+  }
+ ],
+ "articles": [
+  {
+   "id": "art-1",
+   "titleAr": "٥ نصائح للعناية بالبشرة في الشتاء",
+   "summaryAr": "الشتاء بيجفف البشرة أكتر من أي وقت، ودي أسهل طريقة تحافظي على نضارتها.",
+   "bodyAr": "ترطيب يومي بكريم مناسب لنوع البشرة، وتجنب المياه السخنة في غسيل الوجه، وواقي شمس حتى في الأيام الملبدة، وشرب مياه كفاية، ومراجعة الطبيب لو الجفاف مستمر.",
+   "coverUrl": "",
+   "publishedAt": "2026-12-01T09:00:00Z",
+   "isPublished": true
+  },
+  {
+   "id": "art-2",
+   "titleAr": "إزاي تستعدي لجلسة الليزر؟",
+   "summaryAr": "خطوات بسيطة قبل الجلسة بتفرق في النتيجة وبتقلل أي تهيج بعدها.",
+   "bodyAr": "تجنب الشمع والحلاقة بالشفرة قبل الجلسة بيومين، وعدم التعرض للشمس المباشرة 48 ساعة، وإبلاغ الطبيب بأي أدوية أو حساسية، والحضور بدون كريمات معطرة على المنطقة.",
+   "coverUrl": "",
+   "publishedAt": "2026-12-08T09:00:00Z",
+   "isPublished": true
+  },
+  {
+   "id": "art-3",
+   "titleAr": "العناية بالبشرة بعد جلسة الليزر",
+   "summaryAr": "الترطيب والواقي الشمسي أهم خطوتين بعد الجلسة، وبيفرقوا في النتيجة.",
+   "bodyAr": "بعد جلسة الليزر البشرة بتكون حساسة شوية. استخدمي مرطب طبي لطيف مرتين في اليوم، وابتعدي عن الشمس 48 ساعة، وحطي واقي شمس بعامل حماية 50 كل صباح. تجنبي المقشرات والحمام الساخن أسبوع، ولو ظهر احمرار بسيط فهو طبيعي وبيخف خلال يوم أو يومين.",
+   "isActive": true
+  }
+ ],
+ "whatsappTemplates": [
+  {
+   "id": "tpl-confirm",
+   "nameAr": "تأكيد حجز",
+   "bodyAr": "مرحباً {PatientName}، تم تأكيد حجزك مع {DoctorName} يوم {Date} الساعة {Time} في {BranchAddress}. برجاء الحضور قبل الموعد 10 دقائق."
+  },
+  {
+   "id": "tpl-reminder",
+   "nameAr": "تذكير بالموعد",
+   "bodyAr": "تذكير: موعدك مع {DoctorName} يوم {Date} الساعة {Time}. للاستفسار اتصل بنا."
+  },
+  {
+   "id": "tpl-cancel",
+   "nameAr": "إلغاء موعد",
+   "bodyAr": "مرحباً {PatientName}، تم إلغاء موعدك يوم {Date} الساعة {Time}. يمكنك الحجز من جديد في أي وقت."
+  }
+ ],
+ "waitlist": [
+  {
+   "id": "wl-demo-1",
+   "patientNameAr": "هدى عبد الله",
+   "patientPhone": "01000000005",
+   "serviceId": "srv-carbon-laser",
+   "doctorId": "doc-omar",
+   "date": "2026-12-29",
+   "addedAt": "2026-12-29T11:25:00.000Z",
+   "status": "WAITING"
+  },
+  {
+   "id": "wl-demo-2",
+   "patientNameAr": "نور محمد",
+   "patientPhone": "01000000006",
+   "serviceId": "srv-laser",
+   "doctorId": "doc-omar",
+   "date": "2026-12-29",
+   "addedAt": "2026-12-29T11:40:00.000Z",
+   "status": "WAITING"
+  },
+  {
+   "id": "wl-demo-3",
+   "patientNameAr": "سلمى فؤاد",
+   "patientPhone": "01000000007",
+   "serviceId": "srv-acne",
+   "doctorId": "doc-mona",
+   "date": "2026-12-29",
+   "addedAt": "2026-12-29T12:05:00.000Z",
+   "status": "WAITING"
+  }
+ ]
 }

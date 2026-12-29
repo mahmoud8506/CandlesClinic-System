@@ -8,6 +8,7 @@ import Book from "./pages/Book";
 import Ticket from "./pages/Ticket";
 import MyAppointments from "./pages/MyAppointments";
 import DoctorPortal from "./pages/DoctorPortal";
+import DoctorSchedule from "./pages/DoctorSchedule";
 import Queue from "./pages/Queue";
 import Waitlist from "./pages/Waitlist";
 import AdminDashboard from "./pages/AdminDashboard";
@@ -86,7 +87,7 @@ export function App() {
           <div className="brand-mark"><img src={`${import.meta.env.BASE_URL}logo-mark.png`} alt="" /></div>
         </div>
         {nav.map((item) => (
-          <NavLink key={item.to} to={item.to} end={item.to === "/admin"} className={({ isActive }) => `nav-item${isActive ? " active" : ""}`}>
+          <NavLink key={item.to} to={item.to} end={item.to === "/admin" || item.to === "/doctor"} className={({ isActive }) => `nav-item${isActive ? " active" : ""}`}>
             <NavIcon name={item.icon} />
             {item.label}
           </NavLink>
@@ -121,6 +122,7 @@ export function App() {
           <Route path="/account" element={<Account />} />
           <Route path="/support" element={<Support />} />
           <Route path="/doctor" element={allow(["DOCTOR", "ADMIN"], <DoctorPortal />)} />
+          <Route path="/doctor/schedule" element={allow(["DOCTOR", "ADMIN"], <DoctorSchedule />)} />
           <Route path="/queue" element={allow(["SECRETARY", "ADMIN"], <Queue />)} />
           <Route path="/waitlist" element={allow(["SECRETARY", "ADMIN"], <Waitlist />)} />
           <Route path="/admin" element={adminOnly(<AdminDashboard />)} />

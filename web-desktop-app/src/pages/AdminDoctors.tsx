@@ -1,3 +1,4 @@
+import { Avatar, PhotoPicker } from "../components/Avatar";
 import { useState } from "react";
 import { useStore } from "../store";
 import { Confirm, Field, Modal } from "../components/Modal";
@@ -63,7 +64,7 @@ export default function AdminDoctors() {
   const [delStaff, setDelStaff] = useState<{ id: string; name: string } | null>(null);
   const [blocked, setBlocked] = useState<string | null>(null);
 
-  const emptyDoctor = { fullNameAr: "", titleAr: "", departmentId: departments[0]?.id ?? "", branchId: branches[0]?.id ?? "", experienceYears: "5" };
+  const emptyDoctor = { fullNameAr: "", titleAr: "", departmentId: departments[0]?.id ?? "", branchId: branches[0]?.id ?? "", experienceYears: "5", photo: "" };
   const [dform, setDform] = useState(emptyDoctor);
   const emptyStaff = { fullNameAr: "", role: "SECRETARY" as Role, phone: "", branchId: branches[0]?.id ?? "", username: "", password: "" };
   const [resetFor, setResetFor] = useState<string | null>(null);
@@ -93,6 +94,7 @@ export default function AdminDoctors() {
             {store.seed.doctors.length === 0 ? <div className="empty-cell">لا يوجد أطباء بعد.</div> : null}
             {store.seed.doctors.map((d) => (
               <div className="svc-row" key={d.id}>
+                <Avatar name={d.fullNameAr} photo={d.photoUrl} size={38} />
                 <div className="svc-main">
                   <div className="svc-name">{d.fullNameAr}</div>
                   <div className="svc-meta">{d.titleAr} · {departments.find((x) => x.id === d.departmentId)?.nameAr} · {branches.find((b) => b.id === d.branchId)?.nameAr} · {appointmentsOf(d.id)} موعد</div>
@@ -136,7 +138,7 @@ export default function AdminDoctors() {
         onClose={() => setAddDoctor(false)}
         footer={<><button className="btn" onClick={() => setAddDoctor(false)}>إلغاء</button>
           <button className="btn gold" disabled={!dform.fullNameAr.trim()} onClick={() => {
-            store.addDoctor({ fullNameAr: dform.fullNameAr.trim(), titleAr: dform.titleAr.trim(), departmentId: dform.departmentId, branchId: dform.branchId, experienceYears: Number(dform.experienceYears) || 0 });
+            store.addDoctor({ fullNameAr: dform.fullNameAr.trim(), titleAr: dform.titleAr.trim(), departmentId: dform.departmentId, branchId: dform.branchId, experienceYears: Number(dform.experienceYears) || 0, photoUrl: dform.photo });
             setAddDoctor(false);
           }}>حفظ الطبيب</button></>}>
         <Field label="الاسم"><input value={dform.fullNameAr} onChange={(e) => setDform({ ...dform, fullNameAr: e.target.value })} placeholder="د. سارة منصور" /></Field>
@@ -154,6 +156,9 @@ export default function AdminDoctors() {
           </Field>
         </div>
         <Field label="سنوات الخبرة"><input type="number" min={0} value={dform.experienceYears} onChange={(e) => setDform({ ...dform, experienceYears: e.target.value })} /></Field>
+        <Field label="الصورة" hint="من معرض الصور أو بالكاميرا — ولو مفيش صورة بيظهر أول حرف من الاسم">
+          <PhotoPicker photo={dform.photo} onChange={(photo) => setDform({ ...dform, photo })} />
+        </Field>
       </Modal>
 
       {/* edit doctor */}
@@ -177,6 +182,9 @@ export default function AdminDoctors() {
               </Field>
             </div>
             <Field label="سنوات الخبرة"><input type="number" value={editing.experienceYears ?? 0} onChange={(e) => store.updateDoctor(editing.id, { experienceYears: Number(e.target.value) })} /></Field>
+            <Field label="الصورة" hint="من معرض الصور أو بالكاميرا — ولو مفيش صورة بيظهر أول حرف من الاسم">
+              <PhotoPicker photo={editing.photoUrl} onChange={(photo) => store.updateDoctor(editing.id, { photoUrl: photo })} />
+            </Field>
           </>
         ) : null}
       </Modal>
