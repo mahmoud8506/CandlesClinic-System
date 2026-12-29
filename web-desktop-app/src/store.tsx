@@ -131,6 +131,10 @@ export interface AuditEntry {
   note?: string;
 }
 
+const STATUS_AR: Record<string, string> = {
+  CONFIRMED: "مؤكد", WAITING: "في الانتظار", IN_PROGRESS: "جلسة جارية", COMPLETED: "مكتمل", CANCELLED: "ملغي",
+};
+
 function loadAudit(): AuditEntry[] {
   try { return JSON.parse(localStorage.getItem(AUDIT_KEY) ?? "[]") as AuditEntry[]; } catch { return []; }
 }
@@ -554,12 +558,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setSeed((prev) => ({ ...prev, familyMembers: ((prev.familyMembers ?? []) as { id: string }[]).filter((f) => f.id !== id) }));
   }, []);
 
+  /** Changing a booking's state is a logged act, and it stamps updatedAt so the patient's notice fires. */
   const setStatus = useCallback((id: string, status: AppointmentStatus) => {
+    const a = seed.appointments.find((x) => x.id === id);
+    const at = new Date().toISOString();
     setSeed((prev) => ({
       ...prev,
-      appointments: prev.appointments.map((a) => (a.id === id ? { ...a, status } : a)),
+      appointments: prev.appointments.map((x) => (x.id === id ? { ...x, status, updatedAt: at } : x)),
     }));
-  }, []);
+    if (a && a.status !== status) {
+      log({
+        action: status === "CANCELLED" ? "CANCEL" : "STATUS",
+        entity: "الموعد",
+        entityName: `${a.bookingCode} — ${a.patientNameAr}`,
+        note: `${STATUS_AR[a.status] ?? a.status} → ${STATUS_AR[status] ?? status}`,
+      });
+    }
+  }, [seed, log]);
 
   const toggleDepartment = useCallback((id: string) => {
     setSeed((prev) => ({

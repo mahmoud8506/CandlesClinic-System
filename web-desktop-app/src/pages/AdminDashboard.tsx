@@ -114,7 +114,7 @@ export default function AdminDashboard() {
             </div>
           </div>
           <div className="card">
-            <div className="card-head"><h2>آخر التغييرات</h2></div>
+            <div className="card-head"><h2>آخر التغييرات</h2><div className="grow" /><Link className="lnk" to="/admin/log">كل السجل</Link></div>
             <div className="svc-list">
               {store.audit.length === 0 ? <div className="empty-cell">لا توجد تغييرات بعد.</div> : null}
               {store.audit.slice(0, 6).map((a) => (
