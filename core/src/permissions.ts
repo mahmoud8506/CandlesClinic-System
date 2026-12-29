@@ -8,8 +8,15 @@ export class PermissionError extends Error {
   }
 }
 
+/** The account's own capabilities win when the manager has set them; otherwise the role's list. */
 export function can(actor: Actor, capability: string): boolean {
-  return (rules().permissions[actor.role] ?? []).includes(capability);
+  const list = actor.permissions ?? rules().permissions[actor.role] ?? [];
+  return list.includes(capability);
+}
+
+/** What an account starts from before the manager edits it: its role's capabilities. */
+export function roleCapabilities(role: Role): string[] {
+  return [...(rules().permissions[role] ?? [])];
 }
 
 export function assertCan(actor: Actor, capability: string): void {

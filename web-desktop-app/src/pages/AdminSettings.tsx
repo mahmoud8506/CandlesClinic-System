@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useStore } from "../store";
 import { Confirm, Field, Modal } from "../components/Modal";
 import { BranchDialog } from "../components/AdminDialogs";
+import { roleCapabilities, toArabicDigits } from "../../../core/src";
 
 const CAPABILITY_AR: Record<string, string> = {
   "appointments.viewAll": "كل المواعيد",
@@ -25,6 +26,7 @@ const CAPABILITY_AR: Record<string, string> = {
 const ROLE_AR: Record<string, string> = { ADMIN: "مدير النظام", SECRETARY: "سكرتيرة", DOCTOR: "طبيب", PATIENT: "مريضة" };
 
 export default function AdminSettings() {
+  const [permFor, setPermFor] = useState<string | null>(null);
   const store = useStore();
   const navigate = useNavigate();
   const [cleanOpen, setCleanOpen] = useState(false);
@@ -144,6 +146,34 @@ export default function AdminSettings() {
         </div>
 
         <div className="card">
+          <div className="card-head"><h2>صلاحيات الحسابات</h2></div>
+          <div className="svc-list">
+            {store.seed.staff.map((st) => {
+              const caps = st.permissions ?? roleCapabilities(st.role);
+              const own = Boolean(st.permissions);
+              return (
+                <div className="svc-row appt-card" key={st.id}>
+                  <div className="appt-head">
+                    <span className="appt-time">{ROLE_AR[st.role] ?? st.role}</span>
+                    <div className="svc-main">
+                      <div className="svc-name">{st.fullNameAr}</div>
+                      <div className="svc-meta">{toArabicDigits(caps.length)} صلاحية · {own ? "مخصصة للحساب" : "حسب الدور"}</div>
+                    </div>
+                    <span className={`badge ${st.isActive ? "green" : "grey"}`}>{st.isActive ? "مفعّل" : "موقوف"}</span>
+                  </div>
+                  <div className="appt-foot">
+                    <div className="row-actions">
+                      <button className="btn sm" onClick={() => setPermFor(st.id)}>تعديل الصلاحيات</button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <p className="note">المدير يعدّل صلاحيات أي حساب لوحده، سكرتيرة كانت أو طبيبًا. الحساب الجديد يبدأ بصلاحيات دوره، وأول تعديل يخليه مستقلًا عنها.</p>
+        </div>
+
+        <div className="card">
           <b style={{ fontSize: 13 }}>صلاحيات الأدوار</b>
           <table style={{ marginTop: 8 }}>
             <thead><tr><th>الصلاحية</th>{roles.map((r) => <th key={r}>{ROLE_AR[r] ?? r}</th>)}</tr></thead>
@@ -175,6 +205,33 @@ export default function AdminSettings() {
 
         <p className="note">الصلاحيات دي هي اللي بتحدد الشاشات اللي كل دور بيشوفها — الشاشة اللي مش مسموحة مش بتظهر أصلاً، مش بتطلع برسالة رفض.</p>
       </div>
+
+      {permFor ? (() => {
+        const st = store.seed.staff.find((x) => x.id === permFor);
+        if (!st) return null;
+        const caps = st.permissions ?? roleCapabilities(st.role);
+        const toggle = (cap: string) => {
+          const next = caps.includes(cap) ? caps.filter((c) => c !== cap) : [...caps, cap];
+          store.setStaffPermissions(st.id, next);
+        };
+        return (
+          <Modal open title={`صلاحيات ${st.fullNameAr}`} sub={`${ROLE_AR[st.role] ?? st.role} · ${st.username}`} onClose={() => setPermFor(null)}
+            footer={<><button className="btn" onClick={() => { store.setStaffPermissions(st.id, roleCapabilities(st.role)); setPermFor(null); }}>رجوع لصلاحيات الدور</button>
+              <button className="btn gold" onClick={() => setPermFor(null)}>تم</button></>}>
+            <div className="svc-list">
+              {Object.keys(CAPABILITY_AR).map((cap) => {
+                const on = caps.includes(cap);
+                return (
+                  <div className="svc-row" key={cap}>
+                    <div className="svc-main"><div className="svc-name" style={{ fontSize: 12.5 }}>{CAPABILITY_AR[cap]}</div></div>
+                    <button className={`chip${on ? " on" : ""}`} onClick={() => toggle(cap)}>{on ? "ممنوحة" : "موقوفة"}</button>
+                  </div>
+                );
+              })}
+            </div>
+          </Modal>
+        );
+      })() : null}
 
       <BranchDialog open={branchOpen} branch={editingBranch} onClose={() => setBranchOpen(false)} />
 

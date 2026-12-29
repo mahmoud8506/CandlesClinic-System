@@ -13,7 +13,7 @@ import { applyTheme } from "./theme";
 const rules = rulesJson as unknown as ClinicRules;
 configure({ rules });
 
-export interface Actor { id: string; role: Role; doctorId?: string; branchId?: string; displayNameAr: string }
+export interface Actor { id: string; role: Role; doctorId?: string; branchId?: string; displayNameAr: string; permissions?: string[] }
 
 /** The patient side has no accounts in this scope: booking starts as the demo patient. */
 export const PATIENT_ACTOR: Actor = { id: "pat-demo", role: "PATIENT", displayNameAr: "مريم أحمد" };
@@ -26,6 +26,8 @@ interface Store {
   signIn: (username: string, password: string) => { ok: boolean; error?: string };
   signInAsPatient: () => void;
   setStaffPassword: (staffId: string, password: string) => void;
+  /** The manager gives one account its own capabilities, independent of its role. */
+  setStaffPermissions: (staffId: string, capabilities: string[]) => void;
   setPatientPassword: (patientId: string, password: string) => void;
   logout: () => void;
   setTheme: (id: string) => void;
@@ -332,6 +334,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return {
         id: staff.id, role: staff.role as Role, doctorId: staff.doctorId ?? undefined,
         branchId: staff.branchId ?? undefined, displayNameAr: staff.fullNameAr,
+        permissions: staff.permissions,
       };
     } catch { return null; }
   });
@@ -406,6 +409,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const actor: Actor = {
       id: user.id, role: user.role, doctorId: user.doctorId ?? undefined,
       branchId: user.branchId ?? undefined, displayNameAr: user.fullNameAr,
+      permissions: user.permissions,
     };
     setActor(actor);
     try { localStorage.setItem(ACTOR_KEY, JSON.stringify({ staffId: user.id })); } catch {}
@@ -416,6 +420,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setActor(PATIENT_ACTOR);
     try { localStorage.setItem(ACTOR_KEY, JSON.stringify({ patient: true })); } catch {}
   }, []);
+
+  const setStaffPermissions = useCallback<Store["setStaffPermissions"]>((staffId, capabilities) => {
+    const s = seed.staff.find((x) => x.id === staffId);
+    setSeed((prev) => ({
+      ...prev,
+      staff: prev.staff.map((x) => (x.id === staffId ? { ...x, permissions: capabilities } : x)),
+    }));
+    /* The manager must not lock himself out of the permissions screen. */
+    if (s?.role === "ADMIN" && !capabilities.includes("settings.manage")) {
+      notify("لا يمكن إزالة صلاحية الإعدادات من حساب مدير النظام");
+      return;
+    }
+    log({ action: "EDIT", entity: "الصلاحيات", entityName: s?.fullNameAr ?? staffId, note: `${capabilities.length} صلاحية` });
+    /* Keep the signed-in account in step with what was just saved. */
+    setActor((prev) => (prev && prev.id === staffId ? { ...prev, permissions: capabilities } : prev));
+    notify("تم حفظ صلاحيات الحساب");
+  }, [seed.staff, log, notify]);
 
   const setStaffPassword = useCallback<Store["setStaffPassword"]>((staffId, password) => {
     setSeed((prev) => ({
@@ -1190,7 +1211,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     addDoctor, deleteDoctor, addOffer, deleteOffer, updateOffer, addPatient, deletePatient, deleteAppointment,
     audit, notices, unreadNotices, markNoticesRead, whatsappMessage, templates: seed.whatsappTemplates,
     stock, lowStock, useStock, restock,
-    updateDepartment, updateDoctor, addStaff, updateStaff, deleteStaff, updatePatient,
+    updateDepartment, updateDoctor, addStaff, updateStaff, deleteStaff, updatePatient, setStaffPermissions,
     upsertSchedule, doctorServicesFor, setDoctorServices,
     mode, exportBackup, startCleanDatabase, clearBrowserData,
     settings, updateSettings, addBranch, updateBranch, deleteBranch,
@@ -1206,7 +1227,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
        addDepartment, deleteDepartment, addService, updateService, deleteService, updateAppointment, bookByStaff, addDoctor,
        deleteDoctor, addOffer, deleteOffer, updateOffer, addPatient, deletePatient, deleteAppointment,
        audit, notices, unreadNotices, markNoticesRead, whatsappMessage, seed.whatsappTemplates,
-    updateDepartment, updateDoctor, addStaff, updateStaff, deleteStaff, updatePatient,
+    updateDepartment, updateDoctor, addStaff, updateStaff, deleteStaff, updatePatient, setStaffPermissions,
        upsertSchedule, doctorServicesFor, setDoctorServices, mode, exportBackup, startCleanDatabase, clearBrowserData]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
