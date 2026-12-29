@@ -106,7 +106,7 @@ interface Store {
   updateStaff: (id: string, patch: Partial<Seed["staff"][number]>) => void;
   deleteStaff: (id: string) => { ok: boolean; reason?: string };
   updatePatient: (id: string, patch: { fullNameAr?: string; phone?: string; age?: number }) => void;
-  upsertSchedule: (doctorId: string, patch: { workingDays?: string; startTime?: string; endTime?: string; breakStart?: string; breakEnd?: string; slotDurationMinutes?: number; isActive?: boolean }) => void;
+  upsertSchedule: (doctorId: string, patch: { workingDays?: string; startTime?: string; endTime?: string; breakStart?: string; breakEnd?: string; slotDurationMinutes?: number; isActive?: boolean; perDay?: Record<string, { startTime: string; endTime: string; breakStart?: string; breakEnd?: string; slotDurationMinutes?: number }> }) => void;
   doctorServicesFor: (doctorId: string) => string[];
   setDoctorServices: (doctorId: string, serviceIds: string[]) => void;
   /** "demo" until the clinic starts its own database; the demo note hangs off this. */

@@ -22,11 +22,15 @@ export function buildSlots(
     : String(schedule.workingDays).split(",").map((d) => Number(d.trim()));
   if (!days.includes(weekdayOf(dateIso))) return [];
 
-  const step = schedule.slotDurationMinutes;
-  const start = toMinutes(schedule.startTime);
-  const end = toMinutes(schedule.endTime);
-  const breakStart = schedule.breakStart ? toMinutes(schedule.breakStart) : null;
-  const breakEnd = schedule.breakEnd ? toMinutes(schedule.breakEnd) : null;
+  /* A day with its own window uses it; every other working day keeps the schedule's own hours. */
+  const override = schedule.perDay?.[String(weekdayOf(dateIso))];
+  const step = override?.slotDurationMinutes ?? schedule.slotDurationMinutes;
+  const start = toMinutes(override?.startTime ?? schedule.startTime);
+  const end = toMinutes(override?.endTime ?? schedule.endTime);
+  const breakStartRaw = override ? override.breakStart : schedule.breakStart;
+  const breakEndRaw = override ? override.breakEnd : schedule.breakEnd;
+  const breakStart = breakStartRaw ? toMinutes(breakStartRaw) : null;
+  const breakEnd = breakEndRaw ? toMinutes(breakEndRaw) : null;
   const booked = new Set(bookedTimes);
 
   const slots: Slot[] = [];

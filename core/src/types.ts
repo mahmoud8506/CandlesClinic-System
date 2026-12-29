@@ -65,6 +65,11 @@ export interface DoctorSchedule {
   breakStart?: string;
   breakEnd?: string;
   slotDurationMinutes: number;
+  /**
+   * Per-weekday windows, when a doctor's days differ. A weekday listed here uses its
+   * own window and duration; the others keep the schedule's startTime/endTime above.
+   */
+  perDay?: Record<string, { startTime: string; endTime: string; breakStart?: string; breakEnd?: string; slotDurationMinutes?: number }>;
   isActive: boolean;
 }
 
