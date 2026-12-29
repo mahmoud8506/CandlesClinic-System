@@ -25,7 +25,7 @@
       "nameAr": "الجلدية والليزر",
       "descriptionAr": "علاج مشاكل البشرة، الليزر، والتجميل غير الجراحي.",
       "icon": "sparkle",
-      "imageFile": "hero2",
+      "imageFile": "",
       "sortOrder": 1,
       "isActive": true
     },
@@ -34,7 +34,7 @@
       "nameAr": "التغذية العلاجية",
       "descriptionAr": "برامج تغذية فردية ومتابعة أسبوعية لحالات السمنة والنحافة.",
       "icon": "leaf",
-      "imageFile": "food2",
+      "imageFile": "",
       "sortOrder": 2,
       "isActive": true
     },
@@ -43,7 +43,7 @@
       "nameAr": "العناية بالشعر",
       "descriptionAr": "جلسات علاج تساقط الشعر والبلازما والبروتين.",
       "icon": "scissors",
-      "imageFile": "gold1",
+      "imageFile": "",
       "sortOrder": 3,
       "isActive": false
     }

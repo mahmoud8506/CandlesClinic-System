@@ -84,7 +84,8 @@ export default function Landing() {
 
       <div className="websec sec-hero" id="top">
         <div className="hero-l" id="nearest">
-          <img className="hero-img" src={img("hero-treatment.jpg")} alt="" />
+          {/* غلاف الصفحة اللي المدير بيرفعه من «صور صفحة البداية»، والصورة الأصلية لو مفيش. */}
+          <img className="hero-img" src={store.seed.homeCover || img("hero-treatment.jpg")} alt="" />
           <div className="hero-veil" />
           <div className="hero-inner">
             <div className="hero-copy">
@@ -129,11 +130,13 @@ export default function Landing() {
         <div className="dgrid">
           {departments.map((d) => {
             const services = store.seed.services.filter((s) => s.departmentId === d.id && s.isActive);
-            const photo = DEPT_PHOTO[d.id];
+            /* صورة القسم اللي المدير رفعها الأول (بترفع كـ data URL)، ولو مفيش يرجع لصورة الحزمة. */
+            const uploaded = (d.imageFile ?? "").startsWith("data:") ? d.imageFile : "";
+            const photo = uploaded || DEPT_PHOTO[d.id];
             return (
               <div className="dcard flat" key={d.id}>
                 <div className={`dept-photo${photo ? "" : " tinted"}`}>
-                  {photo ? <img src={img(photo)} alt="" /> : <span className="glyph">{d.nameAr.replace(/^ال/, "").charAt(0)}</span>}
+                  {photo ? <img src={photo.startsWith("data:") ? photo : img(photo)} alt="" /> : <span className="glyph">{d.nameAr.replace(/^ال/, "").charAt(0)}</span>}
                   <div className="dept-tile">✦</div>
                 </div>
                 <div className="dept-body">
