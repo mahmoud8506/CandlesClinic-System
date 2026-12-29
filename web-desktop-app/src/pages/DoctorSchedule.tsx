@@ -49,7 +49,7 @@ export default function DoctorSchedule() {
             <b style={{ fontSize: 13 }}>المواعيد المتاحة اليوم</b>
             <div className="card soft" style={{ marginTop: 10 }}>
               <div className="tiny">المتاح من إجمالي مواعيد اليوم</div>
-              <b style={{ fontSize: 22 }}>{free} من {slots.length}</b>
+              <b style={{ fontSize: 22 }}>{toArabicDigits(free)} من {toArabicDigits(slots.length)}</b>
             </div>
             <div className="row wrap" style={{ marginTop: 10 }}>
               {slots.map((s) => (
