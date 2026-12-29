@@ -586,3 +586,42 @@ html { scroll-behavior: smooth; }
   display: grid; place-items: center; margin: 6px auto 8px; font-size: 20px; }
 .qr-frame { display: grid; place-items: center; margin: 2px auto 8px; }
 .hr-line { height: 1px; background: var(--line); margin: 10px 0; }
+
+/* ── v3 data display (approved): gradient band with the headline figure, metric blocks,
+   a table with a real header row, status pills, and the doctor strip from the day board. ── */
+.band { background: linear-gradient(150deg,#6B2145,#8E2B57 55%,#C26480); color: #fff;
+  padding: 16px 18px 18px; border-radius: 0 0 26px 26px; margin: -1px -1px 0; }
+.band .top { display: flex; align-items: center; gap: 12px; }
+.band .em { width: 46px; height: 46px; border-radius: 14px; background: rgba(255,255,255,.16);
+  border: 1px solid rgba(255,255,255,.34); display: grid; place-items: center; flex: none; }
+.band .em img { width: 30px; height: 30px; object-fit: contain; filter: brightness(0) invert(1); }
+.band .hi { font-size: 15px; font-weight: 800; }
+.band .dt { font-size: 11px; color: rgba(255,255,255,.78); margin-top: 2px; }
+.band .row2 { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-top: 14px; }
+.band .lbl { font-size: 10.5px; color: rgba(255,255,255,.8); }
+.band .n { font-size: 34px; font-weight: 800; letter-spacing: -1.4px; line-height: 1.05; }
+.band .c { font-size: 11px; font-weight: 700; color: #F4ADC2; margin-inline-start: 5px; }
+.band .l { font-size: 10.5px; color: rgba(255,255,255,.82); margin-top: 5px; }
+.mrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.mblock { background: var(--surface); border: 1px solid #F3E4E9; border-radius: 14px; padding: 11px 12px; }
+.mblock .k { font-size: 10.5px; color: var(--muted); }
+.mblock .v { font-size: 20px; font-weight: 800; letter-spacing: -.6px; margin-top: 3px; }
+.docstrip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.docpill { flex: none; background: var(--surface); border: 1px solid #F3E4E9; border-radius: 13px;
+  padding: 8px 12px; font-size: 11.5px; font-weight: 700; color: #4E1730; }
+.docpill.on { background: #6B2145; border-color: #6B2145; color: #fff; }
+.docpill .s { display: block; font-size: 9.5px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+.docpill.on .s { color: rgba(255,255,255,.82); }
+.tbl { background: var(--surface); border: 1px solid #F3E4E9; border-radius: 14px; overflow: hidden; }
+.tbl .th, .tbl .tr { display: grid; grid-template-columns: 64px 1fr 84px; gap: 8px; align-items: center; }
+.tbl .th { background: #FAF2F4; padding: 9px 12px; font-size: 10px; font-weight: 700; color: #A88E99; }
+.tbl .tr { padding: 10px 12px; border-top: 1px solid #F7ECEF; }
+.tbl .tr .t { font-size: 12px; font-weight: 700; }
+.tbl .tr .m { font-size: 11.5px; color: var(--muted); }
+.pillstatus { font-size: 10px; padding: 3px 9px; border-radius: 99px; font-weight: 700; display: inline-block; white-space: nowrap; }
+.pillstatus.a { background: #FEF1E1; color: #C4772E; }
+.pillstatus.g { background: #E2F5EE; color: #2A876A; }
+.pillstatus.n { background: #F2E7F8; color: #7B4891; }
+.pillstatus.x { background: #FDE6E9; color: #C83246; }
+.sec-h { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 800; color: #4E1730; }
+.sec-h i { width: 3px; height: 15px; border-radius: 99px; background: #C26480; display: block; }

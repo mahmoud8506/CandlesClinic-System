@@ -2,10 +2,50 @@ import { useState } from "react";
 import { useStore } from "../store";
 import { Confirm, Field, Modal } from "../components/Modal";
 import { Fab } from "../components/Fab";
-import { WEEKDAYS_AR } from "../../../core/src";
-import type { Role } from "../../../core/src";
+import { WEEKDAYS_AR, buildSlots, toArabicTime, toHhmm, toMinutes } from "../../../core/src";
+import type { Role, Seed } from "../../../core/src";
+import rulesJson from "../../../shared/rules.json";
+
+const rules0 = rulesJson as { demoDay: string };
 
 const ROLE_AR: Record<string, string> = { ADMIN: "مدير النظام", SECRETARY: "سكرتيرة", DOCTOR: "طبيب" };
+
+/** The dialog shows what the duration gives: visits per day and the slot times themselves. */
+function DaySplitPreview({ schedule }: { schedule: Seed["doctorSchedules"][number] }) {
+  const day = (Array.isArray(schedule.workingDays) ? schedule.workingDays : String(schedule.workingDays).split(",").map(Number))[0] ?? 0;
+  const [y, m] = rules0.demoDay.split("-").map(Number);
+  const probe = new Date(Date.UTC(y, m - 1, 1));
+  while (probe.getUTCDay() !== day) probe.setUTCDate(probe.getUTCDate() + 1);
+  const date = probe.toISOString().slice(0, 10);
+  const slots = buildSlots(schedule, date, []);
+  const span = toMinutes(schedule.endTime) - toMinutes(schedule.startTime)
+    - (schedule.breakStart && schedule.breakEnd ? toMinutes(schedule.breakEnd) - toMinutes(schedule.breakStart) : 0);
+  return (
+    <div className="card soft" style={{ marginTop: 10 }}>
+      <div className="between">
+        <div>
+          <div className="tiny">ساعات العمل</div>
+          <b style={{ fontSize: 12.5 }}>{toArabicTime(schedule.startTime)} — {toArabicTime(schedule.endTime)}</b>
+          {schedule.breakStart && schedule.breakEnd
+            ? <div className="tiny">راحة {toArabicTime(schedule.breakStart)} — {toArabicTime(schedule.breakEnd)}</div> : null}
+        </div>
+        <div style={{ textAlign: "left" }}>
+          <div className="tiny">الزيارات في اليوم</div>
+          <b style={{ fontSize: 19 }}>{slots.length}</b>
+          <div className="tiny">{Math.round(span / 60)} ساعات عمل ÷ {schedule.slotDurationMinutes} دقيقة</div>
+        </div>
+      </div>
+      <div className="tiny" style={{ marginTop: 8, marginBottom: 6 }}>المواعيد الناتجة</div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 5 }}>
+        {slots.map((s) => (
+          <span key={s.slotTime} style={{ border: "1px solid var(--line)", borderRadius: 9, padding: "5px 4px",
+            textAlign: "center", fontSize: 10.5, background: "var(--surface)" }}>{toArabicTime(s.slotTime)}</span>
+        ))}
+      </div>
+      {slots.length ? <div className="tiny" style={{ marginTop: 6 }}>آخر موعد ينتهي {toArabicTime(toHhmm(toMinutes(slots[slots.length - 1].slotTime) + schedule.slotDurationMinutes))}.</div> : null}
+    </div>
+  );
+}
 
 export default function AdminDoctors() {
   const store = useStore();
@@ -164,11 +204,11 @@ export default function AdminDoctors() {
               <Field label="بداية الراحة"><input type="time" value={schedule?.breakStart ?? "16:00"} onChange={(e) => store.upsertSchedule(scheduleFor, { breakStart: e.target.value })} /></Field>
               <Field label="نهاية الراحة"><input type="time" value={schedule?.breakEnd ?? "17:00"} onChange={(e) => store.upsertSchedule(scheduleFor, { breakEnd: e.target.value })} /></Field>
             </div>
-            <Field label="مدة الموعد (دقيقة)">
-              <select value={schedule?.slotDurationMinutes ?? 30} onChange={(e) => store.upsertSchedule(scheduleFor, { slotDurationMinutes: Number(e.target.value) })}>
-                {[15, 20, 30, 45, 60].map((m) => <option key={m} value={m}>{m}</option>)}
-              </select>
+            <Field label="مدة الزيارة (دقيقة)" hint="العدد والمواعيد بيتحسبوا من المدة وساعات العمل">
+              <input type="number" min={5} step={5} value={schedule?.slotDurationMinutes ?? 30}
+                onChange={(e) => store.upsertSchedule(scheduleFor, { slotDurationMinutes: Math.max(5, Number(e.target.value)) })} />
             </Field>
+            {schedule ? <DaySplitPreview schedule={schedule} /> : null}
           </>
         ) : null}
       </Modal>

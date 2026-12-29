@@ -58,6 +58,12 @@ export default function Book() {
   const [password, setPassword] = useState("");
 
   const chosenService = store.seed.services.find((s) => s.id === serviceId);
+  // The admin's two switches; both default off for the patient.
+  const isPatient = store.actor?.role === "PATIENT";
+  const showPrice = !isPatient || store.settings.showPriceToPatient;
+  const showDuration = !isPatient || store.settings.showDurationToPatient;
+  const dayFull = slots.length > 0 && slots.every((s) => !s.available);
+  const alternatives = dayFull ? store.alternativesFor(serviceId, doctorId, date) : [];
   const chosenDoctor = store.seed.doctors.find((d) => d.id === doctorId);
 
   function pickDept(id: string) {
@@ -97,7 +103,9 @@ export default function Book() {
             {services.map((s) => (
               <button key={s.id} className="card" style={{ textAlign: "right", borderColor: s.id === serviceId ? "var(--accent)" : "var(--line)" }} onClick={() => { setServiceId(s.id); setSlot(""); setDate(store.rules.demoDay); }}>
                 <b style={{ fontSize: 12.5 }}>{s.nameAr}</b>
-                <div className="tiny" style={{ marginTop: 6 }}>{s.durationMinutes} دقيقة · {s.priceEgp} ج.م</div>
+                <div className="tiny" style={{ marginTop: 6 }}>
+                  {[showDuration ? `${s.durationMinutes} دقيقة` : null, showPrice ? `${s.priceEgp} ج.م` : null].filter(Boolean).join(" · ")}
+                </div>
               </button>
             ))}
           </div>
@@ -130,6 +138,38 @@ export default function Book() {
             })}
           </div>
           <div className="tiny" style={{ marginTop: 12 }}>الأوقات المتاحة — {toArabicDate(date)}</div>
+          {dayFull ? (
+            <div className="card soft" style={{ marginTop: 10 }}>
+              <b style={{ fontSize: 12.5 }}>{chosenDoctor?.fullNameAr} مكتملة اليوم</b>
+              <div className="tiny" style={{ marginTop: 4 }}>الخدمة: {chosenService?.nameAr}. مفيش موعد فاضي في {toArabicDate(date)}.</div>
+              {alternatives.length ? (
+                <>
+                  <div className="tiny" style={{ marginTop: 9 }}>طبيبات تقدم نفس الخدمة وعندها مكان</div>
+                  <div style={{ display: "grid", gap: 6, marginTop: 6 }}>
+                    {alternatives.slice(0, 3).map((alt) => (
+                      <button key={alt.doctor.id} className="between card flat" style={{ textAlign: "right", padding: "8px 10px" }}
+                        onClick={() => { setDoctorId(alt.doctor.id); setDate(alt.date); setSlot(alt.slotTime); }}>
+                        <span>
+                          <b style={{ fontSize: 12.5 }}>{alt.doctor.fullNameAr}</b>
+                          <div className="tiny">أقرب يوم فيه مكان: {toArabicDate(alt.date)} · {toArabicTime(alt.slotTime)}</div>
+                        </span>
+                        <span className="badge sky">{alt.freeSlots} متاح</span>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : <div className="tiny" style={{ marginTop: 8 }}>مفيش طبيبة تانية تقدم نفس الخدمة عندها مكان قريب.</div>}
+              <div className="between" style={{ marginTop: 10, paddingTop: 9, borderTop: "1px solid var(--line)" }}>
+                <div>
+                  <b style={{ fontSize: 12.5 }}>قائمة الانتظار عند {chosenDoctor?.fullNameAr}</b>
+                  <div className="tiny">تنضمي في الترتيب، ولما موعد يتفضى بنبلغك.</div>
+                </div>
+                <button className="btn gold sm" onClick={() => {
+                  store.addToWaitlist({ patientNameAr: name, patientPhone: phone, serviceId, doctorId, date });
+                }}>أضف لقائمة الانتظار</button>
+              </div>
+            </div>
+          ) : null}
           <div className="row wrap" style={{ marginTop: 8 }}>
             {slots.length === 0 ? <span className="tiny">لا توجد مواعيد في هذا اليوم — الطبيبة لا تعمل فيه.</span> : null}
             {slots.map((s) => (
@@ -167,10 +207,12 @@ export default function Book() {
             <div className="tiny">{chosenService?.nameAr} · {chosenDoctor?.fullNameAr}</div>
           </div>
           <div className="row">
-            <div style={{ textAlign: "left" }}>
-              <div className="tiny">السعر</div>
-              <b style={{ fontSize: 18, color: "var(--accent-deep)" }}>{chosenService?.priceEgp ?? 0} ج.م</b>
-            </div>
+            {showPrice ? (
+              <div style={{ textAlign: "left" }}>
+                <div className="tiny">السعر</div>
+                <b style={{ fontSize: 18, color: "var(--accent-deep)" }}>{chosenService?.priceEgp ?? 0} ج.م</b>
+              </div>
+            ) : null}
             <button className="btn gold" disabled={!slot} onClick={confirm}>تأكيد الحجز</button>
           </div>
         </div>

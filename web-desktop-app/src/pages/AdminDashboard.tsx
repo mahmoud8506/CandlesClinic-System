@@ -33,22 +33,27 @@ export default function AdminDashboard() {
 
   return (
     <>
-      <div className="topbar">
-        <div><h1>لوحة الإدارة المتكاملة</h1><div className="sub">{toArabicDate(todayIso())} · بيانات {toArabicDate(store.rules.demoDay)} · كل الفروع</div></div>
-        <div className="grow" />
+      <div className="band">
+        <div className="top">
+          <div className="em"><img src={`${import.meta.env.BASE_URL}logo-mark.png`} alt="" /></div>
+          <div style={{ flex: 1 }}>
+            <div className="hi">أهلاً يا {store.actor?.displayNameAr ?? "مدير النظام"}</div>
+            <div className="dt">{toArabicDate(todayIso())} · كل الفروع</div>
+          </div>
+        </div>
+        <div className="row2">
+          <div>
+            <div className="lbl">إيراد الزيارات المكتملة</div>
+            <span className="n">{revenue.toLocaleString("en-US")}</span><span className="c">ج.م</span>
+            <div className="l">{completed.length} زيارة مكتملة · متوسط {completed.length ? Math.round(revenue / completed.length) : 0} ج.م</div>
+          </div>
+        </div>
       </div>
       <div className="content">
-        <div className="kpi-pair">
-          <div className="kpi">
-            <div className="t">إيراد الزيارات المكتملة</div>
-            <div className="v">{revenue.toLocaleString("en-US")} <small>ج.م</small></div>
-            <div className="tiny" style={{ marginTop: 4 }}>{completed.length} زيارة مكتملة</div>
-          </div>
-          <div className="kpi">
-            <div className="t">حجوزات اليوم</div>
-            <div className="v">{today.length}</div>
-            <div className="tiny" style={{ marginTop: 4 }}>{waiting} في الانتظار</div>
-          </div>
+        <div className="mrow">
+          <div className="mblock"><div className="k">حجوزات اليوم</div><div className="v">{today.length}</div></div>
+          <div className="mblock"><div className="k">في الانتظار</div><div className="v">{waiting}</div></div>
+          <div className="mblock"><div className="k">مكتملة</div><div className="v">{completed.filter((a) => a.appointmentDate === store.rules.demoDay).length}</div></div>
         </div>
         <div className="kpi-pair">
           <div className="kpi">

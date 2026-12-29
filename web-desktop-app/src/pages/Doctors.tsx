@@ -23,7 +23,7 @@ export default function Doctors() {
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحثي عن طبيب أو تخصص..." />
         </div>
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-          <button className={`chip${dept === "all" ? " on" : ""}`} onClick={() => setDept("all")}>الكل</button>
+          <button className={`chip${dept === "all" ? " on" : ""}`} onClick={() => setDept("all")}>كل التخصصات</button>
           {departments.map((d) => (
             <button key={d.id} className={`chip${dept === d.id ? " on" : ""}`} onClick={() => setDept(d.id)}>{d.nameAr}</button>
           ))}

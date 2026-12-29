@@ -4,6 +4,8 @@ import rulesJson from "../../shared/rules.json";
 import seedJson from "../../shared/seed.json";
 import {
   configure, can, servicePrice, toArabicTime, buildSlots, STATUS_LABEL_AR, sha256Hex,
+  alternativeDoctors, nextFreeSlot, waitlistFor,
+  type AlternativeOffer, type WaitlistEntry,
   type Appointment, type AppointmentStatus, type ClinicRules, type Seed, type Role,
 } from "../../core/src";
 import { applyTheme } from "./theme";
@@ -39,6 +41,20 @@ interface Store {
   renameDepartment: (id: string, nameAr: string) => void;
   moveService: (serviceId: string, departmentId: string) => void;
   slotsFor: (doctorId: string, date: string) => { slotTime: string; available: boolean }[];
+  /** A day with a schedule but no free slot left — the booking side offers alternatives and the waiting list. */
+  dayIsFull: (doctorId: string, date: string) => boolean;
+  /** Doctors who give the same service and their earliest day with room. */
+  alternativesFor: (serviceId: string, doctorId: string, fromDate: string) => AlternativeOffer[];
+  waitlist: WaitlistEntry[];
+  addToWaitlist: (input: { patientNameAr: string; patientPhone: string; serviceId: string; doctorId: string; date: string }) => WaitlistEntry;
+  promoteFromWaitlist: (id: string) => { ok: boolean; reason?: string };
+  removeFromWaitlist: (id: string) => void;
+  /** The month view's long press: close a day or mark it a holiday. */
+  toggleClosedDay: (date: string) => void;
+  toggleHoliday: (date: string) => void;
+  /** The day/week/month switcher remembers the last choice per account. */
+  viewMode: ViewMode;
+  setViewMode: (mode: ViewMode) => void;
   doctorSchedule: (doctorId: string) => Seed["doctorSchedules"][number] | undefined;
   serviceName: (serviceId: string) => string;
   price: (serviceId: string) => number;
@@ -124,10 +140,15 @@ const BUNDLE = seedJson as unknown as Seed;
 
 /** Clinic-level settings the manager edits on the settings screen. They live in the
  *  device seed, so they persist and reach every surface through `store.rules`. */
+export type ViewMode = "day" | "week" | "month";
+
 export interface ClinicSettings {
   nameAr: string; nameEn: string; productName: string;
   timezone: string; currency: string;
   consultNew: number; consultFollowUp: number; consultOnline: number;
+  /** Both off by default: the patient sees the service, its department and its doctors only. */
+  showPriceToPatient: boolean;
+  showDurationToPatient: boolean;
 }
 
 const DEFAULT_SETTINGS: ClinicSettings = {
@@ -139,6 +160,8 @@ const DEFAULT_SETTINGS: ClinicSettings = {
   consultNew: rules.consultFees.newVisit,
   consultFollowUp: rules.consultFees.followUp,
   consultOnline: rules.consultFees.online,
+  showPriceToPatient: false,
+  showDurationToPatient: false,
 };
 
 function settingsOf(seed: Seed): ClinicSettings {
@@ -547,6 +570,116 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return buildSlots(schedule, date, booked);
   }, [seed]);
 
+  const dayIsFull = useCallback<Store["dayIsFull"]>((doctorId, date) => {
+    const schedule = seed.doctorSchedules.find((s) => s.doctorId === doctorId && s.isActive);
+    if (!schedule) return false;
+    const booked = seed.appointments
+      .filter((a) => a.doctorId === doctorId && a.appointmentDate === date && a.status !== "CANCELLED")
+      .map((a) => a.slotTime);
+    const slots = buildSlots(schedule, date, booked);
+    return slots.length > 0 && slots.every((s) => !s.available);
+  }, [seed]);
+
+  const alternativesFor = useCallback<Store["alternativesFor"]>(
+    (serviceId, doctorId, fromDate) => alternativeDoctors(seed, serviceId, doctorId, fromDate),
+    [seed],
+  );
+
+  const waitlist = useMemo(() => waitlistFor(seed), [seed]);
+
+  const addToWaitlist = useCallback<Store["addToWaitlist"]>((input) => {
+    const entry: WaitlistEntry = {
+      id: `wl-${Date.now().toString(36)}`,
+      patientNameAr: input.patientNameAr,
+      patientPhone: input.patientPhone,
+      serviceId: input.serviceId,
+      doctorId: input.doctorId,
+      date: input.date,
+      addedAt: new Date().toISOString(),
+      status: "WAITING",
+    };
+    setSeed((prev) => ({ ...prev, waitlist: [...((prev.waitlist ?? []) as WaitlistEntry[]), entry] }));
+    notify(`تمت إضافة ${input.patientNameAr} إلى قائمة الانتظار`);
+    return entry;
+  }, [notify]);
+
+  const promoteFromWaitlist = useCallback<Store["promoteFromWaitlist"]>((id) => {
+    const entry = ((seed.waitlist ?? []) as WaitlistEntry[]).find((w) => w.id === id);
+    if (!entry) return { ok: false, reason: "الطلب غير موجود" };
+    const schedule = seed.doctorSchedules.find((s) => s.doctorId === entry.doctorId && s.isActive);
+    const slot = nextFreeSlot(schedule, seed.appointments, entry.doctorId, entry.date);
+    if (!slot) {
+      notify("اليوم لسه مكتمل — مفيش موعد فاضي تنقلها عليه");
+      return { ok: false, reason: "لا يوجد موعد فاضٍ في هذا اليوم" };
+    }
+    const service = seed.services.find((s) => s.id === entry.serviceId);
+    const appointment: Appointment = {
+      id: `apt-${Date.now().toString(36)}`,
+      bookingCode: `CC-${Math.floor(80000 + Math.random() * 19999)}`,
+      patientId: null,
+      patientNameAr: entry.patientNameAr,
+      patientPhone: entry.patientPhone,
+      doctorId: entry.doctorId,
+      serviceId: entry.serviceId,
+      branchId: seed.doctors.find((d) => d.id === entry.doctorId)?.branchId ?? "br-mansoura",
+      appointmentDate: entry.date,
+      slotTime: slot,
+      durationMinutes: service?.durationMinutes ?? 30,
+      status: "CONFIRMED",
+      source: "RECEPTION",
+      notes: "",
+    };
+    setSeed((prev) => ({
+      ...prev,
+      appointments: [...prev.appointments, appointment],
+      waitlist: ((prev.waitlist ?? []) as WaitlistEntry[]).map((w) => (w.id === id ? { ...w, status: "PLACED" as const } : w)),
+    }));
+    log({ action: "ADD", entity: "الموعد", entityName: `${appointment.bookingCode} — ${entry.patientNameAr}`, note: "من قائمة الانتظار" });
+    notify(`تم تحويل ${entry.patientNameAr} إلى موعد`);
+    return { ok: true };
+  }, [seed, log, notify]);
+
+  const removeFromWaitlist = useCallback<Store["removeFromWaitlist"]>((id) => {
+    setSeed((prev) => ({
+      ...prev,
+      waitlist: ((prev.waitlist ?? []) as WaitlistEntry[]).map((w) => (w.id === id ? { ...w, status: "REMOVED" as const } : w)),
+    }));
+    notify("تم حذف الطلب من قائمة الانتظار");
+  }, [notify]);
+
+  const toggleClosedDay = useCallback<Store["toggleClosedDay"]>((date) => {
+    setSeed((prev) => {
+      const list = prev.closedDays ?? [];
+      return { ...prev, closedDays: list.includes(date) ? list.filter((d) => d !== date) : [...list, date] };
+    });
+  }, []);
+
+  const toggleHoliday = useCallback<Store["toggleHoliday"]>((date) => {
+    setSeed((prev) => {
+      const list = prev.holidays ?? [];
+      return { ...prev, holidays: list.includes(date) ? list.filter((d) => d !== date) : [...list, date] };
+    });
+  }, []);
+
+  const [viewMode, setViewModeState] = useState<ViewMode>(() => {
+    try {
+      const who = localStorage.getItem(ACTOR_KEY);
+      const parsed = who ? JSON.parse(who) as { staffId?: string; patientId?: string; patient?: boolean } : null;
+      const key = `candles.view.${parsed?.staffId ?? parsed?.patientId ?? (parsed?.patient ? "patient" : "guest")}`;
+      const saved = localStorage.getItem(key);
+      return saved === "week" || saved === "month" ? saved : "day";
+    } catch { return "day"; }
+  });
+  const setViewMode = useCallback<Store["setViewMode"]>((mode) => {
+    setViewModeState(mode);
+    try {
+      const who = localStorage.getItem(ACTOR_KEY);
+      const parsed = who ? JSON.parse(who) as { staffId?: string; patientId?: string; patient?: boolean } : null;
+      const key = `candles.view.${parsed?.staffId ?? parsed?.patientId ?? (parsed?.patient ? "patient" : "guest")}`;
+      localStorage.setItem(key, mode);
+    } catch {}
+  }, []);
+
 
   // ---- Admin writes -------------------------------------------------------
   const nextId = (prefix: string) => `${prefix}-${Date.now().toString(36)}${Math.floor(Math.random() * 90 + 10)}`;
@@ -953,7 +1086,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     moveDepartment,
     renameDepartment,
     moveService,
-    slotsFor,
+    slotsFor, dayIsFull, alternativesFor, waitlist, addToWaitlist, promoteFromWaitlist, removeFromWaitlist,
+    toggleClosedDay, toggleHoliday, viewMode, setViewMode,
     doctorSchedule: (doctorId) => seed.doctorSchedules.find((s) => s.doctorId === doctorId && s.isActive),
     serviceName: (serviceId) => seed.services.find((s) => s.id === serviceId)?.nameAr ?? "",
     price: (serviceId) => servicePrice(seed, serviceId),
@@ -975,6 +1109,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       notify("تم استرجاع بيانات العرض");
     },
   }), [effectiveRules, settings, updateSettings, addBranch, updateBranch, deleteBranch, seed, actor, theme, signIn, signInAsPatient, setStaffPassword, setPatientPassword, logout, setTheme, canDo, appointmentsFor, book, buyPackage, addFamilyMember, removeFamilyMember, setStatus,
+    dayIsFull, alternativesFor, waitlist, addToWaitlist, promoteFromWaitlist, removeFromWaitlist, toggleClosedDay, toggleHoliday, viewMode, setViewMode,
        toggleDepartment, moveDepartment, renameDepartment, moveService, slotsFor, toast, notify,
        addDepartment, deleteDepartment, addService, updateService, deleteService, updateAppointment, bookByStaff, addDoctor,
        deleteDoctor, addOffer, deleteOffer, updateOffer, addPatient, deletePatient, deleteAppointment,

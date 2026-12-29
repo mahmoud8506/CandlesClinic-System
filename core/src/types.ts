@@ -151,6 +151,11 @@ export interface Seed {
   articles?: unknown[];
   whatsappTemplates?: unknown[];
   doctorServices: { doctorId: string; serviceId: string }[];
+  /** A full day does not refuse the patient; she waits here for a freed slot. */
+  waitlist?: import("./waitlist").WaitlistEntry[];
+  /** Days closed or marked a holiday from the month view. */
+  closedDays?: string[];
+  holidays?: string[];
   [key: string]: unknown;
 }
 

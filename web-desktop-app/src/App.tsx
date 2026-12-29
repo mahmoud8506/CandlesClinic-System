@@ -9,6 +9,7 @@ import Ticket from "./pages/Ticket";
 import MyAppointments from "./pages/MyAppointments";
 import DoctorPortal from "./pages/DoctorPortal";
 import Queue from "./pages/Queue";
+import Waitlist from "./pages/Waitlist";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminDepartments from "./pages/AdminDepartments";
 import AdminDepartmentDetail from "./pages/AdminDepartmentDetail";
@@ -121,6 +122,7 @@ export function App() {
           <Route path="/support" element={<Support />} />
           <Route path="/doctor" element={allow(["DOCTOR", "ADMIN"], <DoctorPortal />)} />
           <Route path="/queue" element={allow(["SECRETARY", "ADMIN"], <Queue />)} />
+          <Route path="/waitlist" element={allow(["SECRETARY", "ADMIN"], <Waitlist />)} />
           <Route path="/admin" element={adminOnly(<AdminDashboard />)} />
           <Route path="/admin/departments" element={adminOnly(<AdminDepartments />)} />
           <Route path="/admin/departments/:id" element={adminOnly(<AdminDepartmentDetail />)} />

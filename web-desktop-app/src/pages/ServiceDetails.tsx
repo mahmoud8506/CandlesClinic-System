@@ -17,6 +17,10 @@ export default function ServiceDetails() {
   const prep = (service as unknown as { prepInstructionsAr?: string }).prepInstructionsAr ?? "";
   const desc = (service as unknown as { descriptionAr?: string }).descriptionAr ?? "";
   const steps = prep ? prep.split(/[.،\n]+/).map((s: string) => s.trim()).filter(Boolean) : [];
+  // Both switches are the admin's, and both default to off: the patient sees the
+  // service, its department and its doctors until she turns them on.
+  const showPrice = store.actor?.role !== "PATIENT" || store.settings.showPriceToPatient;
+  const showDuration = store.actor?.role !== "PATIENT" || store.settings.showDurationToPatient;
 
   return (
     <>
@@ -24,8 +28,8 @@ export default function ServiceDetails() {
       <div className="content">
         <div className="b" style={{ fontSize: 15, textAlign: "center" }}>{service.nameAr}</div>
         <div style={{ textAlign: "center" }}>
-          <span className="chip on" style={{ display: "inline-block" }}>السعر: {service.priceEgp} ج.م</span>{" "}
-          <span className="chip" style={{ display: "inline-block" }}>المدة: {service.durationMinutes} دقيقة</span>
+          {showPrice ? <span className="chip on" style={{ display: "inline-block" }}>السعر: {service.priceEgp} ج.م</span> : null}{" "}
+          {showDuration ? <span className="chip" style={{ display: "inline-block" }}>المدة: {service.durationMinutes} دقيقة</span> : null}
         </div>
         <div className="tiny" style={{ textAlign: "center" }}>القسم: {department?.nameAr}</div>
 
@@ -43,7 +47,7 @@ export default function ServiceDetails() {
         ) : null}
 
         <div className="card">
-          <div className="card-head"><h2>الأطباء المتاحون لهذه الخدمة</h2></div>
+          <div className="card-head"><h2>الأطباء والطبيبات لهذه الخدمة</h2></div>
           <div className="row" style={{ gap: 14, flexWrap: "wrap" }}>
             {doctors.length === 0 ? <div className="empty-cell">لا يوجد طبيب مسجل لهذه الخدمة.</div> : null}
             {doctors.map((d) => (

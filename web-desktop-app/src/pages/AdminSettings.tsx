@@ -62,6 +62,27 @@ export default function AdminSettings() {
         <div className="grow" />
       </div>
       <div className="content">
+        <div className="card">
+          <div className="card-head"><h2>ما يظهر للمريضة</h2><div className="grow" />
+            <span className="tiny">الاتنين مقفولين افتراضيًا · السعر والمدة ظاهرين للموظفين دايمًا</span>
+          </div>
+          <div className="between" style={{ padding: "9px 0" }}>
+            <div><b style={{ fontSize: 12.5 }}>إظهار السعر للمريضة</b>
+              <div className="tiny">لما يتقفل، المريضة تشوف اسم الخدمة والقسم والأطباء فقط.</div></div>
+            <button className={`chip${store.settings.showPriceToPatient ? " on" : ""}`}
+              onClick={() => store.updateSettings({ showPriceToPatient: !store.settings.showPriceToPatient })}>
+              {store.settings.showPriceToPatient ? "مفتوح" : "مقفول"}
+            </button>
+          </div>
+          <div className="between" style={{ padding: "9px 0", borderTop: "1px solid var(--line)" }}>
+            <div><b style={{ fontSize: 12.5 }}>إظهار المدة للمريضة</b>
+              <div className="tiny">لما يتقفل، مدة الجلسة مش بتظهر في شاشات المريضة.</div></div>
+            <button className={`chip${store.settings.showDurationToPatient ? " on" : ""}`}
+              onClick={() => store.updateSettings({ showDurationToPatient: !store.settings.showDurationToPatient })}>
+              {store.settings.showDurationToPatient ? "مفتوح" : "مقفول"}
+            </button>
+          </div>
+        </div>
         <div className="grid g2">
           <div className="card">
             <div className="card-head"><h2>بيانات العيادة</h2><div className="grow" />

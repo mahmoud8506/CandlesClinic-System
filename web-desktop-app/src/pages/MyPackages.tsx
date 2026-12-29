@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useStore } from "../store";
+import { toArabicDate, toArabicTime } from "../../../core/src";
 
 /** باقاتي النشطة — the approved sheet: progress bars, next session, share. */
 export default function MyPackages() {
@@ -37,7 +38,7 @@ export default function MyPackages() {
                 <span className="tiny">تنتهي {p.expiresAt}</span>
               </div>
               <div className="tiny" style={{ marginTop: 8 }}>
-                {next ? `الجلسة القادمة: ${next.appointmentDate} · ${next.slotTime}` : "لا يوجد موعد قادم لهذه الباقة"}
+                {next ? `الجلسة القادمة: ${toArabicDate(next.appointmentDate)} · ${toArabicTime(next.slotTime)}` : "لا يوجد موعد قادم لهذه الباقة"}
               </div>
               <Link className="btn sm" style={{ marginTop: 8, display: "block", textAlign: "center" }} to={`/book?offer=${p.offerId}`}>حجز الجلسة التالية</Link>
             </div>

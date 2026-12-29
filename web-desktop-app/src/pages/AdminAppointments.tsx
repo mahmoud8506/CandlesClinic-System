@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useStore } from "../store";
-import { toArabicDate, toArabicTime, todayIso } from "../../../core/src";
+import { toArabicDate, toArabicTime, todayIso, summariseDay, summariseRange, weekDates, monthDates, MARK_LABEL_AR, toArabicDigits, averageLabelAr } from "../../../core/src";
 import { Confirm } from "../components/Modal";
 import { AppointmentDialog } from "../components/AdminDialogs";
 import { Fab } from "../components/Fab";
@@ -39,6 +39,13 @@ export default function AdminAppointments() {
         
       </div>
       <div className="content">
+        <div className="row" style={{ gap: 8, marginBottom: 10 }}>
+          {(["day", "week", "month"] as const).map((m) => (
+            <button key={m} className={`chip${store.viewMode === m ? " on" : ""}`} onClick={() => store.setViewMode(m)}>
+              {m === "day" ? "يوم" : m === "week" ? "أسبوع" : "شهر"}
+            </button>
+          ))}
+        </div>
         <div className={`card soft between filters${filtersOpen ? " open" : ""}`}>
           <div className="row" style={{ gap: 8 }}>
             <span className="tiny">الفرع</span>
@@ -56,13 +63,15 @@ export default function AdminAppointments() {
           </div>
         </div>
 
-        <div className="grid g3">
+        {store.viewMode === "week" ? <WeekPanel appointments={all} today={store.rules.demoDay} closedDays={store.seed.closedDays} holidays={store.seed.holidays} /> : null}
+        {store.viewMode === "month" ? <MonthPanel appointments={all} today={store.rules.demoDay} closedDays={store.seed.closedDays} holidays={store.seed.holidays} onToggleClosed={store.toggleClosedDay} onToggleHoliday={store.toggleHoliday} /> : null}
+        <div className="grid g3" style={{ display: store.viewMode === "day" ? undefined : "none" }}>
           <div className="kpi"><div className="t">عدد المواعيد المعروضة</div><div className="v">{list.length}</div></div>
           <div className="kpi"><div className="t">مكتملة</div><div className="v">{list.filter((a) => a.status === "COMPLETED").length}</div></div>
           <div className="kpi"><div className="t">إيراد الزيارات المكتملة</div><div className="v">{revenue.toLocaleString("en-US")} <small>ج.م</small></div></div>
         </div>
 
-        <div className="card">
+        <div className="card" style={{ display: store.viewMode === "day" ? undefined : "none" }}>
           <div className="svc-list">
             {list.length === 0 ? <div className="empty-cell">لا توجد مواعيد بهذا الفلتر.</div> : null}
             {list.map((a) => (
@@ -105,5 +114,89 @@ export default function AdminAppointments() {
         onConfirm={() => { if (deleteFor) store.deleteAppointment(deleteFor.id); }}
         onClose={() => setDeleteFor(null)} />
     </>
+  );
+}
+
+/** The week: one row per day, every count from the same data as the day view. */
+function WeekPanel({ appointments, today, closedDays, holidays }: {
+  appointments: Parameters<typeof summariseDay>[0]; today: string; closedDays?: string[]; holidays?: string[];
+}) {
+  const dates = weekDates(today);
+  const summary = summariseRange(appointments, dates, today, { closedDays, holidays });
+  return (
+    <div className="card">
+      <div className="between">
+        <div><div className="tiny">مواعيد الأسبوع</div><b style={{ fontSize: 18 }}>{toArabicDigits(summary.total)}</b></div>
+        <div className="tiny">متوسط {averageLabelAr(summary.averagePerDay)} في اليوم</div>
+      </div>
+      <div style={{ display: "grid", gap: 6, marginTop: 10 }}>
+        {summary.days.map((d) => (
+          <div key={d.date} className="card flat" style={{ padding: "7px 10px", opacity: d.isPast ? 0.5 : 1,
+            borderColor: d.isToday ? "var(--accent)" : undefined, display: "flex", alignItems: "center",
+            justifyContent: "space-between", gap: 6, flexWrap: "nowrap", overflow: "hidden" }}>
+            <b style={{ fontSize: 11.5, whiteSpace: "nowrap" }}>{toArabicDate(d.date)}</b>
+            <span style={{ display: "flex", alignItems: "center", gap: 5, flex: "0 0 auto" }}>
+              {d.marks.map((m) => (
+                <span key={m} style={{ fontSize: 9.5, color: "var(--accent-deep)", background: "#FAF2F4",
+                  border: "1px solid var(--line)", borderRadius: 99, padding: "1px 6px", whiteSpace: "nowrap" }}>{MARK_LABEL_AR[m]}</span>
+              ))}
+              <b style={{ fontSize: 11.5, whiteSpace: "nowrap", color: d.total ? undefined : "var(--muted)" }}>
+                {d.total ? toArabicDigits(d.total) : "—"}
+              </b>
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The month: a cell per day, today pinned, past days faded, long press closes a day or marks it a holiday. */
+function MonthPanel({ appointments, today, closedDays, holidays, onToggleClosed, onToggleHoliday }: {
+  appointments: Parameters<typeof summariseDay>[0]; today: string; closedDays?: string[]; holidays?: string[];
+  onToggleClosed: (date: string) => void; onToggleHoliday: (date: string) => void;
+}) {
+  const { grid, dates } = monthDates(today);
+  const summary = summariseRange(appointments, dates, today, { closedDays, holidays });
+  const byDate = new Map(summary.days.map((d) => [d.date, d]));
+  return (
+    <div className="card">
+      <div className="between">
+        <div><div className="tiny">مواعيد الشهر</div><b style={{ fontSize: 18 }}>{toArabicDigits(summary.total)}</b></div>
+        <div className="tiny">متوسط {averageLabelAr(summary.averagePerDay)} في اليوم</div>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4, marginTop: 10 }}>
+        {["س", "ح", "ن", "ث", "ر", "خ", "ج"].map((d) => <div key={d} className="tiny" style={{ textAlign: "center", fontWeight: 700 }}>{d}</div>)}
+        {grid.map((date, i) => {
+          if (!date) return <div key={`e${i}`} />;
+          const d = byDate.get(date)!;
+          return (
+            <button key={date} className="card flat"
+              style={{ padding: "5px 3px", display: "flex", flexDirection: "column", alignItems: "center", gap: 1,
+                minHeight: 46, opacity: d.isPast ? 0.5 : 1, borderRadius: 11,
+                background: d.isToday ? "var(--accent)" : undefined, color: d.isToday ? "#fff" : undefined,
+                borderColor: d.isToday ? "var(--accent)" : undefined }}
+              onClick={() => { if (d.isToday) onToggleHoliday(date); }}
+              onContextMenu={(e) => { e.preventDefault(); onToggleClosed(date); }}
+              onPointerDown={(e) => {
+                const timer = window.setTimeout(() => { onToggleClosed(date); }, 500);
+                const clear = () => { window.clearTimeout(timer); window.removeEventListener("pointerup", clear); };
+                window.addEventListener("pointerup", clear);
+                e.currentTarget.addEventListener("pointerleave", clear, { once: true });
+              }}
+              title={`${toArabicDate(date)} — ${MARK_LABEL_AR.CLOSED}: كليك يمين · ${MARK_LABEL_AR.HOLIDAY}: ضغط على النهارده`}>
+              <b style={{ fontSize: 12.5 }}>{toArabicDigits(Number(date.slice(-2)))}</b>
+              <span style={{ fontSize: 9, color: d.isToday ? "rgba(255,255,255,.9)" : "var(--muted)" }}>
+                {d.total ? toArabicDigits(d.total) : "—"}
+              </span>
+              {d.marks.length ? <span style={{ width: 5, height: 5, borderRadius: "50%", background: d.isToday ? "#fff" : "var(--accent)" }} /> : null}
+            </button>
+          );
+        })}
+      </div>
+      <div className="tiny" style={{ marginTop: 8 }}>
+        الضغط بالزر اليمين على أي يوم يعلّمه مغلقاً أو يرجّعه. علامة الإجازة من الضغط على يوم النهارده.
+      </div>
+    </div>
   );
 }
